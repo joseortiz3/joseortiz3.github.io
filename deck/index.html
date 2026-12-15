@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y1i55LXNtmYPAqoW8hxxIPGQGWAyCw0yX1KXQFKuFg8=' 'sha256-58xXNgkRjZZxxynZZHYUY1PFNG6jOjjzgIm0MRWkhNI='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><title>New railings on an old deck · Joey Ortiz</title><style>*{box-sizing:border-box}
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rsun4g3//mtNq/8dLBhD6YrXi7+Nh5WkOAsOhYOxVJ0=' 'sha256-58xXNgkRjZZxxynZZHYUY1PFNG6jOjjzgIm0MRWkhNI='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><title>New railings on an old deck · Joey Ortiz</title><style>*{box-sizing:border-box}
 :root{--ink:#0a303b;--paper:#f8f6ee;--accent:#b73b15;--green:#076059;--rule:#b7c9c7;--blue:#092832;--tint:#e6efea;color-scheme:light}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.48 "Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 main{overflow:clip}
@@ -1095,8 +1095,15 @@ Play story <small>2:04</small></button><span>Computer-generated narration</span>
   // Read captions on the device. Never queue text with a network speech provider.
   const synth = window.speechSynthesis;
   let voice, line, spoken = -1, muted = false, started = 0;
-  function stopSound() {
+  // The device can still be speaking when the caption clock reaches its limit.
+  let unfinished = null, boundary = 0;
+  function stopSound(hold = false) {
+    if (!hold) unfinished = null;
     if (!line) return;
+    if (hold) {
+      unfinished = {index: spoken, text: line.text.slice(boundary)};
+      spoken = -1;
+    }
     line = null;
     try { synth.cancel(); } catch { voice = null; options(); }
   }
@@ -1118,24 +1125,34 @@ Play story <small>2:04</small></button><span>Computer-generated narration</span>
         available = synth.getVoices().filter(v => v.localService && /^en(-|_|$)/i.test(v.lang));
       }
     } catch { /* The caption clock still works. */ }
-    voice = available.find(v => v.default) || available.find(v => v.lang === 'en-US') || available[0];
+    const nextVoice = available.find(v => v.default) || available.find(v => v.lang === 'en-US') || available[0];
+    if (!nextVoice && line) stopSound(true);
+    voice = nextVoice;
     options();
   }
   function read(index) {
     if (spoken === index || !voice || muted || !running || dragging || !dialog.open) return;
+    const remainder = unfinished?.index === index ? unfinished.text : '';
     stopSound();
     if (!voice) return;
     spoken = index;
     const cue = cues[index];
     const words = cue.text.split(/\s+/);
     const offset = Math.max(0, Math.floor(words.length * (position - cue.start) / (cue.end - cue.start)));
-    if (offset >= words.length || cue.end - position < 0.35) return;
-    try { say(words.slice(offset).join(' ')); }
+    if (!remainder && (offset >= words.length || cue.end - position < 0.35)) return;
+    try { say(remainder || words.slice(offset).join(' ')); }
     catch { line = voice = null; options(); }
   }
   function say(text) {
     const speech = new SpeechSynthesisUtterance(text);
     line = speech;
+    boundary = 0;
+    speech.onboundary = event => {
+      if (line === speech && event.name === 'word' && Number.isInteger(event.charIndex)
+          && event.charIndex > boundary && event.charIndex < text.length) {
+        boundary = event.charIndex;
+      }
+    };
     speech.voice = voice;
     speech.lang = voice.lang;
     speech.rate = 1.06;
@@ -1150,7 +1167,7 @@ Play story <small>2:04</small></button><span>Computer-generated narration</span>
   }
   mute.onclick = () => {
     muted = !muted;
-    stopSound();
+    stopSound(true);
     spoken = -1;
     options();
     if (!muted) read(previous);
@@ -1234,7 +1251,7 @@ Play story <small>2:04</small></button><span>Computer-generated narration</span>
   function pause() {
     updateClock();
     running=dragging=false;
-    stopSound();
+    stopSound(dialog.open);
     cancelAnimationFrame(animation);
     if (dialog.open) paint();
     else reflect();
@@ -1242,7 +1259,8 @@ Play story <small>2:04</small></button><span>Computer-generated narration</span>
   function resume() {
     if (position>=duration) position=0;
     running=true;
-    jump(position);
+    if (previous < 0 || position < cues[previous].start || position >= cues[previous].end) jump(position);
+    else resetClock();
   }
   function finish() {
     if (dialog.open) return;

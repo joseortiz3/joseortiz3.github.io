@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-STq9drK0RzjcxqLahremRAQGTw0c8a/R8H3TXUq7xdQ='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2040%2040%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2216%22%20fill%3D%22none%22%20stroke%3D%22%230a303b%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M8%2032%2032%208%22%20stroke%3D%22%23f8f6ee%22%20stroke-width%3D%2210%22%2F%3E%3Cpath%20d%3D%22M6%2034%2034%206%22%20stroke%3D%22%23cb4a1c%22%20stroke-width%3D%224%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%225.8%22%20fill%3D%22%230a303b%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%222%22%20fill%3D%22%23f8f6ee%22%2F%3E%3C%2Fsvg%3E"><title>New controls for a valve behind tons of concrete · Jose (Joey) Ortiz</title><style>html.watching{overflow:hidden}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U3IH1Qf0NDzH9TrhKxZNXLwHLtublwinHDKNth0/mXw='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2040%2040%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2216%22%20fill%3D%22none%22%20stroke%3D%22%230a303b%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M8%2032%2032%208%22%20stroke%3D%22%23f8f6ee%22%20stroke-width%3D%2210%22%2F%3E%3Cpath%20d%3D%22M6%2034%2034%206%22%20stroke%3D%22%23cb4a1c%22%20stroke-width%3D%224%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%225.8%22%20fill%3D%22%230a303b%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%222%22%20fill%3D%22%23f8f6ee%22%2F%3E%3C%2Fsvg%3E"><title>New controls for a valve behind tons of concrete · Jose (Joey) Ortiz</title><style>html.watching{overflow:hidden}
 [hidden]{display:none!important}
 button,input{font-family:inherit;cursor:pointer}
 button{border:0;font-size:inherit}
@@ -391,8 +391,15 @@ button,input{touch-action:manipulation}
   // Read captions on the device. Never queue text with a network speech provider.
   const synth = window.speechSynthesis;
   let voice, line, spoken = -1, muted = false, started = 0;
-  function stopSound() {
+  // The device can still be speaking when the caption clock reaches its limit.
+  let unfinished = null, boundary = 0;
+  function stopSound(hold = false) {
+    if (!hold) unfinished = null;
     if (!line) return;
+    if (hold) {
+      unfinished = {index: spoken, text: line.text.slice(boundary)};
+      spoken = -1;
+    }
     line = null;
     try { synth.cancel(); } catch { voice = null; options(); }
   }
@@ -413,24 +420,34 @@ button,input{touch-action:manipulation}
         available = synth.getVoices().filter(v => v.localService && /^en(-|_|$)/i.test(v.lang));
       }
     } catch { /* The caption clock still works. */ }
-    voice = available.find(v => v.default) || available.find(v => v.lang === 'en-US') || available[0];
+    const nextVoice = available.find(v => v.default) || available.find(v => v.lang === 'en-US') || available[0];
+    if (!nextVoice && line) stopSound(true);
+    voice = nextVoice;
     options();
   }
   function read(index) {
     if (spoken === index || !voice || muted || !running || dragging || !dialog.open) return;
+    const remainder = unfinished?.index === index ? unfinished.text : '';
     stopSound();
     if (!voice) return;
     spoken = index;
     const cue = cues[index];
     const words = cue.text.split(/\s+/);
     const offset = Math.max(0, Math.floor(words.length * (position - cue.start) / (cue.end - cue.start)));
-    if (offset >= words.length || cue.end - position < 0.35) return;
-    try { say(words.slice(offset).join(' ')); }
+    if (!remainder && (offset >= words.length || cue.end - position < 0.35)) return;
+    try { say(remainder || words.slice(offset).join(' ')); }
     catch { line = voice = null; options(); }
   }
   function say(text) {
     const speech = new SpeechSynthesisUtterance(text);
     line = speech;
+    boundary = 0;
+    speech.onboundary = event => {
+      if (line === speech && event.name === 'word' && Number.isInteger(event.charIndex)
+          && event.charIndex > boundary && event.charIndex < text.length) {
+        boundary = event.charIndex;
+      }
+    };
     speech.voice = voice;
     speech.lang = voice.lang;
     speech.rate = 1.06;
@@ -445,7 +462,7 @@ button,input{touch-action:manipulation}
   }
   mute.onclick = () => {
     muted = !muted;
-    stopSound();
+    stopSound(true);
     spoken = -1;
     options();
     if (!muted) read(previous);
@@ -529,7 +546,7 @@ button,input{touch-action:manipulation}
   function pause() {
     updateClock();
     running=dragging=false;
-    stopSound();
+    stopSound(dialog.open);
     cancelAnimationFrame(animation);
     if (dialog.open) paint();
     else reflect();
@@ -537,7 +554,8 @@ button,input{touch-action:manipulation}
   function resume() {
     if (position>=duration) position=replayFrom;
     running=true;
-    jump(position);
+    if (previous < 0 || position < cues[previous].start || position >= cues[previous].end) jump(position);
+    else resetClock();
   }
   function finish() {
     pause();
