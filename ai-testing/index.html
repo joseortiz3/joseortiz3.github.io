@@ -589,8 +589,8 @@ h1 {
             <span>An input box labeled plural <code>dates</code> made AIs pass a list—crashing because it secretly expected only a start and end date.</span>
           </div>
           <div class="catch-item">
-            <strong>0/72 → 53/72 (+ 12 quiet wrong answers)</strong>
-            <span>With no backstory, all 72 attempts broke on a required setup step left out of the instructions—and exposed 12 of 12 runs quietly returning future data for past dates.</span>
+            <strong>0/72 → 53/72 (+ 12 ignored dates)</strong>
+            <span>With no backstory, 68 of 72 attempts broke on a required setup step left out of the instructions (and 4 hit other errors). Handling that setup lifted runs to 53/72—and exposed 12 of 12 runs on a two-date task silently ignoring the date asked for and using the default date instead.</span>
           </div>
           <div class="catch-item catch-hi">
             <strong>Obscure names 0/18 · plain names 45/45</strong>
