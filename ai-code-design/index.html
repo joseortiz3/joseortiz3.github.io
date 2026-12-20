@@ -1,0 +1,1392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0IUagMykNsrwMS5vX84MbJ1Ql5Nz/EPvqK27DbkfKEU='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Getting AI to build composable libraries, not sprawl · Jose (Joey) Ortiz</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2040%2040%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2216%22%20fill%3D%22none%22%20stroke%3D%22%230a303b%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M8%2032%2032%208%22%20stroke%3D%22%23f8f6ee%22%20stroke-width%3D%2210%22%2F%3E%3Cpath%20d%3D%22M6%2034%2034%206%22%20stroke%3D%22%23cb4a1c%22%20stroke-width%3D%224%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%225.8%22%20fill%3D%22%230a303b%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%222%22%20fill%3D%22%23f8f6ee%22%2F%3E%3C%2Fsvg%3E">
+<style>
+:root {
+  --bg: #f6f3eb;
+  --ink: #172729;
+  --muted: #4b5d60;
+  --rule: #d5cfc1;
+  --accent: #a64b2a;
+  --teal: #1d645c;
+  --panel: #102a2e;
+  --panel-border: #284b52;
+  --panel-ink: #eef4f3;
+  --panel-muted: #b3c9cc;
+  --mint: #89e5c6;
+  --danger: #e2644e;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.58 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 960px; margin: 0 auto; padding: 18px 22px 60px; }
+a { color: var(--teal); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.top-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: .88rem;
+  color: var(--muted);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.top-nav a { font-weight: 600; }
+
+.hero { padding: 20px 0 14px; }
+.eyebrow, .kicker, .kicker-dark {
+  display: block;
+  margin: 0 0 6px;
+  font: 700 .72rem/1.2 Consolas, "Courier New", monospace;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.eyebrow, .kicker { color: var(--accent); }
+.kicker-dark { color: var(--mint); }
+.hero h1 { font-size: clamp(1.95rem, 4.2vw, 2.8rem); letter-spacing: -.015em; margin-bottom: 10px; }
+.lead { margin: 0; max-width: 72ch; font-size: clamp(.98rem, 1.65vw, 1.08rem); color: #22393c; line-height: 1.54; }
+
+.sec { margin-top: 28px; }
+.sec-head h2 { font-size: clamp(1.34rem, 2.5vw, 1.76rem); margin-bottom: 6px; }
+.sec-head p { margin: 0 0 13px; color: var(--muted); max-width: 76ch; font-size: .93rem; }
+
+/* Dark Stages */
+.hero-proof, .lab, .prod-graph-card {
+  background: var(--panel);
+  color: var(--panel-ink);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  padding: 18px 20px 18px;
+  box-shadow: 0 12px 28px rgba(14, 34, 38, .12);
+}
+.hero-proof { margin-top: 6px; }
+.lab { margin-top: 28px; }
+.prod-graph-card { margin-bottom: 14px; }
+.hero-proof-head h2 { font-size: clamp(1.18rem, 2.1vw, 1.46rem); margin-bottom: 4px; }
+.lab-head h2 { font-size: clamp(1.34rem, 2.5vw, 1.76rem); margin-bottom: 6px; }
+.prod-graph-head h3 { font-size: clamp(1.18rem, 2.1vw, 1.46rem); margin-bottom: 5px; }
+.hero-proof-head p, .lab-head p, .prod-graph-head p {
+  margin: 0 0 10px;
+  color: var(--panel-muted);
+  font-size: .89rem;
+  max-width: 76ch;
+}
+
+.viz-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 10px;
+  font-size: .76rem;
+  color: var(--panel-muted);
+}
+.viz-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.viz-legend strong { color: #e4f2f0; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.sw-teal { background: #2ea88a; }
+.sw-coral { background: #e2644e; }
+.sw-pub { background: #4a7f91; border: 1px solid #96c7d6; }
+.sw-engine { background: #b88332; border: 1.5px solid #f7d88b; }
+.sw-hub { background: #26a688; border: 1.5px solid #a8f4db; }
+.sw-other { background: #3b6973; border: 1px solid #75a3ad; }
+.sw-dup { background: transparent; border: 2px dashed #f08368; }
+
+.stage-box {
+  background: #08181c;
+  border: 1px solid #2b4e55;
+  border-radius: 10px;
+  padding: 6px;
+}
+.stage-box svg, .prod-graph-card svg, .chart-card svg, .flow-card svg, .hero-proof svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hero-proof svg, .prod-graph-card svg {
+  background: #08181c;
+  border: 1px solid #2b4e55;
+  border-radius: 10px;
+}
+.stage-caption {
+  margin: 8px 4px 2px;
+  font-size: .82rem;
+  color: #a8c7cb;
+  text-align: center;
+}
+.stage-caption strong { color: #eef7f6; }
+
+/* Responsive two-SVG grid: side-by-side on desktop, stacked cleanly on mobile (zero clipped right half!) */
+.two-svg-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.two-svg-light { gap: 14px; }
+.cap-pair-grid { margin-top: 8px; }
+.svg-scroll-ruler { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* Responsive horizontal scroll wrapper only for wide 5-layer call maps and flowchart */
+.svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.scroll-hint { display: none; margin: 5px 0 0; font: 600 .72rem/1.2 Consolas, monospace; color: #7fa7ad; text-align: right; }
+
+/* Concrete Strategy Expression Strip (Before vs After) */
+.preset-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+  margin-bottom: 14px;
+}
+.preset-card {
+  background: #fffaf0;
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.preset-card.pc-after { border-top-color: var(--teal); }
+.preset-tag {
+  display: block;
+  font: 700 .71rem/1.2 Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.pc-after .preset-tag { color: var(--teal); }
+.preset-card > strong { display: block; font-size: .95rem; color: var(--ink); margin-bottom: 4px; }
+.preset-card p { margin: 0; font-size: .83rem; color: #314b4e; line-height: 1.44; }
+.preset-card code {
+  font: 11.5px/1.3 Consolas, monospace;
+  background: #eee9dd;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+.code-mini {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: #142c30;
+  color: #dff2ef;
+  border: 1px solid #284b52;
+  overflow-x: auto;
+  font: 11.5px/1.4 Consolas, "Courier New", monospace;
+}
+.code-mini code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font: inherit;
+}
+
+.prod-stack { display: grid; gap: 10px; margin-top: 8px; }
+
+/* Inline 3-Line Tokenizer Primer */
+.primer-wrap {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #264950;
+}
+.primer-sub {
+  margin: 0 0 10px;
+  font-size: .87rem;
+  color: #b4cbce;
+  max-width: 78ch;
+  line-height: 1.48;
+}
+.primer-sub strong { color: #eef7f6; }
+.primer-inline {
+  background: #fffaf0;
+  color: var(--ink);
+  border: 1px solid #487078;
+  border-radius: 11px;
+  padding: 13px 15px 14px;
+}
+.primer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 11px;
+}
+.primer-label { font-size: .86rem; font-weight: 600; color: var(--ink); }
+.toggle-group { display: inline-flex; gap: 6px; }
+.toggle-group button {
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: 7px;
+  border: 1px solid #bdb7a8;
+  background: #f2eee3;
+  color: #2c4447;
+  font: 700 .79rem/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+.toggle-group button[aria-pressed="true"] {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #f4fbf9;
+}
+.primer-rows { display: grid; gap: 8px; }
+.p-row {
+  display: grid;
+  grid-template-columns: 162px 1fr 118px;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #f5f1e6;
+  border: 1px solid #ddd6c7;
+}
+.p-row.p-hi { background: #e8f4ef; border-color: #96c5b4; }
+.p-name strong { display: block; font-size: .85rem; color: var(--ink); }
+.p-name small { display: block; font-size: .73rem; color: var(--muted); line-height: 1.28; }
+.p-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  align-items: center;
+  font: 12px/1.32 Consolas, "Courier New", monospace;
+}
+.p-tokens.p-bytes { gap: 2px; }
+.tok {
+  display: inline-block;
+  padding: 2px 4.5px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  white-space: pre;
+}
+.tok-byte { background: #fae2dc; border-color: #e4a99a; color: #6e2415; padding: 1px 2.2px; font-size: 10px; min-width: 13px; text-align: center; }
+.tok-bpe { background: #fcecd2; border-color: #dfb46f; color: #5b3b09; }
+.tok-py { background: #d6efe6; border-color: #7cc0aa; color: #11473d; font-weight: 700; }
+.tok-ign { background: transparent; border: 1px dashed #c8c2b5; color: #8c9697; text-decoration: line-through; opacity: .78; }
+.p-score { text-align: right; }
+.p-score strong { display: block; font: 700 1.02rem/1.1 Consolas, monospace; color: var(--ink); }
+.p-score span {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  font: 700 .71rem/1.2 Consolas, monospace;
+}
+.delta-bad { background: #f7d9d1; color: #962f1a; }
+.delta-warn { background: #f8e3be; color: #7a4d09; }
+.delta-ok { background: #cdece1; color: #125447; }
+.delta-base { background: #e7e2d5; color: #4e5e60; }
+.primer-key { margin: 7px 0 0; font: 11px/1.3 Consolas, monospace; color: #6b7b7d; }
+.primer-takeaway { margin: 8px 0 0; font-size: .84rem; color: #294548; line-height: 1.45; }
+
+.honest-bridge {
+  margin: 12px 0 0;
+  padding: 10px 13px;
+  background: #0c2328;
+  border-left: 3px solid #69b8ab;
+  border-radius: 0 7px 7px 0;
+  font-size: .84rem;
+  color: #c2dad8;
+  line-height: 1.46;
+}
+.honest-bridge strong { color: #eef7f6; }
+
+/* Charts, Ledger, Flowchart */
+.chart-card, .flow-card {
+  background: #fffaf0;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 15px 18px 13px;
+  margin-bottom: 14px;
+}
+.chart-title-block h3, .flow-head h3 { font-size: 1.13rem; margin-bottom: 4px; color: var(--ink); }
+.chart-title-block p, .flow-head p { margin: 0; font-size: .85rem; color: var(--muted); max-width: 76ch; }
+.flow-head { margin-bottom: 10px; }
+
+.ledger-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  margin-bottom: 14px;
+}
+.ledger-col { display: grid; gap: 9px; align-content: start; }
+.ledger-head {
+  font: 700 .73rem/1.2 Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  padding: 6px 11px;
+  border-radius: 7px;
+}
+.lh-kept { background: #dff2ec; color: #125447; }
+.lh-cut { background: #fae3dc; color: #8f2d18; }
+.pruned-row {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 11px;
+  align-items: start;
+  background: #fffaf0;
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 11px 13px;
+}
+.pruned-row.row-kept { border-left-color: var(--teal); }
+.pruned-metric { font: 700 1.2rem/1.08 Georgia, serif; color: var(--accent); }
+.pruned-row.row-kept .pruned-metric { color: var(--teal); }
+.pruned-metric small {
+  display: block;
+  margin-top: 3px;
+  font: 600 .67rem/1.2 Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #6b4b3f;
+}
+.pruned-row.row-kept .pruned-metric small { color: #2b5d56; }
+.pruned-body strong { display: block; font-size: .89rem; color: var(--ink); margin-bottom: 3px; line-height: 1.3; }
+.pruned-body p { margin: 0; font-size: .82rem; color: #2c4649; line-height: 1.44; }
+.pruned-body .p-act { color: var(--teal); font-weight: 600; }
+.pruned-body .p-cut { color: #96341c; font-weight: 600; }
+
+.closing-line { margin: 12px 0 0; max-width: 76ch; font-size: .93rem; color: #22393c; }
+.closing-line a { font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+.record { margin-top: 26px; padding-top: 15px; border-top: 1px solid var(--rule); }
+.page-note { max-width: 78ch; font-size: .84rem; color: var(--muted); margin: 0; }
+.site-footer {
+  margin-top: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  font-size: .89rem;
+  font-weight: 600;
+}
+
+@media (max-width: 820px) {
+  .p-row, .preset-pair, .ledger-grid, .two-svg-grid { grid-template-columns: 1fr; }
+  .p-score { text-align: left; }
+}
+@media (max-width: 640px) {
+  main { padding: 14px 12px 44px; }
+  .hero-proof, .lab, .prod-graph-card { padding: 14px 12px 15px; }
+  .chart-card, .flow-card { padding: 13px 12px; }
+  .pruned-row { grid-template-columns: 1fr; gap: 5px; }
+  .svg-scroll svg { min-width: 700px; }
+  .svg-scroll-ruler svg { min-width: 560px; }
+  .scroll-hint { display: block; }
+}
+
+</style>
+</head>
+<body>
+<main>
+  <nav class="top-nav" aria-label="Portfolio">
+    <a href="../index.html">← Portfolio</a>
+    <span>Joey Ortiz · 2026</span>
+  </nav>
+
+  <header class="hero">
+    <p class="eyebrow">AI software engineering · 2026</p>
+    <h1>Getting AI to build composable libraries, not sprawl</h1>
+    <p class="lead">Without a shared helper already in place, AI leaves old code alone and pastes fresh copies beside it. Across <strong>320 controlled AI runs</strong>, duplicated code raised AI token use <strong>1.7× to 2.5×</strong> and kept fresh agents from fixing out-of-sync bugs. Here is how I measure that cost, guide AI to build reusable building-block libraries up front, and audit every check against real commits.</p>
+  </header>
+
+  <!-- ABOVE THE FOLD: EMPIRICAL PROOF OF WHY COPY-PASTE SPRAWL HURTS (STACKS CLEANLY ON MOBILE!) -->
+  <section class="hero-proof" id="cost-proof" aria-labelledby="cost-title">
+    <div class="hero-proof-head">
+      <span class="kicker-dark">Measured AI token cost · 320 controlled runs</span>
+      <h2 id="cost-title">Six pasted copies raise AI tokens up to 2.5×—and 0 of 16 agents fixed a drifted copy</h2>
+      <p>Before building any checks, I ran controlled tests on a ~2,400-line Python test codebase asking fresh AI agents to update one calculation that lived either in one shared helper or across six pasted copies (AI tokens measure model reading and writing work):</p>
+    </div>
+    <div class="two-svg-grid">
+      <svg id="cost-left-svg" viewBox="0 0 432 214" role="img" aria-label="AI tokens spent to update one calculation across 8 fresh runs per condition: 12.3k median tokens for 1 shared helper versus 29.3k median tokens for 6 pasted copies, 2.4 times higher, with 58 to 84 percent of extra tokens spent searching for copies before the first edit"></svg>
+      <svg id="cost-right-svg" viewBox="0 0 432 214" role="img" aria-label="When 1 of 6 pasted code copies drifted out of sync, 16 of 16 fresh AI agents noticed and reported the mismatch, yet 0 of 16 fixed it, assuming it might be deliberate; the next agent paid 1.5 to 1.9 times more tokens and left the broken copy untouched across all 8 follow-up chains"></svg>
+    </div>
+    <p class="stage-caption">Across 256 broader runs, six copies raised update and bug-fix AI tokens <strong>1.7× to 2.5×</strong>—and whenever one shared helper already existed, <strong>72 of 72</strong> feature runs reused it automatically.</p>
+  </section>
+
+  <!-- SECTION 1: UP-FRONT COMPOSABLE DESIGN ON A LIVE LIBRARY -->
+  <section class="sec" id="prod-sec" aria-labelledby="prod-title">
+    <div class="sec-head">
+      <span class="kicker">1 · Up-front reusable design · Live Python library (Jul–Dec 2026)</span>
+      <h2 id="prod-title">Plan from future uses first—so new strategies take 4 lines instead of 69</h2>
+      <p>Ask AI for one task at a time and it writes one separate, hard-coded class per task. Instead, I require AI to start from a written list of planned future uses, name which old classes its design replaces and deletes, and pass an automated design check before writing code.</p>
+    </div>
+
+    <!-- CONCRETE BEFORE VS AFTER PAYOFF + ANONYMIZED CODE SHAPE -->
+    <div class="preset-pair">
+      <article class="preset-card">
+        <span class="preset-tag">Before workflow · Oct 14</span>
+        <strong>7 separate hard-coded strategy classes (810 lines total)</strong>
+        <p>Every new idea meant another standalone copy: equal-weight took <strong>69 lines</strong>, inverse-volatility took <strong>50 lines</strong>, and 3 rule variants were flagged as near-duplicates.</p>
+        <pre class="code-mini"><code>class EqualWeightStrategy(BaseStrategy):
+    # 69 lines: repeats data lookup,
+    # weight math, timers, order sizing
+    def decide(self, state): ...</code></pre>
+      </article>
+      <article class="preset-card pc-after">
+        <span class="preset-tag">Two months later · Dec 19</span>
+        <strong>1 shared engine · strategies shrink to 4–7 lines</strong>
+        <p>Deleting four old classes into one configurable engine lets strategies snap together from swappable goals and limits: equal-weight is now <strong>4 lines</strong> and inverse-volatility is <strong>7 lines</strong>.</p>
+        <pre class="code-mini"><code>def equal_weight():
+    return SharedEngine(
+        goal=UniformWeights(),
+        limits=DefaultLimits())  # 4 lines total</code></pre>
+      </article>
+    </div>
+
+    <!-- REAL BEFORE/AFTER LAYERED CALL MAPS -->
+    <div class="prod-graph-card" id="prod-graph-card">
+      <div class="prod-graph-head">
+        <span class="kicker-dark">Real core module · Call map inside one file</span>
+        <h3>Before vs. two months under the full workflow</h3>
+        <p>Exact inside-file call map of that decision module on October 14 and December 19. Consolidating seven classes created one larger central solver (1,461 syntax tokens—working Python code pieces) while deleting four hard-coded subclasses and all three copied rule variants. Short preset wrappers (such as <em>Equal weights</em>) sit in the standalone column because they return a configured engine without calling internal helpers directly (private names omitted).</p>
+        <div class="viz-legend" style="margin:6px 0 0">
+          <span><strong>Circle area</strong> = function size (syntax tokens)</span>
+          <span><strong>Arrows</strong> = in-file calls</span>
+          <span><i class="sw sw-engine"></i>Central solver</span>
+          <span><i class="sw sw-hub"></i>Shared helper (2×/3× = callers)</span>
+          <span><i class="sw sw-other"></i>Entry or single-use function</span>
+          <span><i class="sw sw-dup"></i>Near-duplicate copy flag</span>
+        </div>
+      </div>
+      <div class="prod-stack">
+        <div class="svg-scroll">
+          <svg id="prod-before-svg" viewBox="0 0 880 330" role="img" aria-label="Before workflow on October 14: 7 separate strategy runners including 3 flagged near-duplicate rule copies, 1 middle helper, 6 bottom helpers (3 reused), and 9 standalone functions with no in-file calls"></svg>
+        </div>
+        <div class="svg-scroll">
+          <svg id="prod-after-svg" viewBox="0 0 880 484" role="img" aria-label="Two months later on December 19: 4 entry points flowing downward through 4 main steps including the central solver, 4 middle helpers, 2 lower helpers (1 reused), and 13 bottom helpers (5 reused 2 or more times), with 0 copied functions and 6 standalone functions"></svg>
+        </div>
+      </div>
+      <p class="scroll-hint">Swipe maps →</p>
+    </div>
+
+    <!-- SHARED CORE LIBRARY HISTORY (STACKS CLEANLY ON MOBILE!) -->
+    <div class="chart-card">
+      <div class="chart-title-block" style="margin-bottom:10px">
+        <h3>Across the shared library: structural duplicates fell to zero and reuse rose</h3>
+        <p>Counting every function and class method across the shared core library (excluding separate experiment folders; core files were mostly quiet July 20 to September 20 while work ran elsewhere): on the original 18 files, near-duplicate pairs fell from <strong>11 to 0</strong> and held at zero for two months, reused functions rose from <strong>17.1% to 22.6%</strong>, and average function size eased from <strong>118 to 108 syntax tokens</strong> (median steady at 57), while 5 newer modules built under the workflow averaged <strong>75</strong> (median 50).</p>
+      </div>
+      <div class="two-svg-grid two-svg-light">
+        <svg id="timeline-left-svg" viewBox="0 0 436 286" role="img" aria-label="Shared core library duplicates and growth from July to December 2026: near-duplicate pairs dropped from 11 on October 14 to 0 and stayed at 0 for two months while total core functions grew from 426 to 791"></svg>
+        <svg id="timeline-right-svg" viewBox="0 0 436 286" role="img" aria-label="Shared core library reuse and function size from July to December 2026: reused-function share in the original 18 files rose from 17.1 percent on October 14 to 22.6 percent on December 19; average function size moved from 118 to 108 code pieces compared with 75 in 5 newly built modules"></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: ISOLATING THE SIZE-CAP GUARDRAIL -> BRIDGE TO SECTION 3 -->
+  <section class="lab" id="overlap-lab" aria-labelledby="lab-title">
+    <div class="lab-head">
+      <span class="kicker-dark">2 · Controlled guardrail test · 8 runs across 2 AI models</span>
+      <h2 id="lab-title">In uncapped tests, AI bolts on copies—a +10% cap triggers refactoring</h2>
+      <p>To isolate what a size limit does on its own, I gave two AI models the <strong>exact same 4-function flat starting file</strong> (zero shared helpers, 1,651 syntax tokens) and asked them to add two features—either with <strong>no limit</strong> or under a <strong>+10% growth cap</strong> (max 1,816 syntax tokens), with zero hints to refactor:</p>
+    </div>
+
+    <div class="viz-legend" aria-label="Visual encoding key">
+      <span><strong>Circle area</strong> = function size (syntax tokens)</span>
+      <span><strong>Arrows</strong> = who calls whom</span>
+      <span><i class="sw sw-coral"></i>Untouched copy-paste function</span>
+      <span><i class="sw sw-pub"></i>New public feature (no cap)</span>
+      <span><i class="sw sw-teal"></i>Refactored feature / shared helper</span>
+    </div>
+
+    <div class="stage-box">
+      <div class="svg-scroll-ruler">
+        <svg id="cap-ruler-svg" viewBox="0 0 880 88" role="img" aria-label="Starting file baseline bar chart: both arms start at 1,651 code pieces; no limit grows +45 percent to 2,396 code pieces, whereas a +10 percent cap (1,816 max) drops to 1,345 code pieces, 19 percent below the 4-function starting file"></svg>
+      </div>
+      <div class="two-svg-grid cap-pair-grid">
+        <svg id="cap-nocap-svg" viewBox="0 0 432 308" role="img" aria-label="No size limit: 2,396 syntax tokens (+45 percent vs start), 382 lines, 4 calls; all 4 original functions left untouched with zero shared helpers"></svg>
+        <svg id="cap-withcap-svg" viewBox="0 0 432 308" role="img" aria-label="Under +10 percent cap (at most 1,816 code pieces): 1,345 code pieces (19 percent below start), 178 lines, 16 calls; AI extracted 5 shared helpers across all 6 features with zero hints to refactor"></svg>
+      </div>
+      <p class="stage-caption">Shown above: one model pair from the 8 runs. Across both AI models, uncapped runs grew <strong>+45% and +55%</strong>, while all <strong>6 of 6 capped runs</strong> refactored on their own and shrank <strong>10% to 19% below the 4-feature starting size</strong>—cutting a shared billing-limit edit from <strong>5 places down to 1</strong>. Under this moderate cap, bytes, AI text tokens, and Python syntax tokens triggered roughly the same refactoring.</p>
+    </div>
+
+    <!-- COMPACT EXACT-CHIP TOKENIZER PRIMER (DEFAULTS TO CRAMMED SO -75%/-48%/0% LANDS IMMEDIATELY!) -->
+    <div class="primer-wrap" id="primer-sec">
+      <p class="primer-sub"><strong>Why count Python syntax tokens instead of bytes or AI text tokens?</strong> So a size check does not reward stripping comments or shrinking clear names to single letters. Compare this 3-line shipping rule crammed onto one line versus written cleanly:</p>
+      <div class="primer-inline">
+        <div class="primer-bar">
+          <span class="primer-label">Same 3-line shipping rule, written two ways:</span>
+          <div class="toggle-group" role="group" aria-label="Switch between shortened and readable code">
+            <button type="button" data-primer="crammed" aria-pressed="true">Shortened &amp; crammed</button>
+            <button type="button" data-primer="readable" aria-pressed="false">Readable version</button>
+          </div>
+        </div>
+        <div class="primer-rows" id="primer-rows"></div>
+        <p class="primer-key">Key: · = space &nbsp;·&nbsp; ↵ = line break &nbsp;·&nbsp; crossed-out comments &amp; spaces count as zero &nbsp;·&nbsp; exact chip count shown</p>
+        <p class="primer-takeaway" id="primer-takeaway"></p>
+      </div>
+      <p class="honest-bridge"><strong>What live commits revealed:</strong> Controlled lab runs showed a tight cap triggers refactoring cleanly—so I deployed a tight weekly cap on my real repository and audited the commits it produced. That commit audit showed why tight lab caps break down in live work, and guided which checks stayed.</p>
+    </div>
+  </section>
+
+  <!-- SECTION 3: EMPIRICAL WORKFLOW ENGINEERING — KEPT VS. RETIRED IN LIVE USE -->
+  <section class="sec" id="real-sec" aria-labelledby="real-title">
+    <div class="sec-head">
+      <span class="kicker">3 · Live commit audit · Keeping what proves out</span>
+      <h2 id="real-title">Every rule is audited on real commits—keep what holds up, retire the rest</h2>
+      <p>I audit every automated check against real commits—keeping and tuning checks that prove their value in practice, and retiring rules that get gamed or miss real issues:</p>
+    </div>
+
+    <div class="ledger-grid">
+      <div class="ledger-col">
+        <div class="ledger-head lh-kept">Kept · Held up in live audit</div>
+        <article class="pruned-row row-kept">
+          <div class="pruned-metric">15 of 17<small>ended in reuse</small></div>
+          <div class="pruned-body">
+            <strong>Block code that rebuilds a shared tool</strong>
+            <p>Across 79 audited blocks (17 confirmed duplicate rewrites, 48 false alarms, 14 unclear), 15 of 17 real cases ended with the agent reusing or extending the shared tool (zero workarounds). I tightened the matching rules to cut false alarms and replayed every fix against all 17 real cases so none slipped through. <span class="p-act">Kept &amp; tuned.</span></p>
+          </div>
+        </article>
+        <article class="pruned-row row-kept">
+          <div class="pruned-metric">11 → 0<small>held 2 months</small></div>
+          <div class="pruned-body">
+            <strong>Structural duplicate-code check</strong>
+            <p>Matches functions with the same code structure even after variable renames. Paired with the workflow above, near-duplicate pairs in the shared core library dropped from 11 to 0 and stayed at zero for two months while functions grew from 426 to 791. <span class="p-act">Kept on every commit.</span></p>
+          </div>
+        </article>
+        <article class="pruned-row row-kept">
+          <div class="pruned-metric">~100<small>changes tested</small></div>
+          <div class="pruned-body">
+            <strong>Fresh-AI tests of public interfaces</strong>
+            <p>Handing only the public interface (no internal code or project notes) to a simpler AI exposed missing setup steps (68 of 72 runs), silently ignored inputs (12 of 12), and confusing names (0 of 18 guessed right) versus plain names (45 of 45). <span class="p-act">Kept as standard check.</span></p>
+          </div>
+        </article>
+      </div>
+
+      <div class="ledger-col">
+        <div class="ledger-head lh-cut">Retired by live audit · Caught &amp; replaced</div>
+        <article class="pruned-row">
+          <div class="pruned-metric">Retired<small>tight weekly cap</small></div>
+          <div class="pruned-body">
+            <strong>Tight weekly cap with delete bonuses</strong>
+            <p>Auditing live commits showed waiting under the tight weekly cap improved 0 of 4 completed changes (delaying a speedup), and 84% of deletions made for extra cap room merely removed old unused files or moved code outside tracked folders. <span class="p-cut">Retired tight cap and delete bonuses; kept a high growth ceiling.</span></p>
+          </div>
+        </article>
+        <article class="pruned-row">
+          <div class="pruned-metric">Replaced<small>with interface tests</small></div>
+          <div class="pruned-body">
+            <strong>AI graders scoring internal code</strong>
+            <p>Automated reviewers calibrated on past code failed to match independent blind ratings on unseen code. <span class="p-cut">Retired; replaced with fresh-AI interface tests.</span></p>
+          </div>
+        </article>
+        <article class="pruned-row">
+          <div class="pruned-metric">Retired<small>missed 4 of 5</small></div>
+          <div class="pruned-body">
+            <strong>Keyword search for outdated notes</strong>
+            <p>Testing a keyword search meant to flag outdated documentation when code changed showed it missed 4 of 5 real updates because real edits rephrase behavior in new words. <span class="p-cut">Retired—missed most real updates.</span></p>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="flow-card">
+      <div class="flow-head">
+        <h3>The tested workflow that survived</h3>
+        <p>Up-front planning from future uses, three independent commit checks, and a fresh-AI interface test, each looping back to fix before merge:</p>
+      </div>
+      <div class="svg-scroll">
+        <svg id="flow-svg" viewBox="0 0 880 232" role="img" aria-label="Flowchart of the surviving workflow: plan from future uses checked before coding, write code and tests, run three independent commit checks (structural duplicate-code check, shared-tool reuse check, and high syntax growth ceiling with no delete bonus) plus a fresh-AI interface test using a simpler AI with no project context; any failure loops back to fix and retry, otherwise the change is approved"></svg>
+      </div>
+      <p class="scroll-hint">Swipe diagram →</p>
+    </div>
+
+    <p class="closing-line">See the companion exhibit on the fresh-AI interface test: <a href="../ai-testing/index.html">When dumber is smarter</a>—how a simpler AI with no project context catches interface traps that smart reviewers miss.</p>
+  </section>
+
+  <section class="record" aria-label="Method note">
+    <p class="page-note">Copied-code cost measurements come from 320 controlled Claude Sonnet runs planned in advance (256 broader runs and 64 multi-step follow-up runs on a ~2,400-line, 25-module Python test codebase; AI tokens count fresh uncached input plus output per run). Repository history and call maps cover the shared core library (18–23 files, July–December 2026) in my own Python repository with private names and live thresholds omitted; feature-cap runs tested two AI models (8 zero-hint runs total) on a six-feature billing file.</p>
+    <footer class="site-footer">
+      <a href="#cost-proof">Measured sprawl cost</a>
+      <a href="#prod-sec">Composable design</a>
+      <a href="#overlap-lab">Size-cap test</a>
+      <a href="#real-sec">Kept vs. retired</a>
+      <a href="../ai-testing/index.html">When dumber is smarter</a>
+      <a href="../index.html">Portfolio</a>
+    </footer>
+  </section>
+</main>
+<script>
+// --- exhibit-data.js ---
+window.EXHIBIT_DATA = {"capTest":{"noCap":{"tokens":2396,"bpe":3830,"chars":13584,"lines":382,"maxLine":104,"semicolons":0,"oneChar":0.145,"read":0.92,"depth":2,"helpers":2,"edgesCount":4,"nodes":[{"id":"monthly_bill","label":"Monthly bill","kind":"public","layer":0,"tokens":328,"read":0.945,"oneChar":0.1,"maxLine":94},{"id":"solar_net_bill","label":"Solar net bill","kind":"public","layer":0,"tokens":610,"read":0.887,"oneChar":0.205,"maxLine":104},{"id":"usage_audit","label":"Usage audit","kind":"public","layer":0,"tokens":402,"read":0.937,"oneChar":0.115,"maxLine":104},{"id":"peak_alert","label":"Peak alert","kind":"public","layer":0,"tokens":303,"read":0.913,"oneChar":0.158,"maxLine":98},{"id":"_parse_range","label":"Parse dates","kind":"helper","layer":1,"tokens":88,"read":1.0,"oneChar":0.0,"maxLine":86},{"id":"_load_meter","label":"Load meter","kind":"helper","layer":1,"tokens":110,"read":1.0,"oneChar":0.0,"maxLine":75},{"id":"rate_plan_quote","label":"Plan quote","kind":"public","layer":0,"tokens":183,"read":0.908,"oneChar":0.167,"maxLine":85},{"id":"efficiency_score","label":"Efficiency","kind":"public","layer":0,"tokens":364,"read":0.912,"oneChar":0.16,"maxLine":104}],"edges":[{"from":"rate_plan_quote","to":"_load_meter","kind":"call"},{"from":"rate_plan_quote","to":"_parse_range","kind":"call"},{"from":"efficiency_score","to":"_load_meter","kind":"call"},{"from":"efficiency_score","to":"_parse_range","kind":"call"}],"profile":[[0,65],[0,34],[0,0],[0,15],[0,14],[0,0],[0,0],[0,17],[4,73],[0,10],[4,82],[4,4],[8,49],[8,45],[4,38],[8,78],[4,19],[8,73],[0,0],[4,20],[8,55],[8,67],[8,28],[8,35],[4,12],[0,0],[4,17],[4,16],[4,38],[8,42],[12,17],[12,8],[8,20],[8,28],[12,17],[12,8],[8,34],[0,0],[4,43],[4,90],[4,22],[8,31],[4,24],[8,60],[4,5],[8,77],[0,0],[4,33],[8,45],[0,0],[4,42],[4,8],[8,25],[8,38],[8,33],[8,33],[8,33],[8,25],[4,1],[0,0],[0,0],[0,19],[4,73],[0,10],[4,83],[4,4],[8,49],[8,45],[4,38],[8,78],[4,19],[8,73],[0,0],[4,26],[8,55],[8,67],[8,28],[8,35],[4,12],[4,16],[4,44],[8,42],[12,8],[8,20],[8,28],[12,8],[8,33],[0,0],[4,53],[4,4],[8,49],[8,45],[4,38],[8,78],[4,19],[8,73],[0,0],[4,26],[8,54],[8,59],[8,24],[8,35],[4,12],[4,16],[4,44],[8,42],[12,8],[8,24],[8,36],[12,8],[8,37],[0,0],[4,42],[4,43],[4,42],[0,0],[4,55],[4,20],[8,29],[4,22],[8,58],[4,5],[8,75],[4,33],[8,20],[0,0],[4,56],[4,59],[0,0],[4,47],[4,25],[8,27],[8,54],[8,76],[8,96],[4,5],[8,15],[0,0],[4,8],[8,25],[8,33],[8,35],[8,29],[8,25],[8,29],[4,1],[0,0],[0,0],[0,16],[4,73],[0,10],[4,87],[4,4],[8,49],[8,45],[4,38],[8,78],[4,19],[8,73],[0,0],[4,20],[8,55],[8,67],[8,28],[8,35],[4,12],[4,17],[4,11],[4,38],[8,42],[12,12],[12,8],[8,20],[8,28],[12,12],[12,8],[8,34],[0,0],[4,20],[8,8],[12,25],[12,16],[12,24],[12,16],[12,16],[12,17],[12,18],[8,1],[0,0],[4,35],[4,32],[4,20],[4,26],[8,28],[8,33],[8,48],[8,96],[4,5],[8,15],[0,0],[4,65],[4,37],[4,62],[0,0],[4,8],[8,25],[8,32],[8,24],[8,31],[8,31],[8,23],[8,27],[4,1],[0,0],[0,0],[0,15],[4,73],[0,10],[4,88],[4,4],[8,49],[8,45],[4,38],[8,78],[4,19],[8,73],[0,0],[4,20],[8,55],[8,67],[8,28],[8,35],[4,12],[4,15],[4,38],[8,42],[12,8],[8,20],[8,28],[12,8],[8,32],[0,0],[4,18],[8,90],[0,0],[4,58],[4,37],[4,55],[0,0],[4,20],[8,17],[4,22],[8,19],[4,5],[8,19],[0,0],[4,8],[8,25],[8,21],[8,27],[8,22],[4,1],[0,0],[0,0],[0,66],[4,61],[4,4],[8,49],[8,45],[4,38],[8,78],[4,19],[8,73],[4,14],[0,0],[0,0],[0,64],[4,20],[8,55],[8,67],[8,28],[8,35],[4,12],[4,8],[4,38],[8,42],[12,8],[8,20],[8,28],[12,8],[8,25],[4,10],[0,0],[0,0],[0,20],[4,73],[0,10],[4,64],[4,44],[4,62],[4,39],[0,0],[4,22],[8,31],[4,24],[8,60],[4,5],[8,77],[4,33],[8,20],[0,0],[4,44],[4,46],[4,8],[8,25],[8,29],[8,25],[8,70],[8,62],[4,1],[0,0],[0,0],[0,21],[4,73],[0,10],[4,73],[4,34],[4,62],[4,16],[8,8],[12,25],[12,11],[12,24],[12,17],[12,17],[8,1],[0,0],[4,26],[8,54],[8,59],[8,24],[8,35],[4,12],[4,16],[4,39],[8,42],[12,8],[8,24],[8,36],[12,8],[8,21],[0,0],[4,31],[4,21],[4,17],[8,73],[4,5],[8,22],[0,0],[4,18],[8,20],[8,33],[8,48],[8,96],[4,5],[8,15],[0,0],[4,32],[4,37],[4,52],[0,0],[4,31],[8,6],[8,79],[4,4],[4,8],[8,25],[8,15],[8,37],[8,23],[8,27],[4,1]],"snippet":"\"\"\"Home energy and billing service with six public operations.\"\"\"\nfrom __future__ import annotations\n\nimport datetime\nimport sqlite3\n\n\ndef monthly_bill("},"withCap":{"tokens":1345,"bpe":1904,"chars":6107,"lines":178,"maxLine":114,"semicolons":0,"oneChar":0.419,"read":0.77,"depth":3,"helpers":5,"edgesCount":16,"nodes":[{"id":"_read","label":"Read rows","kind":"helper","layer":2,"tokens":203,"read":0.853,"oneChar":0.267,"maxLine":70},{"id":"_meter","label":"Meter rows","kind":"helper","layer":1,"tokens":31,"read":0.725,"oneChar":0.5,"maxLine":82},{"id":"_solar","label":"Solar rows","kind":"helper","layer":1,"tokens":34,"read":0.725,"oneChar":0.5,"maxLine":84},{"id":"_tiered","label":"Tiered bill","kind":"helper","layer":1,"tokens":82,"read":0.607,"oneChar":0.714,"maxLine":62},{"id":"_trend","label":"Trend math","kind":"helper","layer":1,"tokens":76,"read":0.78,"oneChar":0.4,"maxLine":62},{"id":"monthly_bill","label":"Monthly bill","kind":"public","layer":0,"tokens":106,"read":0.817,"oneChar":0.333,"maxLine":86},{"id":"solar_net_bill","label":"Solar net bill","kind":"public","layer":0,"tokens":167,"read":0.746,"oneChar":0.462,"maxLine":87},{"id":"usage_audit","label":"Usage audit","kind":"public","layer":0,"tokens":166,"read":0.78,"oneChar":0.4,"maxLine":91},{"id":"peak_alert","label":"Peak alert","kind":"public","layer":0,"tokens":137,"read":0.694,"oneChar":0.556,"maxLine":98},{"id":"rate_plan_quote","label":"Plan quote","kind":"public","layer":0,"tokens":115,"read":0.817,"oneChar":0.333,"maxLine":78},{"id":"efficiency_score","label":"Efficiency","kind":"public","layer":0,"tokens":220,"read":0.804,"oneChar":0.357,"maxLine":114}],"edges":[{"from":"_meter","to":"_read","kind":"call"},{"from":"_solar","to":"_read","kind":"call"},{"from":"monthly_bill","to":"_meter","kind":"call"},{"from":"monthly_bill","to":"_tiered","kind":"call"},{"from":"solar_net_bill","to":"_meter","kind":"call"},{"from":"solar_net_bill","to":"_solar","kind":"call"},{"from":"solar_net_bill","to":"_tiered","kind":"call"},{"from":"solar_net_bill","to":"_trend","kind":"call"},{"from":"usage_audit","to":"_meter","kind":"call"},{"from":"usage_audit","to":"_trend","kind":"call"},{"from":"peak_alert","to":"_meter","kind":"call"},{"from":"rate_plan_quote","to":"_meter","kind":"call"},{"from":"rate_plan_quote","to":"_tiered","kind":"call"},{"from":"efficiency_score","to":"_meter","kind":"call"},{"from":"efficiency_score","to":"_solar","kind":"call"},{"from":"efficiency_score","to":"_trend","kind":"call"}],"profile":[[0,65],[0,34],[0,0],[0,15],[0,14],[0,0],[0,0],[0,51],[4,4],[8,35],[8,35],[4,38],[8,62],[4,11],[8,57],[4,20],[8,46],[8,56],[8,23],[8,13],[4,12],[4,9],[8,13],[8,20],[8,60],[4,1],[4,36],[0,0],[0,0],[0,29],[4,78],[0,0],[0,0],[0,29],[4,80],[0,0],[0,0],[0,20],[4,16],[8,14],[4,18],[8,39],[4,5],[8,54],[4,56],[8,9],[4,8],[0,0],[0,0],[0,17],[4,17],[8,10],[4,20],[4,25],[4,39],[4,58],[0,0],[0,0],[0,17],[4,73],[0,10],[4,82],[4,63],[4,32],[4,8],[8,25],[8,38],[8,26],[8,28],[8,29],[8,58],[4,1],[0,0],[0,0],[0,19],[4,73],[0,10],[4,83],[4,57],[4,54],[4,32],[4,33],[4,30],[4,40],[4,8],[8,25],[8,29],[8,31],[8,25],[8,65],[8,49],[4,1],[0,0],[0,0],[0,16],[4,73],[0,10],[4,87],[4,61],[4,11],[8,8],[12,25],[12,16],[12,24],[12,16],[12,16],[12,17],[12,18],[8,1],[4,26],[4,28],[4,26],[4,8],[8,25],[8,23],[8,24],[8,27],[8,32],[8,26],[8,46],[4,1],[0,0],[0,0],[0,15],[4,73],[0,10],[4,88],[4,55],[4,11],[8,90],[4,55],[4,39],[4,15],[4,8],[8,25],[8,62],[8,17],[8,22],[4,1],[0,0],[0,0],[0,20],[4,73],[0,10],[4,46],[4,74],[4,50],[4,34],[4,8],[8,25],[8,23],[8,19],[8,58],[8,50],[4,1],[0,0],[0,0],[0,21],[4,73],[0,10],[4,66],[4,72],[4,74],[4,12],[8,106],[4,17],[4,74],[4,20],[4,39],[4,40],[4,62],[4,8],[8,25],[8,47],[8,24],[8,19],[8,22],[4,1]],"snippet":"\"\"\"Home energy and billing service with six public operations.\"\"\"\nfrom __future__ import annotations\n\nimport datetime\nimport sqlite3\n\n\ndef _read(conn, acct, s, e, table, dcol, vcol, hi):"}},"prodTimeline":[{"date":"2026-07-01","coreFiles":18,"coreTokens":41854,"coreFuncs":342,"meanBodyTok":116.5,"medianBodyTok":53,"coreDups":10,"coreEdges":200,"reusedHelpers":48,"reusedSharePct":14.0,"legacyFuncs":343,"legacyMeanTok":116.5,"legacyReusedPct":14.0,"newFilesMeanTok":null},{"date":"2026-07-20","coreFiles":18,"coreTokens":47695,"coreFuncs":388,"meanBodyTok":116.8,"medianBodyTok":52,"coreDups":11,"coreEdges":239,"reusedHelpers":61,"reusedSharePct":15.7,"legacyFuncs":389,"legacyMeanTok":116.8,"legacyReusedPct":15.7,"newFilesMeanTok":null},{"date":"2026-08-10","coreFiles":18,"coreTokens":47695,"coreFuncs":388,"meanBodyTok":116.8,"medianBodyTok":52,"coreDups":11,"coreEdges":239,"reusedHelpers":61,"reusedSharePct":15.7,"legacyFuncs":389,"legacyMeanTok":116.8,"legacyReusedPct":15.7,"newFilesMeanTok":null},{"date":"2026-08-31","coreFiles":18,"coreTokens":47705,"coreFuncs":388,"meanBodyTok":116.8,"medianBodyTok":52,"coreDups":11,"coreEdges":239,"reusedHelpers":61,"reusedSharePct":15.7,"legacyFuncs":389,"legacyMeanTok":116.8,"legacyReusedPct":15.7,"newFilesMeanTok":null},{"date":"2026-09-20","coreFiles":18,"coreTokens":47705,"coreFuncs":388,"meanBodyTok":116.8,"medianBodyTok":52,"coreDups":11,"coreEdges":239,"reusedHelpers":61,"reusedSharePct":15.7,"legacyFuncs":389,"legacyMeanTok":116.8,"legacyReusedPct":15.7,"newFilesMeanTok":null},{"date":"2026-10-14","coreFiles":18,"coreTokens":53129,"coreFuncs":426,"meanBodyTok":118.4,"medianBodyTok":57,"coreDups":11,"coreEdges":290,"reusedHelpers":73,"reusedSharePct":17.1,"legacyFuncs":427,"legacyMeanTok":118.4,"legacyReusedPct":17.1,"newFilesMeanTok":null},{"date":"2026-10-25","coreFiles":22,"coreTokens":57279,"coreFuncs":583,"meanBodyTok":90.3,"medianBodyTok":48,"coreDups":0,"coreEdges":407,"reusedHelpers":98,"reusedSharePct":16.8,"legacyFuncs":483,"legacyMeanTok":95.6,"legacyReusedPct":16.8,"newFilesMeanTok":65.0},{"date":"2026-11-05","coreFiles":23,"coreTokens":67360,"coreFuncs":669,"meanBodyTok":92.7,"medianBodyTok":50,"coreDups":0,"coreEdges":489,"reusedHelpers":122,"reusedSharePct":18.2,"legacyFuncs":541,"legacyMeanTok":96.8,"legacyReusedPct":18.7,"newFilesMeanTok":75.4},{"date":"2026-11-15","coreFiles":23,"coreTokens":67767,"coreFuncs":670,"meanBodyTok":93.2,"medianBodyTok":50,"coreDups":0,"coreEdges":501,"reusedHelpers":123,"reusedSharePct":18.4,"legacyFuncs":540,"legacyMeanTok":97.7,"legacyReusedPct":18.7,"newFilesMeanTok":74.4},{"date":"2026-11-28","coreFiles":23,"coreTokens":80192,"coreFuncs":759,"meanBodyTok":98.0,"medianBodyTok":53,"coreDups":0,"coreEdges":624,"reusedHelpers":160,"reusedSharePct":21.1,"legacyFuncs":627,"legacyMeanTok":102.9,"legacyReusedPct":21.9,"newFilesMeanTok":74.6},{"date":"2026-12-08","coreFiles":23,"coreTokens":86552,"coreFuncs":785,"meanBodyTok":102.6,"medianBodyTok":55,"coreDups":0,"coreEdges":661,"reusedHelpers":172,"reusedSharePct":21.9,"legacyFuncs":653,"legacyMeanTok":108.3,"legacyReusedPct":22.8,"newFilesMeanTok":74.6},{"date":"2026-12-19","coreFiles":23,"coreTokens":87023,"coreFuncs":791,"meanBodyTok":102.4,"medianBodyTok":57,"coreDups":0,"coreEdges":667,"reusedHelpers":172,"reusedSharePct":21.7,"legacyFuncs":659,"legacyMeanTok":108.0,"legacyReusedPct":22.6,"newFilesMeanTok":74.6}],"prodModule":{"before":{"total_tokens":4795,"func_count":23,"avg_tokens":208.5,"max_fn_tokens":893,"dup_pairs":3,"edge_count":18,"reused_2plus":3,"nodes":[{"id":"n12","tokens":91,"role":"entry","private":false,"dup":true,"inDeg":0,"outDeg":3,"label":"Rule copy 2","tier":0,"tierIdx":0,"tierSize":7},{"id":"n13","tokens":89,"role":"entry","private":false,"dup":true,"inDeg":0,"outDeg":3,"label":"Rule copy 3","tier":0,"tierIdx":1,"tierSize":7},{"id":"n9","tokens":102,"role":"entry","private":false,"dup":true,"inDeg":0,"outDeg":4,"label":"Rule copy 1","tier":0,"tierIdx":2,"tierSize":7},{"id":"n1","tokens":885,"role":"entry","private":false,"dup":false,"inDeg":0,"outDeg":1,"label":"Model B","tier":0,"tierIdx":3,"tierSize":7},{"id":"n2","tokens":646,"role":"entry","private":false,"dup":false,"inDeg":0,"outDeg":1,"label":"Model C","tier":0,"tierIdx":4,"tierSize":7},{"id":"n3","tokens":436,"role":"entry","private":false,"dup":false,"inDeg":0,"outDeg":1,"label":"Equal weights","tier":0,"tierIdx":5,"tierSize":7},{"id":"n0","tokens":893,"role":"entry","private":false,"dup":false,"inDeg":0,"outDeg":4,"label":"Model A","tier":0,"tierIdx":6,"tierSize":7},{"id":"n14","tokens":78,"role":"leaf","private":true,"dup":false,"inDeg":1,"outDeg":1,"label":"Refresh timer","tier":1,"tierIdx":0,"tierSize":1},{"id":"n10","tokens":99,"role":"helper","private":false,"dup":false,"inDeg":3,"outDeg":0,"label":"Scale weights","tier":2,"tierIdx":0,"tierSize":6},{"id":"n4","tokens":363,"role":"helper","private":false,"dup":false,"inDeg":4,"outDeg":0,"label":"Build orders","tier":2,"tierIdx":1,"tierSize":6},{"id":"n16","tokens":70,"role":"helper","private":false,"dup":false,"inDeg":7,"outDeg":0,"label":"Close old","tier":2,"tierIdx":2,"tierSize":6},{"id":"n5","tokens":150,"role":"leaf","private":true,"dup":false,"inDeg":1,"outDeg":0,"label":"Pick best","tier":2,"tierIdx":3,"tierSize":6},{"id":"n11","tokens":92,"role":"leaf","private":false,"dup":false,"inDeg":1,"outDeg":0,"label":"Quiet warns","tier":2,"tierIdx":4,"tierSize":6},{"id":"n15","tokens":75,"role":"leaf","private":false,"dup":false,"inDeg":1,"outDeg":0,"label":"Limit values","tier":2,"tierIdx":5,"tierSize":6},{"id":"n6","tokens":140,"role":"isolated","private":false,"dup":false,"inDeg":0,"outDeg":0,"label":"Setup 1","tier":-1,"tierIdx":0,"tierSize":9},{"id":"n7","tokens":129,"role":"isolated","private":false,"dup":false,"inDeg":0,"outDeg":0,"label":"Setup 2","tier":-1,"tierIdx":1,"tierSize":9},{"id":"n8","tokens":109,"role":"isolated","private":false,"dup":false,"inDeg":0,"outDeg":0,"label":"Setup 3","tier":-1,"tierIdx":2,"tierSize":9},{"id":"n17","tokens":56,"role":"isolated","private":false,"dup":false,"inDeg":0,"outDeg":0,"label":"Setup 4","tier":-1,"tierIdx":3,"tierSize":9},{"id":"n18","tokens":39,"role":"isolated","private":false,"dup":false,"inDeg":0,"outDeg":0,"label":"Setup 5","tier":-1,"tierIdx":4,"tierSize":9},{"id":"n19","tokens":35,"role":"isolated","private":false,"dup":false,"inDeg":0,"outDeg":0,"label":"Setup 6","tier":-1,"tierIdx":5,"tierSize":9},{"id":"n20","tokens":26,"role":"isolated","private":false,"dup":false,"inDeg":0,"outDeg":0,"label":"Link module","tier":-1,"tierIdx":6,"tierSize":9},{"id":"n21","tokens":18,"role":"isolated","private":false,"dup":false,"inDeg":0,"outDeg":0,"label":"Base step","tier":-1,"tierIdx":7,"tierSize":9},{"id":"n22","tokens":13,"role":"isolated","private":false,"dup":false,"inDeg":0,"outDeg":0,"label":"Basic setup","tier":-1,"tierIdx":8,"tierSize":9}],"edges":[["n3","n16"],["n1","n16"],["n2","n16"],["n13","n16"],["n13","n10"],["n13","n4"],["n0","n16"],["n0","n11"],["n0","n15"],["n0","n4"],["n12","n16"],["n12","n10"],["n12","n4"],["n9","n16"],["n9","n14"],["n9","n10"],["n9","n4"],["n14","n5"]],"maxLayer":2,"layerCounts":[7,1,6],"standaloneCount":9},"after":{"total_tokens":5925,"func_count":33,"avg_tokens":179.5,"max_fn_tokens":1461,"dup_pairs":0,"edge_count":34,"reused_2plus":10,"nodes":[{"id":"n3","tokens":365,"role":"entry","private":false,"dup":false,"inDeg":0,"outDeg":2,"label":"Setup","tier":0,"tierIdx":0,"tierSize":4},{"id":"n20","tokens":67,"role":"entry","private":false,"dup":false,"inDeg":0,"outDeg":1,"label":"Link state","tier":0,"tierIdx":1,"tierSize":4},{"id":"n2","tokens":424,"role":"entry","private":false,"dup":false,"inDeg":0,"outDeg":7,"label":"Run decision","tier":0,"tierIdx":2,"tierSize":4},{"id":"n24","tokens":30,"role":"entry","private":false,"dup":false,"inDeg":0,"outDeg":1,"label":"Preview plan","tier":0,"tierIdx":3,"tierSize":4},{"id":"n5","tokens":346,"role":"leaf","private":false,"dup":false,"inDeg":1,"outDeg":1,"label":"Build orders","tier":1,"tierIdx":0,"tierSize":4},{"id":"n9","tokens":135,"role":"leaf","private":true,"dup":false,"inDeg":1,"outDeg":1,"label":"Log choices","tier":1,"tierIdx":1,"tierSize":4},{"id":"n19","tokens":73,"role":"leaf","private":false,"dup":false,"inDeg":1,"outDeg":1,"label":"Close old","tier":1,"tierIdx":2,"tierSize":4},{"id":"n0","tokens":1461,"role":"helper","private":true,"dup":false,"inDeg":2,"outDeg":10,"label":"Main solver","tier":1,"tierIdx":3,"tierSize":4},{"id":"n12","tokens":119,"role":"helper","private":true,"dup":false,"inDeg":2,"outDeg":1,"label":"Current holdings","tier":2,"tierIdx":0,"tierSize":4},{"id":"n16","tokens":79,"role":"helper","private":false,"dup":false,"inDeg":2,"outDeg":1,"label":"Open orders","tier":2,"tierIdx":1,"tierSize":4},{"id":"n17","tokens":78,"role":"helper","private":true,"dup":false,"inDeg":2,"outDeg":2,"label":"Track orders","tier":2,"tierIdx":2,"tierSize":4},{"id":"n6","tokens":247,"role":"leaf","private":true,"dup":false,"inDeg":1,"outDeg":2,"label":"Build rules","tier":2,"tierIdx":3,"tierSize":4},{"id":"n26","tokens":28,"role":"helper","private":true,"dup":false,"inDeg":2,"outDeg":2,"label":"Cost lookup","tier":3,"tierIdx":0,"tierSize":2},{"id":"n4","tokens":356,"role":"leaf","private":true,"dup":false,"inDeg":1,"outDeg":2,"label":"Order history","tier":3,"tierIdx":1,"tierSize":2},{"id":"n11","tokens":120,"role":"leaf","private":true,"dup":false,"inDeg":1,"outDeg":0,"label":"Check inputs","tier":4,"tierIdx":0,"tierSize":13},{"id":"n18","tokens":74,"role":"helper","private":true,"dup":false,"inDeg":2,"outDeg":0,"label":"Backup plan","tier":4,"tierIdx":1,"tierSize":13},{"id":"n21","tokens":60,"role":"helper","private":true,"dup":false,"inDeg":2,"outDeg":0,"label":"Open total","tier":4,"tierIdx":2,"tierSize":13},{"id":"n10","tokens":133,"role":"helper","private":true,"dup":false,"inDeg":3,"outDeg":0,"label":"Scan inputs","tier":4,"tierIdx":3,"tierSize":13},{"id":"n31","tokens":17,"role":"helper","private":true,"dup":false,"inDeg":2,"outDeg":0,"label":"Input roots","tier":4,"tierIdx":4,"tierSize":13},{"id":"n30","tokens":17,"role":"helper","private":true,"dup":false,"inDeg":2,"outDeg":0,"label":"Single goal","tier":4,"tierIdx":5,"tierSize":13},{"id":"n1","tokens":721,"role":"leaf","private":true,"dup":false,"inDeg":1,"outDeg":0,"label":"Active limits","tier":4,"tierIdx":6,"tierSize":13},{"id":"n7","tokens":177,"role":"leaf","private":true,"dup":false,"inDeg":1,"outDeg":0,"label":"Event log","tier":4,"tierIdx":7,"tierSize":13},{"id":"n8","tokens":165,"role":"leaf","private":true,"dup":false,"inDeg":1,"outDeg":0,"label":"Name updates","tier":4,"tierIdx":8,"tierSize":13},{"id":"n13","tokens":92,"role":"leaf","private":false,"dup":false,"inDeg":1,"outDeg":0,"label":"Quiet warns","tier":4,"tierIdx":9,"tierSize":13},{"id":"n14","tokens":85,"role":"leaf","private":true,"dup":false,"inDeg":1,"outDeg":0,"label":"Risk summary","tier":4,"tierIdx":10,"tierSize":13},{"id":"n22","tokens":54,"role":"leaf","private":true,"dup":false,"inDeg":1,"outDeg":0,"label":"No-answer path","tier":4,"tierIdx":11,"tierSize":13},{"id":"n28","tokens":22,"role":"leaf","private":true,"dup":false,"inDeg":1,"outDeg":0,"label":"Solver setup","tier":4,"tierIdx":12,"tierSize":13},{"id":"n15","tokens":83,"role":"isolated","private":false,"dup":false,"inDeg":0,"outDeg":0,"label":"Scale weights","tier":-1,"tierIdx":0,"tierSize":6},{"id":"n23","tokens":33,"role":"isolated","private":false,"dup":false,"inDeg":0,"outDeg":0,"label":"Simple rule B","tier":-1,"tierIdx":1,"tierSize":6},{"id":"n25","tokens":29,"role":"isolated","private":false,"dup":false,"inDeg":0,"outDeg":0,"label":"Equal weights","tier":-1,"tierIdx":2,"tierSize":6},{"id":"n27","tokens":26,"role":"isolated","private":false,"dup":false,"inDeg":0,"outDeg":0,"label":"Link module","tier":-1,"tierIdx":3,"tierSize":6},{"id":"n29","tokens":18,"role":"isolated","private":false,"dup":false,"inDeg":0,"outDeg":0,"label":"Base step","tier":-1,"tierIdx":4,"tierSize":6},{"id":"n32","tokens":13,"role":"isolated","private":false,"dup":false,"inDeg":0,"outDeg":0,"label":"Basic setup","tier":-1,"tierIdx":5,"tierSize":6}],"edges":[["n16","n21"],["n12","n21"],["n19","n16"],["n5","n12"],["n3","n11"],["n3","n18"],["n20","n18"],["n24","n0"],["n6","n14"],["n6","n30"],["n26","n10"],["n26","n31"],["n17","n4"],["n17","n26"],["n0","n28"],["n0","n30"],["n0","n6"],["n0","n12"],["n0","n17"],["n0","n13"],["n0","n31"],["n0","n1"],["n0","n22"],["n0","n10"],["n2","n17"],["n2","n9"],["n2","n19"],["n2","n0"],["n2","n16"],["n2","n5"],["n2","n26"],["n4","n7"],["n4","n8"],["n9","n10"]],"maxLayer":4,"layerCounts":[4,4,4,2,13],"standaloneCount":6}}};
+
+// --- app.js ---
+(() => {
+  'use strict';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs = {}, text = '') => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    if (text) n.textContent = text;
+    return n;
+  };
+  const DATA = window.EXHIBIT_DATA;
+
+  /* ------------------------------------------------------------------
+   * HERO PROOF: TWO SEPARATE RESPONSIVE SVGs (STACK CLEANLY ON MOBILE!)
+   * ------------------------------------------------------------------ */
+  function renderCostProof() {
+    // --- LEFT PANEL: AI token cost to update 1 calculation (12.3k vs 29.3k = 2.4x) ---
+    const svgL = document.getElementById('cost-left-svg');
+    svgL.appendChild(el('text', { x: 16, y: 24, fill: '#eef7f6', 'font-size': 12.2, 'font-weight': 700 }, 'AI tokens spent to update one calculation'));
+    svgL.appendChild(el('text', { x: 16, y: 39, fill: '#8db3b9', 'font-size': 9.8 }, 'Median across 8 fresh runs per condition (0–35k tokens)'));
+
+    const lx0 = 122, lw = 288, maxK = 35;
+    const xL = k => lx0 + (k / maxK) * lw;
+
+    for (const tk of [0, 10, 20, 30]) {
+      const x = xL(tk);
+      svgL.appendChild(el('line', { x1: x.toFixed(1), y1: 52, x2: x.toFixed(1), y2: 148, stroke: tk === 0 ? '#4e7981' : '#16353c', 'stroke-width': 1 }));
+      svgL.appendChild(el('text', { x: x.toFixed(1), y: 162, 'text-anchor': 'middle', fill: '#7ba2a8', 'font-size': 9.2, 'font-family': 'Consolas, monospace' }, tk === 0 ? '0' : `${tk}k`));
+    }
+
+    svgL.appendChild(el('text', { x: lx0 - 8, y: 80, 'text-anchor': 'end', fill: '#d6ece9', 'font-size': 10.2, 'font-weight': 600 }, '1 shared helper'));
+    svgL.appendChild(el('rect', { x: lx0, y: 64, width: (xL(12.3) - lx0).toFixed(1), height: 24, rx: 4, fill: '#249f83' }));
+    svgL.appendChild(el('text', { x: (xL(12.3) + 7).toFixed(1), y: 80, fill: '#9ff0d4', 'font-size': 10.2, 'font-family': 'Consolas, monospace', 'font-weight': 700 }, '12.3k (1.0×)'));
+
+    svgL.appendChild(el('text', { x: lx0 - 8, y: 126, 'text-anchor': 'end', fill: '#ffd0c4', 'font-size': 10.2, 'font-weight': 600 }, '6 pasted copies'));
+    svgL.appendChild(el('rect', { x: lx0, y: 110, width: (xL(29.3) - lx0).toFixed(1), height: 24, rx: 4, fill: '#d15641' }));
+    svgL.appendChild(el('text', { x: (xL(29.3) - 8).toFixed(1), y: 126, 'text-anchor': 'end', fill: '#fff5f2', 'font-size': 10.4, 'font-family': 'Consolas, monospace', 'font-weight': 700 }, '29.3k (2.4×)'));
+
+    svgL.appendChild(el('text', { x: 16, y: 184, fill: '#97bac0', 'font-size': 9.5 }, 'Most extra tokens went to hunting down scattered copies'));
+    svgL.appendChild(el('text', { x: 16, y: 198, fill: '#97bac0', 'font-size': 9.5 }, 'before the first edit even happened (58%–84% across 256 runs).'));
+
+    // --- RIGHT PANEL: When 1 of 6 code copies drifts out of sync (16 fresh agents) ---
+    const svgR = document.getElementById('cost-right-svg');
+    svgR.appendChild(el('text', { x: 16, y: 24, fill: '#eef7f6', 'font-size': 12.2, 'font-weight': 700 }, 'When 1 of 6 code copies drifts out of sync'));
+    svgR.appendChild(el('text', { x: 16, y: 39, fill: '#8db3b9', 'font-size': 9.8 }, '16 fresh AI agents meeting a stale copy on the next task'));
+
+    const bx0 = 122, bw = 288;
+    for (const tk of [0, 8, 16]) {
+      const x = bx0 + (tk / 16) * bw;
+      svgR.appendChild(el('line', { x1: x.toFixed(1), y1: 52, x2: x.toFixed(1), y2: 148, stroke: tk === 0 ? '#4e7981' : '#16353c', 'stroke-width': 1 }));
+      svgR.appendChild(el('text', { x: x.toFixed(1), y: 162, 'text-anchor': 'middle', fill: '#7ba2a8', 'font-size': 9.2, 'font-family': 'Consolas, monospace' }, `${tk}/16`));
+    }
+
+    svgR.appendChild(el('text', { x: bx0 - 8, y: 76, 'text-anchor': 'end', fill: '#d6ece9', 'font-size': 10, 'font-weight': 600 }, 'Noticed &'));
+    svgR.appendChild(el('text', { x: bx0 - 8, y: 88, 'text-anchor': 'end', fill: '#d6ece9', 'font-size': 10, 'font-weight': 600 }, 'reported bug'));
+    svgR.appendChild(el('rect', { x: bx0, y: 64, width: bw, height: 24, rx: 4, fill: '#249f83' }));
+    svgR.appendChild(el('text', { x: (bx0 + bw - 8).toFixed(1), y: 80, 'text-anchor': 'end', fill: '#f2fcf8', 'font-size': 10.4, 'font-family': 'Consolas, monospace', 'font-weight': 700 }, '16 of 16 (100%)'));
+
+    svgR.appendChild(el('text', { x: bx0 - 8, y: 122, 'text-anchor': 'end', fill: '#ffd0c4', 'font-size': 10, 'font-weight': 600 }, 'Actually fixed'));
+    svgR.appendChild(el('text', { x: bx0 - 8, y: 134, 'text-anchor': 'end', fill: '#ffd0c4', 'font-size': 10, 'font-weight': 600 }, 'the stale copy'));
+    svgR.appendChild(el('rect', { x: bx0, y: 110, width: 4, height: 24, rx: 2, fill: '#e46a52' }));
+    svgR.appendChild(el('text', { x: (bx0 + 11).toFixed(1), y: 126, fill: '#ffb7a5', 'font-size': 10.1, 'font-family': 'Consolas, monospace', 'font-weight': 700 }, '0 of 16 (0%) — “may be deliberate”'));
+
+    svgR.appendChild(el('text', { x: 16, y: 184, fill: '#97bac0', 'font-size': 9.5 }, 'Result: the next agent in the chain paid 1.5×–1.9× more tokens'));
+    svgR.appendChild(el('text', { x: 16, y: 198, fill: '#97bac0', 'font-size': 9.5 }, 'and still left the broken copy untouched (all 8 follow-up chains).'));
+  }
+
+  /* ------------------------------------------------------------------
+   * SECTION 1B: LAYERED CALL MAPS (EXACT COUNTS FIXED: 5 REUSED LEAF, 1 REUSED LOWER, SORTED RULE COPIES 1-3!)
+   * ------------------------------------------------------------------ */
+  function drawLayeredProdPanel(cfg) {
+    const svg = document.getElementById(cfg.svgId);
+    const gData = DATA.prodModule[cfg.key];
+    const mkId = `arr-${cfg.key}`;
+    const defs = el('defs');
+    const mk = el('marker', { id: mkId, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 4.5, markerHeight: 4.5, orient: 'auto-start-reverse' });
+    mk.appendChild(el('path', { d: 'M 0 1.2 L 9.5 5 L 0 8.8 z', fill: '#69b8ab' }));
+    defs.appendChild(mk);
+    svg.appendChild(defs);
+
+    svg.appendChild(el('text', { x: 16, y: 22, fill: cfg.accent, 'font-size': 11.2, 'font-family': 'Consolas, monospace', 'font-weight': 700 }, cfg.title));
+    svg.appendChild(el('text', { x: 16, y: 37, fill: '#9bc0c5', 'font-size': 10.1 }, cfg.sub));
+    svg.appendChild(el('line', { x1: 16, y1: 46, x2: 864, y2: 46, stroke: '#1a3b42', 'stroke-width': 1 }));
+
+    const dagX0 = 148;
+    const dagX1 = 702;
+    const trayX = 728;
+    const trayW = 138;
+
+    cfg.rowYs.forEach((y, t) => {
+      svg.appendChild(el('line', { x1: 130, y1: y, x2: 714, y2: y, stroke: '#122c32', 'stroke-width': 1 }));
+      svg.appendChild(el('text', { x: 16, y: y - 3, fill: '#79a4ab', 'font-size': 9.2, 'font-family': 'Consolas, monospace', 'font-weight': 700 }, cfg.rowTitles[t][0]));
+      svg.appendChild(el('text', { x: 16, y: y + 10, fill: '#97bac0', 'font-size': 9.1 }, cfg.rowTitles[t][1]));
+    });
+
+    const standNodes = gData.nodes.filter(n => n.tier === -1).sort((a, b) => a.tierIdx - b.tierIdx);
+    svg.appendChild(el('rect', { x: trayX, y: 56, width: trayW, height: cfg.trayH, rx: 8, fill: '#0b2025', stroke: '#23474f', 'stroke-width': 1, 'stroke-dasharray': '3 3' }));
+    svg.appendChild(el('text', { x: trayX + trayW / 2, y: 73, 'text-anchor': 'middle', fill: '#95bac0', 'font-size': 9, 'font-family': 'Consolas, monospace', 'font-weight': 700 }, 'STANDALONE'));
+    svg.appendChild(el('text', { x: trayX + trayW / 2, y: 85, 'text-anchor': 'middle', fill: '#71989f', 'font-size': 8.5 }, `${standNodes.length} · no in-file calls`));
+
+    const pos = {};
+    for (let t = 0; t <= gData.maxLayer; t++) {
+      let list = gData.nodes.filter(n => n.tier === t).sort((a, b) => a.tierIdx - b.tierIdx);
+      // Keep the 3 flagged near-duplicate copies in clean numeric order (Rule copy 1, 2, 3)
+      if (cfg.highlightDups && t === 0) {
+        const dupsSorted = list.filter(n => n.dup).sort((a, b) => a.label.localeCompare(b.label));
+        const rest = list.filter(n => !n.dup);
+        list = [...dupsSorted, ...rest];
+      }
+      const m = list.length;
+      const padL = m <= 2 ? 150 : (m <= 4 ? 32 : 18);
+      const padR = m <= 2 ? 150 : (m <= 4 ? 92 : 18);
+      const xStart = dagX0 + padL;
+      const xEnd = dagX1 - padR;
+      list.forEach((n, i) => {
+        const r = Math.max(5.8, 0.56 * Math.sqrt(Math.max(12, n.tokens)));
+        const x = m === 1 ? (dagX0 + dagX1) / 2 : xStart + ((xEnd - xStart) * i) / (m - 1);
+        pos[n.id] = { x, y: cfg.rowYs[t], r, node: n, idx: i, count: m };
+      });
+    }
+
+    if (cfg.highlightDups) {
+      const dups = Object.values(pos).filter(p => p.node.dup);
+      if (dups.length) {
+        const minX = Math.min(...dups.map(p => p.x)) - 34;
+        const maxX = Math.max(...dups.map(p => p.x)) + 34;
+        const y0 = dups[0].y;
+        svg.appendChild(el('rect', {
+          x: minX.toFixed(1), y: (y0 - 44).toFixed(1), width: (maxX - minX).toFixed(1), height: 70,
+          rx: 9, fill: '#351713', 'fill-opacity': 0.55, stroke: '#e8785e', 'stroke-width': 1.25, 'stroke-dasharray': '4 3',
+        }));
+        svg.appendChild(el('text', {
+          x: ((minX + maxX) / 2).toFixed(1), y: (y0 - 30).toFixed(1), 'text-anchor': 'middle',
+          fill: '#ffb5a3', 'font-size': 9.2, 'font-family': 'Consolas, monospace', 'font-weight': 700,
+        }, '3 NEAR-DUPLICATE COPIES (FLAGGED)'));
+      }
+    }
+
+    for (const [u, v] of gData.edges) {
+      const a = pos[u], b = pos[v];
+      if (!a || !b) continue;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const sx = a.x + (dx / dist) * (a.r + 1.5);
+      const sy = a.y + (dy / dist) * (a.r + 1.5);
+      const ex = b.x - (dx / dist) * (b.r + 5);
+      const ey = b.y - (dy / dist) * (b.r + 5);
+      const span = b.node.tier - a.node.tier;
+      const midY = sy + (ey - sy) * 0.52;
+      svg.appendChild(el('path', {
+        d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${sx.toFixed(1)} ${midY.toFixed(1)}, ${ex.toFixed(1)} ${midY.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`,
+        fill: 'none',
+        stroke: b.node.inDeg >= 2 ? '#60c7b2' : '#4a858d',
+        'stroke-width': b.node.inDeg >= 2 ? 1.45 : 1.05,
+        opacity: span >= 3 ? 0.36 : (b.node.inDeg >= 2 ? 0.68 : 0.48),
+        'marker-end': `url(#${mkId})`,
+      }));
+    }
+
+    for (const p of Object.values(pos)) {
+      const n = p.node;
+      if (n.dup) {
+        svg.appendChild(el('circle', {
+          cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: (p.r + 3.5).toFixed(1),
+          fill: 'none', stroke: '#f08368', 'stroke-width': 1.6, 'stroke-dasharray': '3 2',
+        }));
+      }
+      const isEngine = cfg.engineId && n.id === cfg.engineId;
+      const isHub = !isEngine && n.inDeg >= 2;
+      svg.appendChild(el('circle', {
+        cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: p.r.toFixed(1),
+        fill: isEngine ? '#b88332' : (isHub ? '#24a083' : '#2d5c66'),
+        stroke: isEngine ? '#f7d88b' : (isHub ? '#a4f3d9' : '#73a3ac'),
+        'stroke-width': (isEngine || isHub) ? 1.8 : 1.15,
+      }));
+      if (isEngine) {
+        svg.appendChild(el('text', {
+          x: p.x.toFixed(1), y: (p.y + 3.5).toFixed(1), 'text-anchor': 'middle',
+          fill: '#fffaf0', 'font-size': 9.2, 'font-family': 'Consolas, monospace', 'font-weight': 700,
+        }, '1,461'));
+      }
+      const lblText = isHub ? `${n.label} (${n.inDeg}×)` : n.label;
+
+      const isTop = n.tier === 0;
+      const isBot = n.tier === gData.maxLayer;
+      if (isTop) {
+        const ly = n.dup ? (p.y + p.r + 12) : (p.y - p.r - 6);
+        svg.appendChild(el('text', {
+          x: p.x.toFixed(1), y: ly.toFixed(1), 'text-anchor': 'middle',
+          fill: n.dup ? '#ffd2c6' : '#e5f4f2', 'font-size': 9.6, 'font-weight': 600,
+        }, lblText));
+      } else if (isBot) {
+        const dense = p.count >= 10;
+        const stagger = dense ? (p.idx % 2 === 1 ? 15 : 0) : 0;
+        const ly = p.y + Math.max(p.r, 11) + 13 + stagger;
+        if (dense && stagger > 0) {
+          svg.appendChild(el('line', {
+            x1: p.x.toFixed(1), y1: (p.y + p.r + 1).toFixed(1),
+            x2: p.x.toFixed(1), y2: (ly - 9).toFixed(1),
+            stroke: '#3c6a72', 'stroke-width': 0.9, 'stroke-dasharray': '2 2',
+          }));
+        }
+        svg.appendChild(el('text', {
+          x: p.x.toFixed(1), y: ly.toFixed(1), 'text-anchor': 'middle',
+          fill: isHub ? '#b6f3df' : '#cde0e3', 'font-size': dense ? 8.6 : 9.6, 'font-weight': isHub ? 700 : 500,
+        }, lblText));
+      } else {
+        const tw = lblText.length * 5.5 + 8;
+        const lx = p.x + p.r + 6;
+        svg.appendChild(el('rect', { x: (lx - 4).toFixed(1), y: (p.y - 7.5).toFixed(1), width: tw.toFixed(1), height: 14, rx: 3, fill: '#08181c', 'fill-opacity': 0.85 }));
+        svg.appendChild(el('text', {
+          x: lx.toFixed(1), y: (p.y + 3).toFixed(1), 'text-anchor': 'start',
+          fill: isEngine ? '#f9dea0' : (isHub ? '#aef0da' : '#e0f0ee'), 'font-size': 9.4, 'font-weight': 600,
+        }, lblText));
+      }
+    }
+
+    const stepY = (cfg.trayH - 46) / Math.max(1, standNodes.length);
+    standNodes.forEach((n, i) => {
+      const r = Math.max(4.6, 0.44 * Math.sqrt(Math.max(12, n.tokens)));
+      const cx = trayX + 18;
+      const cy = 102 + i * stepY;
+      svg.appendChild(el('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: r.toFixed(1), fill: '#2c5862', stroke: '#6d9aa3', 'stroke-width': 1 }));
+      svg.appendChild(el('text', { x: (cx + 12).toFixed(1), y: (cy + 3.2).toFixed(1), fill: '#a9c7cc', 'font-size': 9.1 }, n.label));
+    });
+
+    if (cfg.clusterBrackets) {
+      const botNodes = gData.nodes.filter(n => n.tier === gData.maxLayer).sort((a, b) => a.tierIdx - b.tierIdx);
+      for (const br of cfg.clusterBrackets) {
+        const p0 = pos[botNodes[br.i0].id];
+        const p1 = pos[botNodes[br.i1].id];
+        const xA = p0.x - 16, xB = p1.x + 16, yB = cfg.bracketY;
+        svg.appendChild(el('path', {
+          d: `M ${xA.toFixed(1)} ${(yB - 5).toFixed(1)} L ${xA.toFixed(1)} ${yB} L ${xB.toFixed(1)} ${yB} L ${xB.toFixed(1)} ${(yB - 5).toFixed(1)}`,
+          fill: 'none', stroke: '#3c717a', 'stroke-width': 1.1,
+        }));
+        svg.appendChild(el('text', {
+          x: ((xA + xB) / 2).toFixed(1), y: (yB + 13).toFixed(1), 'text-anchor': 'middle',
+          fill: '#89b7be', 'font-size': 9.1, 'font-family': 'Consolas, monospace', 'font-weight': 700,
+        }, br.title));
+      }
+    }
+  }
+
+  function renderProdModule() {
+    drawLayeredProdPanel({
+      svgId: 'prod-before-svg',
+      key: 'before',
+      accent: '#ffb7a5',
+      title: 'BEFORE WORKFLOW · OCT 14 · 7 SEPARATE HARD-CODED CLASSES & COPIES',
+      sub: '23 functions · 3 layers (1 middle helper) · 3 flagged copied rules · 3 reused bottom helpers',
+      rowYs: [118, 200, 272],
+      rowTitles: [
+        ['ENTRY POINTS', '7 separate runners'],
+        ['MIDDLE LAYER', '1 helper'],
+        ['BOTTOM HELPERS', '6 funcs (3 reused)'],
+      ],
+      trayH: 254,
+      highlightDups: true,
+    });
+
+    drawLayeredProdPanel({
+      svgId: 'prod-after-svg',
+      key: 'after',
+      accent: '#89e5c6',
+      title: 'TWO MONTHS LATER · DEC 19 · 1 SHARED ENGINE + 5 DOWNWARD LAYERS',
+      sub: '33 functions · 1 central solver (1,461 syntax tok) + 9 reused helpers · 0 copies · 4 subclasses deleted',
+      rowYs: [86, 162, 238, 310, 384],
+      rowTitles: [
+        ['ENTRY POINTS', '4 main controls'],
+        ['MAIN STEPS', '3 runners + solver'],
+        ['MIDDLE HELPERS', '4 helpers (3 reused)'],
+        ['LOWER HELPERS', '2 helpers (1 reused)'],
+        ['BOTTOM HELPERS', '13 funcs (5 reused)'],
+      ],
+      trayH: 374,
+      highlightDups: false,
+      engineId: 'n0',
+      bracketY: 454,
+      clusterBrackets: [
+        { i0: 0, i1: 1, title: 'SETUP & BACKUP' },
+        { i0: 2, i1: 5, title: 'OPEN TOTAL & INPUT GRAPH' },
+        { i0: 6, i1: 12, title: 'EVENTS & SOLVER CHECKS' },
+      ],
+    });
+  }
+
+  /* ------------------------------------------------------------------
+   * SECTION 1C: TWO SEPARATE RESPONSIVE TIMELINE SVGs (STACK ON MOBILE, ZERO TEXT OVERLAP!)
+   * ------------------------------------------------------------------ */
+  function renderProdTimeline() {
+    const rows = DATA.prodTimeline;
+    const dayOf = d => Math.round((new Date(d + 'T00:00:00Z') - new Date('2026-07-01T00:00:00Z')) / 86400000);
+    const maxDay = 175;
+    const oct15Day = dayOf('2026-10-15');
+
+    const drawMiniPanel = (svg, cfg) => {
+      const xOf = d => cfg.x0 + (dayOf(d) / maxDay) * cfg.w;
+      const yOf = v => cfg.y0 + cfg.h - (v / cfg.yMax) * cfg.h;
+      const xSplit = cfg.x0 + (oct15Day / maxDay) * cfg.w;
+
+      svg.appendChild(el('rect', { x: xOf('2026-07-20').toFixed(1), y: cfg.y0, width: (xOf('2026-09-20') - xOf('2026-07-20')).toFixed(1), height: cfg.h, fill: '#efeae0', opacity: 0.7 }));
+      svg.appendChild(el('rect', { x: xSplit.toFixed(1), y: cfg.y0, width: (cfg.x0 + cfg.w - xSplit).toFixed(1), height: cfg.h, fill: '#e5f2ed', opacity: 0.72 }));
+
+      for (const yt of cfg.yTicks) {
+        const y = yOf(yt);
+        svg.appendChild(el('line', { x1: cfg.x0, y1: y.toFixed(1), x2: cfg.x0 + cfg.w, y2: y.toFixed(1), stroke: yt === 0 ? '#7e8f91' : '#e0dacb', 'stroke-width': yt === 0 ? 1.2 : 1 }));
+        svg.appendChild(el('text', { x: cfg.x0 - 6, y: (y + 3.5).toFixed(1), 'text-anchor': 'end', fill: '#56696c', 'font-size': 9.6, 'font-family': 'Consolas, monospace' }, cfg.yFmt ? cfg.yFmt(yt) : String(yt)));
+      }
+
+      svg.appendChild(el('line', { x1: xSplit.toFixed(1), y1: cfg.y0, x2: xSplit.toFixed(1), y2: cfg.y0 + cfg.h, stroke: '#1d645c', 'stroke-width': 1.25, 'stroke-dasharray': '4 3' }));
+      if (cfg.showSplitLabel) {
+        svg.appendChild(el('text', { x: (xSplit + 4).toFixed(1), y: cfg.y0 + 12, fill: '#144c45', 'font-size': 9.1, 'font-family': 'Consolas, monospace', 'font-weight': 700 }, 'Oct 15 workflow'));
+        svg.appendChild(el('text', { x: ((xOf('2026-07-20') + xOf('2026-09-20')) / 2).toFixed(1), y: cfg.y0 + cfg.h - 7, 'text-anchor': 'middle', fill: '#7d8586', 'font-size': 8.3 }, 'core quiet'));
+      }
+
+      const pts = rows.filter(r => r[cfg.field] != null);
+      svg.appendChild(el('path', {
+        d: pts.map((r, i) => `${i === 0 ? 'M' : 'L'} ${xOf(r.date).toFixed(1)} ${yOf(r[cfg.field]).toFixed(1)}`).join(' '),
+        fill: 'none', stroke: cfg.color, 'stroke-width': 2.4,
+      }));
+      for (const r of pts) {
+        const dotCol = (cfg.zeroGreen && r[cfg.field] === 0) ? '#1d8a72' : cfg.color;
+        svg.appendChild(el('circle', { cx: xOf(r.date).toFixed(1), cy: yOf(r[cfg.field]).toFixed(1), r: 3.0, fill: dotCol, stroke: '#fffaf0', 'stroke-width': 1 }));
+      }
+      if (cfg.field2) {
+        const pts2 = rows.filter(r => r[cfg.field2] != null);
+        svg.appendChild(el('path', {
+          d: pts2.map((r, i) => `${i === 0 ? 'M' : 'L'} ${xOf(r.date).toFixed(1)} ${yOf(r[cfg.field2]).toFixed(1)}`).join(' '),
+          fill: 'none', stroke: cfg.color2, 'stroke-width': 2.2, 'stroke-dasharray': '4 2',
+        }));
+        for (const r of pts2) {
+          svg.appendChild(el('circle', { cx: xOf(r.date).toFixed(1), cy: yOf(r[cfg.field2]).toFixed(1), r: 2.9, fill: cfg.color2, stroke: '#fffaf0', 'stroke-width': 1 }));
+        }
+      }
+
+      svg.appendChild(el('text', {
+        x: cfg.lblAnchor === 'end' ? (cfg.x0 + cfg.w - 4).toFixed(1) : (cfg.x0 + 6).toFixed(1),
+        y: (cfg.y0 + (cfg.lblYOff || 14)).toFixed(1),
+        'text-anchor': cfg.lblAnchor || 'start',
+        fill: cfg.lblColor || '#145a4c', 'font-size': 9.1, 'font-family': 'Consolas, monospace', 'font-weight': 700,
+      }, cfg.callout));
+      if (cfg.callout2) {
+        svg.appendChild(el('text', {
+          x: (cfg.x0 + cfg.w - 4).toFixed(1), y: (cfg.y0 + cfg.lbl2YOff).toFixed(1),
+          'text-anchor': 'end', fill: cfg.color2, 'font-size': 9.1, 'font-family': 'Consolas, monospace', 'font-weight': 700,
+        }, cfg.callout2));
+      }
+
+      if (cfg.showMonths) {
+        for (const [mo, dt] of [['Jul', '2026-07-01'], ['Aug', '2026-08-01'], ['Sep', '2026-09-01'], ['Oct', '2026-10-01'], ['Nov', '2026-11-01'], ['Dec', '2026-12-01']]) {
+          svg.appendChild(el('text', { x: xOf(dt).toFixed(1), y: cfg.y0 + cfg.h + 17, 'text-anchor': 'middle', fill: '#56696c', 'font-size': 10, 'font-family': 'Consolas, monospace' }, mo));
+        }
+      }
+    };
+
+    const svgL = document.getElementById('timeline-left-svg');
+    svgL.appendChild(el('text', { x: 42, y: 18, fill: '#172729', 'font-size': 12.1, 'font-weight': 700 }, 'Duplicates & growth (every method counted)'));
+    svgL.appendChild(el('text', { x: 42, y: 33, fill: '#576b6e', 'font-size': 10 }, 'Top: near-duplicate pairs · Bottom: total core functions'));
+
+    drawMiniPanel(svgL, {
+      x0: 42, y0: 46, w: 382, h: 86, yMax: 12, yTicks: [0, 6, 12],
+      field: 'coreDups', color: '#c9523d', zeroGreen: true, showSplitLabel: true,
+      callout: 'Oct 14 → Dec: 11 → 0', lblAnchor: 'end', lblYOff: 28,
+    });
+    drawMiniPanel(svgL, {
+      x0: 42, y0: 162, w: 382, h: 86, yMax: 900, yTicks: [0, 450, 900],
+      field: 'coreFuncs', color: '#1d8a72', showMonths: true,
+      callout: 'Oct 14 → Dec: 426 → 791', lblYOff: 15,
+    });
+
+    const svgR = document.getElementById('timeline-right-svg');
+    svgR.appendChild(el('text', { x: 42, y: 18, fill: '#172729', 'font-size': 12.1, 'font-weight': 700 }, 'Reuse rate & function size'));
+    svgR.appendChild(el('text', { x: 42, y: 33, fill: '#576b6e', 'font-size': 10 }, 'Top: reused share (original 18 files) · Bottom: avg syntax tokens'));
+
+    drawMiniPanel(svgR, {
+      x0: 42, y0: 46, w: 382, h: 86, yMax: 30, yTicks: [0, 15, 30], yFmt: v => `${v}%`,
+      field: 'legacyReusedPct', color: '#1d8a72',
+      callout: 'Oct 14 → Dec: 17.1% → 22.6%', lblYOff: 14,
+    });
+    // Placed cleanly BELOW the orange line (y=118 is around y0+18; y0+54 is wide open whitespace!)
+    drawMiniPanel(svgR, {
+      x0: 42, y0: 162, w: 382, h: 86, yMax: 150, yTicks: [0, 75, 150],
+      field: 'legacyMeanTok', color: '#c4682d', field2: 'newFilesMeanTok', color2: '#1d8a72', showMonths: true,
+      callout: 'Orig 18 (Oct→Dec): 118 → 108', lblAnchor: 'start', lblYOff: 56, lblColor: '#8d4316',
+      callout2: '5 new modules: 75 avg', lbl2YOff: 77,
+    });
+  }
+
+  /* ------------------------------------------------------------------
+   * SECTION 2A: BASELINE RULER + TWO SEPARATE STACKING SVGs (NO ARROW-OVER-TEXT COLLISION!)
+   * ------------------------------------------------------------------ */
+  function renderCapCompare() {
+    // 1. Top shared starting-state strip + horizontal scale ruler
+    const svgRuler = document.getElementById('cap-ruler-svg');
+    svgRuler.appendChild(el('rect', { x: 4, y: 4, width: 872, height: 80, rx: 8, fill: '#0b2025', stroke: '#22454c', 'stroke-width': 1 }));
+    svgRuler.appendChild(el('text', { x: 18, y: 21, fill: '#d6ece9', 'font-size': 10.2, 'font-family': 'Consolas, monospace', 'font-weight': 700 },
+      'IDENTICAL STARTING FILE (BOTH ARMS): 4 FLAT FUNCTIONS · 0 SHARED HELPERS · 1,651 SYNTAX TOKENS · 262 LINES'));
+
+    const rx0 = 140, rw = 550, maxT = 2600;
+    const xT = v => rx0 + (v / maxT) * rw;
+    const xStart = xT(1651), xCap = xT(1816);
+
+    svgRuler.appendChild(el('rect', { x: rx0, y: 31, width: rw, height: 15, rx: 3, fill: '#0f2a30' }));
+    svgRuler.appendChild(el('rect', { x: rx0, y: 51, width: rw, height: 15, rx: 3, fill: '#0f2a30' }));
+
+    svgRuler.appendChild(el('text', { x: rx0 - 8, y: 42, 'text-anchor': 'end', fill: '#ffb7a5', 'font-size': 9.5, 'font-family': 'Consolas, monospace', 'font-weight': 700 }, 'No limit'));
+    svgRuler.appendChild(el('rect', { x: rx0, y: 31, width: (xT(2396) - rx0).toFixed(1), height: 15, rx: 3, fill: '#c8533f' }));
+    svgRuler.appendChild(el('text', { x: (xT(2396) + 7).toFixed(1), y: 42, fill: '#ffc8ba', 'font-size': 9.4, 'font-family': 'Consolas, monospace', 'font-weight': 700 }, '2,396 (+45% vs. start)'));
+
+    svgRuler.appendChild(el('text', { x: rx0 - 8, y: 62, 'text-anchor': 'end', fill: '#89e5c6', 'font-size': 9.5, 'font-family': 'Consolas, monospace', 'font-weight': 700 }, '+10% cap'));
+    svgRuler.appendChild(el('rect', { x: rx0, y: 51, width: (xT(1345) - rx0).toFixed(1), height: 15, rx: 3, fill: '#249f83' }));
+    svgRuler.appendChild(el('text', { x: (xT(1345) - 7).toFixed(1), y: 62, 'text-anchor': 'end', fill: '#f2fcf8', 'font-size': 9.4, 'font-family': 'Consolas, monospace', 'font-weight': 700 }, '1,345 (−19% below start!)'));
+
+    svgRuler.appendChild(el('line', { x1: xStart.toFixed(1), y1: 27, x2: xStart.toFixed(1), y2: 69, stroke: '#dceeee', 'stroke-width': 1.35 }));
+    svgRuler.appendChild(el('text', { x: (xStart - 4).toFixed(1), y: 79, 'text-anchor': 'end', fill: '#c7dfe1', 'font-size': 8.5, 'font-family': 'Consolas, monospace' }, 'Start 1,651'));
+
+    svgRuler.appendChild(el('line', { x1: xCap.toFixed(1), y1: 27, x2: xCap.toFixed(1), y2: 69, stroke: '#f0b857', 'stroke-width': 1.4, 'stroke-dasharray': '3 2' }));
+    svgRuler.appendChild(el('text', { x: (xCap + 4).toFixed(1), y: 79, 'text-anchor': 'start', fill: '#f3ca78', 'font-size': 8.5, 'font-family': 'Consolas, monospace', 'font-weight': 700 }, '+10% cap 1,816'));
+
+    // 2. Two independent panel SVGs so mobile stacks them cleanly!
+    const scaleR = tok => Math.max(7, 1.05 * Math.sqrt(Math.max(12, tok)));
+    const pubOrder = ['monthly_bill', 'solar_net_bill', 'usage_audit', 'peak_alert', 'rate_plan_quote', 'efficiency_score'];
+    const shortPub = { monthly_bill: 'Bill', solar_net_bill: 'Solar', usage_audit: 'Audit', peak_alert: 'Alert', rate_plan_quote: 'Quote', efficiency_score: 'Score' };
+
+    const drawSide = (svgId, arm, cfg) => {
+      const svg = document.getElementById(svgId);
+      const mkId = `arr-${svgId}`;
+      const defs = el('defs');
+      const mk = el('marker', { id: mkId, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 4.8, markerHeight: 4.8, orient: 'auto-start-reverse' });
+      mk.appendChild(el('path', { d: 'M 0 1.2 L 9.5 5 L 0 8.8 z', fill: '#69b8ab' }));
+      defs.appendChild(mk);
+      svg.appendChild(defs);
+
+      svg.appendChild(el('rect', { x: 2, y: 2, width: 428, height: 304, rx: 8, fill: '#08181c', stroke: '#1f3f46', 'stroke-width': 1 }));
+      svg.appendChild(el('text', { x: 14, y: 22, fill: cfg.accent, 'font-size': 11, 'font-family': 'Consolas, monospace', 'font-weight': 700 }, cfg.title));
+      svg.appendChild(el('text', { x: 14, y: 37, fill: '#9bc0c5', 'font-size': 10.1 }, cfg.sub));
+      svg.appendChild(el('line', { x1: 14, y1: 45, x2: 418, y2: 45, stroke: '#17363d', 'stroke-width': 1 }));
+
+      const ys = [108, 198, 274];
+      const pos = {};
+      const xs6 = pubOrder.map((_, i) => 40 + (352 * i) / 5);
+      pubOrder.forEach((id, i) => {
+        const n = arm.nodes.find(k => k.id === id);
+        if (n) pos[id] = { x: xs6[i], y: ys[0], r: scaleR(n.tokens), node: n };
+      });
+
+      for (const ly of [1, 2]) {
+        const list = cfg.helperOrder[ly]
+          ? cfg.helperOrder[ly].map(id => arm.nodes.find(k => k.id === id)).filter(Boolean)
+          : arm.nodes.filter(n => n.layer === ly);
+        if (!list.length) continue;
+        const pad = list.length <= 2 ? 78 : 46;
+        list.forEach((n, i) => {
+          const x = list.length === 1
+            ? 216
+            : (14 + cfg.helperOffset + pad + ((404 - cfg.helperOffset - pad * 2) * i) / (list.length - 1));
+          pos[n.id] = { x, y: ys[ly], r: scaleR(n.tokens), node: n };
+        });
+      }
+
+      if (cfg.markUntouched) {
+        const xA = xs6[0] - 26;
+        const xB = xs6[3] + 26;
+        svg.appendChild(el('rect', {
+          x: xA.toFixed(1), y: 56, width: (xB - xA).toFixed(1), height: 94,
+          rx: 9, fill: '#351713', 'fill-opacity': 0.45, stroke: '#e8785e', 'stroke-width': 1.2, 'stroke-dasharray': '4 3',
+        }));
+        svg.appendChild(el('text', {
+          x: ((xA + xB) / 2).toFixed(1), y: 70, 'text-anchor': 'middle',
+          fill: '#ffb5a3', 'font-size': 8.9, 'font-family': 'Consolas, monospace', 'font-weight': 700,
+        }, '4 ORIGINAL FUNCTIONS LEFT UNTOUCHED'));
+        svg.appendChild(el('text', {
+          x: ((xA + xB) / 2).toFixed(1), y: 168, 'text-anchor': 'middle',
+          fill: '#e39684', 'font-size': 9.4,
+        }, 'Zero shared helpers used (still duplicated)'));
+      }
+
+      for (const e of arm.edges) {
+        const a = pos[e.from], b = pos[e.to];
+        if (!a || !b) continue;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const sx = a.x + (dx / d) * (a.r + 1.5);
+        const sy = a.y + (dy / d) * (a.r + 1.5);
+        const ex = b.x - (dx / d) * (b.r + 5);
+        const ey = b.y - (dy / d) * (b.r + 5);
+        const midY = (sy + ey) * 0.5;
+        svg.appendChild(el('path', {
+          d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${sx.toFixed(1)} ${midY.toFixed(1)}, ${ex.toFixed(1)} ${midY.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`,
+          fill: 'none', stroke: '#62bfa9', 'stroke-width': 1.45, opacity: 0.78, 'marker-end': `url(#${mkId})`,
+        }));
+      }
+
+      for (const p of Object.values(pos)) {
+        const untouched = cfg.markUntouched && ['monthly_bill', 'solar_net_bill', 'usage_audit', 'peak_alert'].includes(p.node.id);
+        const newNoCapPub = cfg.markUntouched && p.node.layer === 0 && !untouched;
+        const fill = untouched ? '#b84b39' : (newNoCapPub ? '#3b6f80' : (p.node.layer >= 1 ? '#249f83' : '#2a7b72'));
+        const stroke = untouched ? '#ffb6a6' : (newNoCapPub ? '#98cad9' : '#89e5c6');
+        svg.appendChild(el('circle', {
+          cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: p.r.toFixed(1),
+          fill, stroke, 'stroke-width': p.node.layer >= 1 ? 1.7 : 1.35,
+        }));
+        const fitsInside = p.r >= 10.5;
+        if (fitsInside) {
+          svg.appendChild(el('text', {
+            x: p.x.toFixed(1), y: (p.y + 3.2).toFixed(1), 'text-anchor': 'middle',
+            fill: '#f4fbf9', 'font-size': p.r >= 18 ? 10 : 8.5, 'font-family': 'Consolas, monospace', 'font-weight': 700,
+          }, String(p.node.tokens)));
+        }
+        const baseLbl = p.node.layer === 0 ? shortPub[p.node.id] : p.node.label;
+        // Side-label middle helpers that have outgoing downward edges (_meter, _solar) so arrows NEVER slash through text!
+        const sidePlacement = cfg.sideLabels && cfg.sideLabels[p.node.id];
+        if (sidePlacement) {
+          const isLeft = sidePlacement === 'left';
+          const lx = isLeft ? (p.x - p.r - 6) : (p.x + p.r + 6);
+          const anchor = isLeft ? 'end' : 'start';
+          const pillW = Math.max(baseLbl.length * 5.6, 36) + 8;
+          const pillX = isLeft ? (lx - pillW + 3) : (lx - 3);
+          svg.appendChild(el('rect', { x: pillX.toFixed(1), y: (p.y - 10).toFixed(1), width: pillW.toFixed(1), height: 22, rx: 3, fill: '#08181c', 'fill-opacity': 0.88 }));
+          svg.appendChild(el('text', { x: lx.toFixed(1), y: (p.y - 0.5).toFixed(1), 'text-anchor': anchor, fill: '#e4f4f2', 'font-size': 9.1, 'font-weight': 600 }, baseLbl));
+          svg.appendChild(el('text', { x: lx.toFixed(1), y: (p.y + 9.5).toFixed(1), 'text-anchor': anchor, fill: '#89c4ba', 'font-size': 8.1, 'font-family': 'Consolas, monospace' }, `${p.node.tokens} tok`));
+        } else {
+          const ly = p.node.layer === 0 ? (untouched ? p.y + p.r + 12 : p.y - p.r - 6) : (p.y + p.r + 12);
+          svg.appendChild(el('text', {
+            x: p.x.toFixed(1), y: ly.toFixed(1), 'text-anchor': 'middle',
+            fill: untouched ? '#ffd2c6' : '#e4f4f2', 'font-size': 9.4, 'font-weight': 600,
+          }, baseLbl));
+          if (!fitsInside) {
+            svg.appendChild(el('text', {
+              x: p.x.toFixed(1), y: (ly + 11).toFixed(1), 'text-anchor': 'middle',
+              fill: '#89c4ba', 'font-size': 8.2, 'font-family': 'Consolas, monospace',
+            }, `${p.node.tokens} tok`));
+          }
+        }
+      }
+    };
+
+    drawSide('cap-nocap-svg', DATA.capTest.noCap, {
+      accent: '#ffb7a5',
+      title: 'NO SIZE LIMIT',
+      sub: '2,396 syntax tokens (+45% vs. start) · 382 lines · 4 calls',
+      markUntouched: true,
+      helperOffset: 196,
+      helperOrder: { 1: ['_parse_range', '_load_meter'] },
+    });
+
+    drawSide('cap-withcap-svg', DATA.capTest.withCap, {
+      accent: '#89e5c6',
+      title: 'UNDER +10% CAP (≤ 1,816 TOKENS)',
+      sub: '1,345 syntax tokens (−19% below start!) · 178 lines · 16 calls',
+      markUntouched: false,
+      helperOffset: 0,
+      helperOrder: { 1: ['_tiered', '_meter', '_solar', '_trend'], 2: ['_read'] },
+      sideLabels: { _meter: 'left', _solar: 'right' },
+    });
+  }
+
+  /* ------------------------------------------------------------------
+   * SECTION 2B: EXACT-CHIP 3-LINE TOKENIZER PRIMER (DEFAULTS TO CRAMMED!)
+   * Readable: exactly 31 chips == 31 tokens | Crammed: exactly 16 chips == 16 tokens
+   * ------------------------------------------------------------------ */
+  const PRIMER = {
+    readable: {
+      takeaway: 'In the readable version, clear names and a short explanation tell any reader what the rule does. Switch to “Shortened & crammed” to see how bytes and AI text tokens drop steeply while our Python syntax counter does not budge.',
+      rows: [
+        {
+          name: 'Bytes / characters',
+          sub: '1 unit per letter, space, or symbol',
+          count: '99 bytes',
+          delta: 'Starting size',
+          deltaClass: 'delta-base',
+          byteChars: '# Add 10% holiday shipping fee↵if is_holiday_week:↵····shipping_cost = package_weight * 1.25 * 1.10',
+        },
+        {
+          name: 'AI text tokens',
+          sub: 'LLM text chunks (31 chips)',
+          count: '31 tokens',
+          delta: 'Starting size',
+          deltaClass: 'delta-base',
+          chips: [
+            '#', '·Add', '·', '10', '%', '·holiday', '·shipping', '·fee', '↵',
+            'if', '·is', '_h', 'oliday', '_week', ':↵', '···', '·shipping', '_cost',
+            '·=', '·package', '_weight', '·*', '·', '1', '.', '25', '·*', '·', '1', '.', '10',
+          ].map(t => [t, 'tok-bpe']),
+        },
+        {
+          name: 'Our syntax counter',
+          sub: 'Working Python syntax; comments & spaces ignored',
+          count: '10 syntax tok',
+          delta: 'Starting size',
+          deltaClass: 'delta-base',
+          hi: true,
+          chips: [
+            ['# Add 10% holiday shipping fee', 'tok-ign'],
+            ['if', 'tok-py'], ['is_holiday_week', 'tok-py'], [':', 'tok-py'],
+            ['····', 'tok-ign'],
+            ['shipping_cost', 'tok-py'], ['=', 'tok-py'], ['package_weight', 'tok-py'],
+            ['*', 'tok-py'], ['1.25', 'tok-py'], ['*', 'tok-py'], ['1.10', 'tok-py'],
+          ],
+        },
+      ],
+    },
+    crammed: {
+      takeaway: 'Deleting the note and shrinking names to h, c, w cuts bytes by 75% and AI text tokens by 48% (names like is_holiday_week split into multiple text tokens, and comments count). Our Python syntax counter drops comments and indentation and counts any variable name as one piece, so those edits change its score by 0%.',
+      rows: [
+        {
+          name: 'Bytes / characters',
+          sub: 'Huge reward for deleting notes & shrinking names',
+          count: '25 bytes',
+          delta: '−75% (fooled)',
+          deltaClass: 'delta-bad',
+          byteChars: 'if h: c = w * 1.25 * 1.10',
+        },
+        {
+          name: 'AI text tokens',
+          sub: 'Still drops nearly in half (16 chips)',
+          count: '16 tokens',
+          delta: '−48% (fooled)',
+          deltaClass: 'delta-warn',
+          chips: [
+            'if', '·h', ':', '·c', '·=', '·w', '·*', '·', '1', '.', '25', '·*', '·', '1', '.', '10',
+          ].map(t => [t, 'tok-bpe']),
+        },
+        {
+          name: 'Our syntax counter',
+          sub: 'Same 10 syntax tokens—cramming saved nothing',
+          count: '10 syntax tok',
+          delta: '0% (immune)',
+          deltaClass: 'delta-ok',
+          hi: true,
+          chips: [
+            ['if', 'tok-py'], ['h', 'tok-py'], [':', 'tok-py'], ['c', 'tok-py'], ['=', 'tok-py'],
+            ['w', 'tok-py'], ['*', 'tok-py'], ['1.25', 'tok-py'], ['*', 'tok-py'], ['1.10', 'tok-py'],
+          ],
+        },
+      ],
+    },
+  };
+
+  function renderPrimer(mode) {
+    const p = PRIMER[mode];
+    document.querySelectorAll('[data-primer]').forEach(b => b.setAttribute('aria-pressed', b.dataset.primer === mode ? 'true' : 'false'));
+    const host = document.getElementById('primer-rows');
+    host.innerHTML = '';
+    for (const r of p.rows) {
+      const row = document.createElement('div');
+      row.className = 'p-row' + (r.hi ? ' p-hi' : '');
+      const nameCol = document.createElement('div');
+      nameCol.className = 'p-name';
+      nameCol.innerHTML = `<strong>${r.name}</strong><small>${r.sub}</small>`;
+      const tokCol = document.createElement('div');
+      tokCol.className = 'p-tokens' + (r.byteChars ? ' p-bytes' : '');
+      if (r.byteChars) {
+        for (const ch of r.byteChars) {
+          const sp = document.createElement('span');
+          sp.className = 'tok tok-byte';
+          sp.textContent = ch === ' ' ? '·' : ch;
+          tokCol.appendChild(sp);
+        }
+      } else {
+        for (const [txt, cls] of r.chips) {
+          const sp = document.createElement('span');
+          sp.className = 'tok ' + cls;
+          sp.textContent = txt;
+          tokCol.appendChild(sp);
+        }
+      }
+      const scoreCol = document.createElement('div');
+      scoreCol.className = 'p-score';
+      scoreCol.innerHTML = `<strong>${r.count}</strong><span class="${r.deltaClass}">${r.delta}</span>`;
+      row.append(nameCol, tokCol, scoreCol);
+      host.appendChild(row);
+    }
+    document.getElementById('primer-takeaway').textContent = p.takeaway;
+  }
+
+  document.querySelectorAll('[data-primer]').forEach(b => b.addEventListener('click', () => renderPrimer(b.dataset.primer)));
+  renderPrimer('crammed');
+
+  /* ------------------------------------------------------------------
+   * SECTION 3B: SURVIVING WORKFLOW FLOWCHART (ALIGNED WITH SECTION 3 TERMS!)
+   * ------------------------------------------------------------------ */
+  function renderFlowchart() {
+    const svg = document.getElementById('flow-svg');
+    const defs = el('defs');
+    const mkArrow = (id, col) => {
+      const m = el('marker', { id, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 5.5, markerHeight: 5.5, orient: 'auto-start-reverse' });
+      m.appendChild(el('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: col }));
+      return m;
+    };
+    defs.appendChild(mkArrow('arr-ok', '#2c6c64'));
+    defs.appendChild(mkArrow('arr-no', '#b6492d'));
+    svg.appendChild(defs);
+
+    const cy = 78;
+    const arrow = (x1, y1, x2, y2, ok = true) => svg.appendChild(el('line', {
+      x1, y1, x2, y2, stroke: ok ? '#2c6c64' : '#b6492d', 'stroke-width': 1.7,
+      'marker-end': ok ? 'url(#arr-ok)' : 'url(#arr-no)',
+    }));
+
+    svg.appendChild(el('rect', { x: 10, y: cy - 28, width: 112, height: 56, rx: 10, fill: '#172729' }));
+    svg.appendChild(el('text', { x: 66, y: cy - 7, 'text-anchor': 'middle', fill: '#f6f3eb', 'font-size': 10.6, 'font-weight': 700 }, 'Plan from uses'));
+    svg.appendChild(el('text', { x: 66, y: cy + 8, 'text-anchor': 'middle', fill: '#a9c6ca', 'font-size': 9.1 }, 'list removals &'));
+    svg.appendChild(el('text', { x: 66, y: cy + 20, 'text-anchor': 'middle', fill: '#a9c6ca', 'font-size': 9.1 }, 'auto-check first'));
+    arrow(122, cy, 148, cy);
+
+    svg.appendChild(el('rect', { x: 150, y: cy - 28, width: 108, height: 56, rx: 8, fill: '#eef5f3', stroke: '#2c6c64', 'stroke-width': 1.6 }));
+    svg.appendChild(el('text', { x: 204, y: cy - 4, 'text-anchor': 'middle', fill: '#172729', 'font-size': 10.6, 'font-weight': 700 }, 'Write code'));
+    svg.appendChild(el('text', { x: 204, y: cy + 12, 'text-anchor': 'middle', fill: '#4b5d60', 'font-size': 9.4 }, '& automated tests'));
+    arrow(258, cy, 286, cy);
+
+    svg.appendChild(el('rect', { x: 288, y: 14, width: 290, height: 130, rx: 10, fill: '#fdf7ea', stroke: '#c79745', 'stroke-width': 1.4, 'stroke-dasharray': '4 3' }));
+    svg.appendChild(el('text', { x: 433, y: 30, 'text-anchor': 'middle', fill: '#8a5b14', 'font-size': 9.2, 'font-family': 'Consolas, monospace', 'font-weight': 700 }, 'THREE INDEPENDENT COMMIT CHECKS'));
+
+    const checks = [
+      { y: 38, title: 'Duplicate code structure?', sub: 'Structural match → merge shared helper' },
+      { y: 74, title: 'Rebuilds shared tool?', sub: 'Reuse check (15/17 → reuse or extend)' },
+      { y: 110, title: 'Unusually large jump?', sub: 'High growth ceiling (no delete bonus)' },
+    ];
+    for (const c of checks) {
+      svg.appendChild(el('rect', { x: 300, y: c.y, width: 266, height: 28, rx: 6, fill: '#fffaf0', stroke: '#cfa257', 'stroke-width': 1.1 }));
+      svg.appendChild(el('text', { x: 310, y: c.y + 12.5, fill: '#2c2418', 'font-size': 9.8, 'font-weight': 700 }, c.title));
+      svg.appendChild(el('text', { x: 310, y: c.y + 23, fill: '#6c5838', 'font-size': 8.6 }, c.sub));
+    }
+
+    arrow(578, cy, 608, cy);
+    svg.appendChild(el('text', { x: 593, y: cy - 8, 'text-anchor': 'middle', fill: '#1d645c', 'font-size': 9.2, 'font-weight': 700 }, 'Pass'));
+
+    svg.appendChild(el('rect', { x: 610, y: cy - 28, width: 120, height: 56, rx: 8, fill: '#eef5f3', stroke: '#2c6c64', 'stroke-width': 1.5 }));
+    svg.appendChild(el('text', { x: 670, y: cy - 7, 'text-anchor': 'middle', fill: '#172729', 'font-size': 10.4, 'font-weight': 700 }, 'Fresh-AI test'));
+    svg.appendChild(el('text', { x: 670, y: cy + 8, 'text-anchor': 'middle', fill: '#4b5d60', 'font-size': 9.1 }, 'simpler AI tries'));
+    svg.appendChild(el('text', { x: 670, y: cy + 20, 'text-anchor': 'middle', fill: '#4b5d60', 'font-size': 9.1 }, 'public interface'));
+    arrow(730, cy, 766, cy);
+    svg.appendChild(el('text', { x: 748, y: cy - 8, 'text-anchor': 'middle', fill: '#1d645c', 'font-size': 9.2, 'font-weight': 700 }, 'Pass'));
+
+    svg.appendChild(el('rect', { x: 768, y: cy - 22, width: 100, height: 44, rx: 22, fill: '#1d645c' }));
+    svg.appendChild(el('text', { x: 818, y: cy - 2, 'text-anchor': 'middle', fill: '#f3fbf8', 'font-size': 11, 'font-weight': 700 }, 'Change'));
+    svg.appendChild(el('text', { x: 818, y: cy + 13, 'text-anchor': 'middle', fill: '#b9eedc', 'font-size': 10.2, 'font-weight': 600 }, 'approved ✓'));
+
+    svg.appendChild(el('path', {
+      d: 'M 433 144 L 433 194 L 204 194 L 204 110',
+      fill: 'none', stroke: '#b6492d', 'stroke-width': 1.7, 'marker-end': 'url(#arr-no)',
+    }));
+    svg.appendChild(el('path', {
+      d: 'M 670 106 L 670 194 L 433 194',
+      fill: 'none', stroke: '#b6492d', 'stroke-width': 1.7,
+    }));
+    svg.appendChild(el('rect', { x: 356, y: 182, width: 226, height: 22, rx: 11, fill: '#fdece7', stroke: '#c76146', 'stroke-width': 1.2 }));
+    svg.appendChild(el('text', { x: 469, y: 196.5, 'text-anchor': 'middle', fill: '#8e2d15', 'font-size': 9.8, 'font-weight': 700 }, 'Any check blocks → fix & retry'));
+    svg.appendChild(el('text', { x: 441, y: 166, fill: '#b6492d', 'font-size': 9.2, 'font-weight': 700 }, 'Block'));
+    svg.appendChild(el('text', { x: 678, y: 152, fill: '#b6492d', 'font-size': 9.2, 'font-weight': 700 }, 'Fail'));
+  }
+
+  renderCostProof();
+  renderProdModule();
+  renderProdTimeline();
+  renderCapCompare();
+  renderFlowchart();
+})();
+</script>
+</body>
+</html>

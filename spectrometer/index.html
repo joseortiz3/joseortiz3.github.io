@@ -1,0 +1,3270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W2aN+2OO8L5eXMuqMPPaw1M1zEmsdVYrO7dNHkJb9vs='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Timing falling neutrons with a slotted shutter · Jose (Joey) Ortiz</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2040%2040%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2216%22%20fill%3D%22none%22%20stroke%3D%22%230a303b%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M8%2032%2032%208%22%20stroke%3D%22%23f8f6ee%22%20stroke-width%3D%2210%22%2F%3E%3Cpath%20d%3D%22M6%2034%2034%206%22%20stroke%3D%22%23cb4a1c%22%20stroke-width%3D%224%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%225.8%22%20fill%3D%22%230a303b%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%222%22%20fill%3D%22%23f8f6ee%22%2F%3E%3C%2Fsvg%3E">
+<style>
+* { box-sizing: border-box; }
+:root {
+  --bg: #f6f3ea;
+  --paper: #fffaf0;
+  --ink: #112e33;
+  --muted: #395559;
+  --rule: #b0c0ba;
+  --accent: #ae3c17;
+  --teal: #0f5a4f;
+  --panel: #0f292e;
+  --panel-deep: #091d21;
+  --panel-border: #2c5258;
+  --panel-ink: #f4f1e8;
+  --panel-muted: #c2d9d5;
+  --mint: #8ee0c4;
+  --cyan: #8fe3dc;
+  --amber: #ffb45c;
+  --coral: #ff8d78;
+}
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 1rem/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+main {
+  width: min(calc(100% - 28px), 1100px);
+  margin: auto;
+  padding: 14px 0 48px;
+}
+a { color: var(--teal); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+.top-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+  font-size: .88rem;
+  color: var(--muted);
+}
+.top-nav a { font-weight: 600; text-decoration: none; }
+.top-nav a:hover { text-decoration: underline; }
+
+.hero { padding: 20px 0 18px; }
+.eyebrow, .kicker, .kicker-dark, .step-tag, .ctrl-label {
+  display: block;
+  font: 700 .74rem/1.25 Consolas, "Courier New", monospace;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.eyebrow, .kicker, .step-tag { color: var(--accent); }
+.eyebrow { margin: 0 0 8px; }
+.kicker { margin: 0 0 6px; }
+.kicker-dark { color: var(--amber); margin: 0 0 6px; }
+
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; margin: 0; }
+h1 {
+  font-size: clamp(2rem, 5.2vw, 3.45rem);
+  line-height: 1.06;
+  letter-spacing: -.025em;
+  max-width: 20ch;
+}
+.lead {
+  margin: 14px 0 0;
+  font-size: clamp(1.02rem, 1.75vw, 1.16rem);
+  max-width: 68ch;
+  color: #203c40;
+}
+
+/* 3-card orientation strip */
+.steps-strip, .craft-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+.steps-strip { margin: 4px 0 26px; }
+.step-card, .craft-card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 11px;
+  padding: 13px 15px;
+}
+.step-tag { margin-bottom: 6px; }
+.craft-card h3 {
+  font-size: 1.08rem;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.step-card p, .craft-card p {
+  margin: 0;
+  font-size: .9rem;
+  line-height: 1.48;
+  color: var(--ink);
+}
+
+/* Section 1: Dark Physics Simulator Lab */
+.lab {
+  background: var(--panel);
+  color: var(--panel-ink);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  padding: clamp(14px, 2.2vw, 22px);
+  box-shadow: 0 14px 34px rgba(10, 30, 34, .16);
+}
+.lab-head { margin-bottom: 14px; }
+.lab-head h2 {
+  font-size: clamp(1.32rem, 2.7vw, 1.82rem);
+  margin-bottom: 6px;
+}
+.lab-head p {
+  margin: 0;
+  font-size: .92rem;
+  color: var(--panel-muted);
+  max-width: 72ch;
+  line-height: 1.48;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: flex-end;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #284f55;
+}
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ctrl-label { color: var(--panel-muted); font-size: .71rem; }
+.play-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-primary, .btn-ghost, .segmented button, .btn-tie {
+  min-height: 40px;
+  font: 700 .85rem/1.2 "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+}
+.btn-primary {
+  border: 0;
+  border-radius: 22px;
+  padding: 6px 18px;
+  background: var(--amber);
+  color: #132022;
+}
+.btn-primary:hover { background: #ffc478; }
+.btn-ghost {
+  border: 1px solid #416d73;
+  border-radius: 22px;
+  padding: 6px 15px;
+  background: #123339;
+  color: var(--panel-ink);
+}
+.btn-ghost:hover { background: #1a444c; border-color: var(--mint); }
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  background: var(--panel-deep);
+  border: 1px solid #355e64;
+  border-radius: 8px;
+}
+.segmented button {
+  min-height: 34px;
+  border: 0;
+  border-radius: 5px;
+  padding: 5px 12px;
+  background: transparent;
+  color: var(--panel-ink);
+  font-weight: 600;
+}
+.segmented button[aria-pressed="true"] {
+  background: var(--mint);
+  color: var(--ink);
+}
+
+.sim-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.apparatus-col, .charts-col { min-width: 0; }
+.charts-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.panel-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+.panel-bar h3 { font-size: 1rem; color: var(--panel-ink); }
+.panel-note {
+  font: 600 .74rem/1 Consolas, "Courier New", monospace;
+  color: #9ec0c1;
+  white-space: nowrap;
+}
+.count-badge {
+  font: 700 .78rem/1 Consolas, "Courier New", monospace;
+  color: var(--amber);
+  background: rgba(255, 180, 92, .12);
+  border: 1px solid rgba(255, 180, 92, .35);
+  border-radius: 12px;
+  padding: 4px 9px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.canvas-shell, .chart-box {
+  background: #0b2026;
+  border: 1px solid #315a61;
+  border-radius: 10px;
+}
+.canvas-shell {
+  position: relative;
+  overflow: hidden;
+}
+.canvas-shell canvas, .chart-box canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.chart-box {
+  padding: 10px 12px 10px;
+}
+.chart-box canvas {
+  border-radius: 6px;
+}
+.clock-pill {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: rgba(9, 25, 30, .9);
+  border: 1px solid #355e64;
+  color: var(--panel-ink);
+  font-family: Consolas, "Courier New", monospace;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  line-height: 1.25;
+}
+.clock-pill strong { font-size: .95em; color: var(--panel-ink); }
+.clock-pill span { font-size: .82em; color: var(--mint); }
+
+.sim-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 9px;
+  font-size: .78rem;
+  color: var(--panel-muted);
+}
+.sim-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.dot-gas { background: var(--cyan); }
+.dot-reflect { background: #e6f6f7; box-shadow: 0 0 4px rgba(230, 246, 247, .55); }
+.dot-pass { background: var(--amber); box-shadow: 0 0 6px rgba(255, 180, 92, .6); }
+
+.noscript-note {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  background: #0a1f23;
+  border: 1px solid #335c62;
+  border-radius: 8px;
+  font-size: .9rem;
+  color: var(--panel-muted);
+}
+
+/* Section 2: Velocity-Spectrum Reconstruction & 3D Forward Replay Lab */
+.infer-toolbar { margin-bottom: 14px; justify-content: space-between; }
+.infer-seg button[data-dir="iso"][aria-pressed="true"] { background: var(--mint); color: var(--ink); }
+.infer-seg button[data-dir="vert"][aria-pressed="true"] { background: var(--amber); color: #162124; }
+.infer-seg button[data-dir="horiz"][aria-pressed="true"] { background: var(--coral); color: #1a1818; }
+
+.infer-fit-badge[data-fits="false"] {
+  color: #ffb3a4;
+  font-weight: 700;
+}
+
+.infer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+.infer-panel {
+  display: flex;
+  flex-direction: column;
+}
+.infer-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.infer-mean-badge {
+  color: var(--mint);
+  background: rgba(142, 224, 196, .12);
+  border-color: rgba(142, 224, 196, .4);
+}
+.infer-mean-badge[data-dir="vert"] {
+  color: var(--amber);
+  background: rgba(255, 180, 92, .12);
+  border-color: rgba(255, 180, 92, .4);
+}
+.infer-mean-badge[data-dir="horiz"] {
+  color: var(--coral);
+  background: rgba(255, 141, 120, .14);
+  border-color: rgba(255, 141, 120, .42);
+}
+
+.infer-verdict-row {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: #0b2026;
+  border: 1px solid #315a61;
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: 204px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+.cutaway-box {
+  background: #08181d;
+  border: 1px solid #274a50;
+  border-radius: 8px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.cutaway-box canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 5px;
+}
+.cutaway-cap {
+  font: 600 .69rem/1.15 Consolas, "Courier New", monospace;
+  color: #9ec4c5;
+  text-align: center;
+}
+.infer-verdict-copy { min-width: 0; }
+.infer-verdict-text {
+  margin: 0 0 10px;
+  font-size: .9rem;
+  line-height: 1.46;
+  color: var(--panel-ink);
+}
+.infer-metrics {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.infer-metrics > div {
+  background: #0d272d;
+  border: 1px solid #294e55;
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+.infer-metrics dt {
+  font: 700 .69rem/1.2 Consolas, "Courier New", monospace;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: #9dc2c2;
+  margin-bottom: 3px;
+}
+.infer-metrics dd {
+  margin: 0;
+  font: 700 1.0rem/1.2 Georgia, "Times New Roman", serif;
+  color: var(--panel-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.infer-table-wrap {
+  margin-top: 12px;
+  overflow-x: auto;
+  background: #0b2026;
+  border: 1px solid #315a61;
+  border-radius: 10px;
+}
+.infer-compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .84rem;
+  line-height: 1.35;
+  color: var(--panel-ink);
+  font-variant-numeric: tabular-nums;
+}
+.infer-compare th, .infer-compare td {
+  padding: 8px 11px;
+  text-align: left;
+  border-bottom: 1px solid #204249;
+}
+.infer-compare thead th {
+  font: 700 .7rem/1.2 Consolas, "Courier New", monospace;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #9dc2c2;
+  background: #091a20;
+}
+.infer-compare tbody tr {
+  cursor: pointer;
+  transition: background .12s ease;
+}
+.infer-compare tbody tr:last-child th,
+.infer-compare tbody tr:last-child td {
+  border-bottom: 0;
+}
+.infer-compare tbody tr:hover {
+  background: rgba(142, 224, 196, .08);
+}
+.infer-compare tbody tr.is-active {
+  background: rgba(142, 224, 196, .14);
+}
+.infer-compare tbody tr[data-row-dir="vert"].is-active {
+  background: rgba(255, 180, 92, .14);
+}
+.infer-compare tbody tr[data-row-dir="horiz"].is-active {
+  background: rgba(255, 141, 120, .15);
+}
+.infer-compare tbody th {
+  font-weight: 600;
+  color: var(--panel-ink);
+}
+.infer-compare .res-ok {
+  color: var(--mint);
+  font-weight: 700;
+}
+.infer-compare .res-fail {
+  color: var(--coral);
+  font-weight: 700;
+}
+
+.infer-notes-grid {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.infer-notes-grid h3 {
+  font-size: 1.12rem;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.infer-notes-grid p {
+  margin: 0;
+  font-size: .9rem;
+  line-height: 1.5;
+  color: #244043;
+}
+
+/* Sections 2 & 3 */
+.sec { margin-top: 32px; }
+.sec-head { margin-bottom: 14px; }
+.sec-head h2 {
+  font-size: clamp(1.38rem, 2.8vw, 1.9rem);
+  margin-bottom: 6px;
+}
+.sec-head p {
+  margin: 0;
+  color: var(--muted);
+  max-width: 72ch;
+  font-size: .94rem;
+}
+
+.timing-grid {
+  display: grid;
+  grid-template-columns: 1.15fr .95fr;
+  gap: 16px;
+  align-items: stretch;
+}
+.editorial-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 16px 18px;
+  min-width: 0;
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.card-head h3 {
+  font-size: 1.16rem;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.card-sub {
+  margin: 0;
+  font-size: .84rem;
+  color: var(--muted);
+}
+.tie-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tie-clock {
+  font: 700 .78rem/1 Consolas, "Courier New", monospace;
+  color: var(--teal);
+  background: #e6f3ee;
+  border: 1px solid #a9d5c5;
+  border-radius: 12px;
+  padding: 6px 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.btn-tie {
+  min-height: 34px;
+  border: 0;
+  border-radius: 18px;
+  padding: 6px 13px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: .82rem;
+}
+.btn-tie:hover { background: var(--teal); }
+
+.tie-stage, .budget-stage {
+  margin-bottom: 12px;
+}
+.tie-stage svg, .budget-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.budget-stage {
+  display: block;
+  margin-top: 6px;
+}
+.card-foot {
+  margin: 0;
+  font-size: .89rem;
+  line-height: 1.48;
+  color: #244043;
+}
+
+/* Closing note & footer */
+.record {
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+.page-note {
+  margin: 0;
+  max-width: 74ch;
+  font-size: .89rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.site-footer {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  font-size: .9rem;
+  font-weight: 600;
+}
+.site-footer a { text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; }
+
+@media (max-width: 900px) {
+  .sim-grid, .timing-grid, .infer-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .steps-strip, .craft-grid, .infer-notes-grid { grid-template-columns: 1fr; }
+  .infer-verdict-row { grid-template-columns: 1fr; }
+  .cutaway-box { max-width: 240px; }
+}
+@media (max-width: 480px) {
+  main { width: calc(100% - 20px); }
+  .segmented button { font-size: .79rem; padding: 5px 9px; }
+  .panel-bar { flex-wrap: wrap; }
+  .infer-metrics { grid-template-columns: 1fr; }
+}
+@media print {
+  body { background: #fff; }
+  .lab, .editorial-card, .craft-card { box-shadow: none; }
+  .editorial-card, .craft-card, .chart-box, .infer-verdict-row, .infer-table-wrap, .sec-head, .lab-head {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .editorial-card { display: block; }
+  .timing-grid, .infer-grid, .infer-notes-grid, .craft-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+</head>
+<body>
+<main>
+  <nav class="top-nav" aria-label="Portfolio">
+    <a href="../index.html">← Portfolio</a>
+    <span>Joey Ortiz · Los Alamos</span>
+  </nav>
+
+  <header class="hero">
+    <p class="eyebrow">Los Alamos · 2015–2016</p>
+    <h1>Timing falling neutrons with a slotted shutter</h1>
+    <p class="lead">At Los Alamos, I designed, built, and programmed a high-vacuum time-of-flight spectrometer in three months to measure how fast ultracold neutrons move inside a steel guide pipe. Ultracold neutrons travel at roughly jogging speeds, slow enough to bounce off polished stainless steel and fall under gravity. The spectrometer hangs vertically from a T in the horizontal pipe: a slotted steel disc swings across a matching stationary slit to drop short bursts 20 inches to a detector, so arrival delays can be worked backward into pipe speeds.</p>
+  </header>
+
+  <!-- SECTION 1: LIVE 2,400-NEUTRON PHYSICS SIMULATOR -->
+  <section class="lab" id="sim-lab" aria-labelledby="sim-title">
+    <div class="lab-head">
+      <span class="kicker-dark">1. Live simulation</span>
+      <h2 id="sim-title">How the shutter drops bursts from the pipe</h2>
+      <p>The hand-polished stainless-steel disc reflects neutrons back up into the pipe until its cut rectangular slit (about 0.5 by 2 inches) lines up with an identical stationary slit plate sitting nearly flush on the end of the guide tube. The long narrow shape keeps the opening brief for sharp timing while letting more neutrons through. In this 2,400-neutron simulation, once a second the disc swings past at full speed and drops a burst 20 inches to the detector, where neutrons moving faster downward reach the bottom first.</p>
+    </div>
+
+    <div class="toolbar" aria-label="Simulator controls">
+      <div class="control-group">
+        <span class="ctrl-label">Playback</span>
+        <div class="play-row">
+          <button type="button" id="play" class="btn-primary" aria-pressed="false">Pause</button>
+          <button type="button" id="next" class="btn-ghost">Next opening →</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="ctrl-label">Video speed (physics unchanged)</span>
+        <div class="segmented" role="group" aria-label="Video playback speed">
+          <button type="button" id="speed-slow" aria-pressed="true">Slow near opening</button>
+          <button type="button" id="speed-real" aria-pressed="false">Real time</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sim-figure" id="flight" hidden>
+      <div class="sim-grid">
+        <div class="apparatus-col">
+          <div class="panel-bar">
+            <h3>Apparatus and shutter disc</h3>
+            <span class="panel-note">True to scale</span>
+          </div>
+          <div class="canvas-shell apparatus-shell" id="apparatus-wrap">
+            <canvas id="apparatus" aria-label="Side cutaway of the horizontal steel pipe, slotted steel shutter disc, magnetic rotary coupling, servo motor, 20-inch drop tube, and optical neutron detector, paired with a top-down view of the shutter disc and end stops."></canvas>
+            <div class="clock-pill" id="clock" aria-live="off">
+              <strong id="clock-t">t = 2.485 s</strong>
+              <span id="clock-rate">video 40× slower</span>
+            </div>
+          </div>
+          <div class="sim-legend" aria-label="Particle color key">
+            <span><i class="dot dot-gas"></i>Neutrons in pipe</span>
+            <span><i class="dot dot-reflect"></i>Reflected by steel disc</span>
+            <span><i class="dot dot-pass"></i>Falling through open slit</span>
+          </div>
+        </div>
+
+        <div class="charts-col">
+          <div class="chart-box">
+            <div class="panel-bar">
+              <h3>Motor sweep speed (2-second cycle)</h3>
+            </div>
+            <canvas id="trace" aria-label="Graph of motor sweep speed in turns per second across one 2-second cycle, showing a smooth forward sweep, a reverse sweep, and gold bands when the shutter opens."></canvas>
+          </div>
+
+          <div class="chart-box">
+            <div class="panel-bar">
+              <h3>Simulated arrival times at the detector</h3>
+              <span class="count-badge" id="hist-badge">24 simulated hits</span>
+            </div>
+            <canvas id="hist" aria-label="Histogram of simulated neutron arrival times at the detector in milliseconds after the shutter opens, with an upper axis showing implied downward speed in meters per second."></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <noscript>
+      <p class="noscript-note">JavaScript runs the live 2,400-neutron simulation. Once a second, the motor swings the slotted steel disc past the stationary slit (about 13 ms half-width, 25 to 30 ms full crossing), letting a burst of slow neutrons fall 20 inches under gravity to the optical detector below. Faster neutrons reach the detector in roughly 80 milliseconds, while slower ones arrive over the next 200 milliseconds.</p>
+    </noscript>
+  </section>
+
+  <!-- SECTION 2: RECONSTRUCTING SPEEDS FROM ARRIVAL DELAYS -->
+  <section class="sec" id="infer-sec" aria-labelledby="infer-title">
+    <div class="lab infer-lab">
+      <div class="lab-head">
+        <span class="kicker-dark">2. Speed analysis</span>
+        <h2 id="infer-title">Which direction models fit the arrival delays, and which cannot</h2>
+        <p>The detector records each neutron’s arrival time, and working backward into pipe speeds requires assuming how neutron directions are spread inside the pipe. Below, I use 3,000 simulated detector hits from the 3D geometry above, reconstruct the pipe speed distribution under three direction models, and replay 3,000 fresh neutrons forward in 3D to check which models reproduce the simulated target.</p>
+      </div>
+
+      <div class="toolbar infer-toolbar" aria-label="Velocity-direction model selector and forward replay">
+        <div class="control-group">
+          <span class="ctrl-label">Assumed neutron directions in the pipe</span>
+          <div class="segmented infer-seg" role="group" aria-label="Choose directional assumption in velocity space">
+            <button type="button" data-dir="iso" aria-pressed="true">All directions (isotropic gas)</button>
+            <button type="button" data-dir="vert" aria-pressed="false">Mostly vertical (within 30° of down)</button>
+            <button type="button" data-dir="horiz" aria-pressed="false">Mostly horizontal (within 20° of horizontal)</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span class="ctrl-label">3D forward check</span>
+          <button type="button" id="infer-replay" class="btn-ghost">▶ Replay 3,000 neutrons</button>
+        </div>
+      </div>
+
+      <div class="infer-grid">
+        <!-- Left panel: Fixed 3D simulated target arrival delays + live 3,000-neutron forward-sampled replay -->
+        <div class="chart-box infer-panel">
+          <div class="panel-bar">
+            <h3>Simulated target vs. 3D replay</h3>
+            <span class="panel-note infer-fit-badge" id="infer-fit-badge" data-fits="true">Replay fits target (3,000 hits)</span>
+          </div>
+          <svg id="infer-delay-svg" class="infer-svg" width="460" height="276" viewBox="0 0 460 276" role="img" aria-labelledby="delay-svg-title delay-svg-desc">
+            <title id="delay-svg-title">Simulated target detector counts versus forward-sampled neutron arrival delays</title>
+            <desc id="delay-svg-desc">A fixed dataset of 3,000 simulated 3D neutron detections from 60 to 260 milliseconds after the shutter pulse (13 millisecond half-width), peaking near 105 milliseconds with 1,619 hits at or before 130 milliseconds. Replaying 3,000 neutrons forward reproduces this histogram under both all-directions and mostly vertical models, whereas mostly horizontal flow within 20 degrees of horizontal produces zero hits at or before 130 milliseconds and piles up late around 175 milliseconds.</desc>
+          </svg>
+        </div>
+
+        <!-- Right panel: 1 m/s reconstructed speed distributions with 90% count-noise bars -->
+        <div class="chart-box infer-panel">
+          <div class="panel-bar">
+            <h3>Total speeds in pipe</h3>
+            <span class="count-badge infer-mean-badge" id="infer-mean-badge" data-dir="iso">Mean: 4.4 m/s (count noise 4.2–4.5)</span>
+          </div>
+          <svg id="infer-speed-svg" class="infer-svg" width="460" height="276" viewBox="0 0 460 276" role="img" aria-labelledby="speed-svg-title speed-svg-desc">
+            <title id="speed-svg-title">Reconstructed neutron speed distributions in 1 meter per second bins under three directional assumptions</title>
+            <desc id="speed-svg-desc">Reconstructed 1 meter per second speed bins from 0 to 7 meters per second beside the 6.0 meter per second (189 nano-electronvolt) stainless-steel wall-normal reflection limit. All directions rises toward the steel wall limit (mean 4.4 meters per second) and drops to zero above it. Mostly vertical flow shifts to slow speeds (mean 2.4 meters per second). Mostly horizontal flow fails to fit early hits, jamming neutrons past the 6 meter per second wall limit where 59 percent penetrate the steel drop-tube walls.</desc>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Live 3D forward-trajectory cutaway + 3 summary readouts -->
+      <div class="infer-verdict-row">
+        <div class="cutaway-box">
+          <canvas id="infer-cutaway" width="196" height="132" aria-label="Side cutaway showing simulated neutron tracks sampled from the selected directional model dropping from the horizontal steel pipe through the shutter into the 20-inch stainless-steel drop tube."></canvas>
+          <span class="cutaway-cap" id="infer-cutaway-cap">3D tracks · ~0.4% wall loss</span>
+        </div>
+        <div class="infer-verdict-copy">
+          <p class="infer-verdict-text" id="infer-verdict-text" role="status"><strong>All directions (isotropic gas):</strong> Neutrons enter at every angle, so steep ones land early and shallow ones land late. Replaying 3,000 fresh neutrons from this speed distribution (mean 4.4 m/s; 90% count-noise range 4.2 to 4.5 m/s) gives 1,622 early hits (≤ 130 ms) against 1,619 in the simulated target.</p>
+          <dl class="infer-metrics">
+            <div><dt>Early hits (≤ 130 ms)</dt><dd id="infer-m-early">1,622 vs. 1,619 target</dd></div>
+            <div><dt>Mean speed (count noise)</dt><dd id="infer-m-mean">4.4 m/s (4.2–4.5)</dd></div>
+            <div><dt>Drop-tube wall loss</dt><dd id="infer-m-loss">0.4%</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <!-- All three direction models side by side (visible at a glance and in static/print views) -->
+      <div class="infer-table-wrap">
+        <table class="infer-compare" aria-label="Comparison of all three direction models against the same 3,000 simulated detections">
+          <thead>
+            <tr>
+              <th scope="col">Assumed directions in pipe</th>
+              <th scope="col">Reconstructed mean (90% count noise)</th>
+              <th scope="col">Early hits ≤ 130 ms (target: 1,619)</th>
+              <th scope="col">Drop-tube wall loss</th>
+              <th scope="col">3D replay result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-row-dir="iso" class="is-active">
+              <th scope="row">All directions (isotropic gas)</th>
+              <td>4.4 m/s (4.2–4.5)</td>
+              <td>1,622</td>
+              <td>0.4%</td>
+              <td class="res-ok">Fits target</td>
+            </tr>
+            <tr data-row-dir="vert">
+              <th scope="row">Mostly vertical (within 30° of down)</th>
+              <td>2.4 m/s (2.3–2.5)</td>
+              <td>1,636</td>
+              <td>&lt; 0.1%</td>
+              <td class="res-ok">Fits target</td>
+            </tr>
+            <tr data-row-dir="horiz">
+              <th scope="row">Mostly horizontal (within 20° of horizontal)</th>
+              <td>Jammed past 6 m/s</td>
+              <td>0</td>
+              <td>59%</td>
+              <td class="res-fail">Ruled out</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <noscript>
+        <p class="noscript-note">From 3,000 simulated 3D neutron detections in Section 1’s geometry (spanning 60 to 260 ms, with 1,619 hits at or before 130 ms): assuming an isotropic gas reconstructs speeds rising to the ~6 m/s steel wall limit (mean 4.4 m/s, count noise 4.2 to 4.5 m/s, 0.4% wall loss) and replays 1,622 early hits; assuming mostly vertical motion (within 30° of down) reconstructs much slower speeds (mean 2.4 m/s, count noise 2.3 to 2.5 m/s) yet replays 1,636 early hits, fitting the same simulated target within count noise. Mostly horizontal flow (within 20° of horizontal) cannot fit early hits: even at 6 m/s total speed, the downward component is at most ~2 m/s (~170 ms fall), and pushing faster sideways speeds past stainless steel’s ~6 m/s wall-normal limit makes 59% penetrate the drop-tube walls while still giving 0 of 1,619 early hits.</p>
+      </noscript>
+    </div>
+
+    <div class="infer-notes-grid">
+      <article class="editorial-card">
+        <h3>Why counts alone leave two answers</h3>
+        <p>Gravity separates neutrons by downward speed, not total speed. Because an isotropic gas and a mostly vertical stream can both produce downward speeds up to ~6 m/s, both replay the same simulated arrival histogram while shifting the inferred average speed by <strong>2.0 m/s</strong> (<strong>4.4 vs. 2.4 m/s</strong>). That direction-model shift is ten times larger than the ±0.2 m/s count noise inside either model. A mostly horizontal flow (within 20° of horizontal) cannot reach the detector in 60 to 130 ms without pushing sideways speeds past what the steel walls reflect.</p>
+      </article>
+      <article class="editorial-card">
+        <h3>Why steel walls cap the speed</h3>
+        <p>Rather than assuming a fixed textbook curve (like a bell curve or Maxwell-Boltzmann shape), this analysis solves directly in 1 m/s total-speed bins. Polished stainless steel reflects neutrons when their impact speed perpendicular to the wall stays below about <strong>6 m/s</strong> (its <strong>~189 neV Fermi potential</strong>), while faster wall impacts can penetrate the metal. Using 1 m/s bins stays near the shutter’s timing spread (~13 ms FWHM, ~25 ms base) without imposing a parametric curve shape.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- SECTION 3: WHY SHUTTER TIMING DOMINATED THE ACCURACY BUDGET -->
+  <section class="sec" id="timing-sec" aria-labelledby="timing-title">
+    <div class="sec-head">
+      <span class="kicker">3. Speed-error budget</span>
+      <h2 id="timing-title">Why shutter open time set the main speed error</h2>
+      <p>While the shutter is open, a slower neutron entering at the start of the opening and a faster neutron entering at the end can land on the detector at the exact same millisecond.</p>
+    </div>
+
+    <div class="timing-grid">
+      <!-- Left: Two different speeds tie at the finish -->
+      <article class="editorial-card tie-card">
+        <div class="card-head">
+          <div>
+            <h3>Two different speeds tying at the detector</h3>
+            <p class="card-sub">20-inch drop under gravity, ~25 ms full centerline opening.</p>
+          </div>
+          <div class="tie-controls">
+            <output id="tie-clock" class="tie-clock" aria-live="off">110 ms · Tie</output>
+            <button type="button" id="tie-replay" class="btn-tie">▶ Replay tie</button>
+          </div>
+        </div>
+
+        <div class="tie-stage">
+          <svg id="tie-svg" width="460" height="294" viewBox="0 0 460 294" role="img" aria-labelledby="tie-svg-title tie-svg-desc">
+            <title id="tie-svg-title">Two simulated neutrons at different speeds tying at the detector</title>
+            <desc id="tie-svg-desc">On the left, a single 20-inch vertical tube with a sliding shutter at the top and detector at the bottom. On the right, a shared timeline showing a slower 3.5 meters per second neutron entering at the start of the 25 millisecond opening and falling 123 milliseconds, and a faster 4.7 meters per second neutron entering at the end of the opening and falling 97 milliseconds; both hit the detector at the exact same 110 millisecond mark.</desc>
+            <rect width="460" height="294" rx="10" fill="#0d222a"/>
+
+            <!-- Left side: single 20-inch drop tube -->
+            <text x="88" y="21" text-anchor="middle" fill="#b7d2d0" font-size="11" font-weight="600" font-family="system-ui,sans-serif">Shutter slides →</text>
+            <!-- Fixed opening plate -->
+            <rect x="44" y="56" width="32" height="9" rx="1.5" fill="#708990"/>
+            <rect x="100" y="56" width="32" height="9" rx="1.5" fill="#708990"/>
+            <rect x="76" y="56" width="24" height="9" fill="rgba(255,210,122,0.22)" stroke="#ffd27a" stroke-width="1" stroke-dasharray="2 2"/>
+            <!-- Moving shutter bar -->
+            <g id="tie-shutter" transform="translate(22 0)">
+              <rect x="34" y="38" width="42" height="13" rx="2" fill="#c7d5d9"/>
+              <rect x="100" y="38" width="42" height="13" rx="2" fill="#c7d5d9"/>
+              <rect x="76" y="38" width="24" height="13" fill="rgba(255,200,117,0.3)" stroke="#ffd27a" stroke-width="1"/>
+            </g>
+
+            <!-- Drop tube walls & interior -->
+            <rect x="46" y="65" width="84" height="178" fill="#13313b" stroke="#6c8b92" stroke-width="1.5"/>
+            <line x1="70" y1="68" x2="70" y2="240" stroke="rgba(255,180,92,0.34)" stroke-width="1.4" stroke-dasharray="3 4"/>
+            <line x1="106" y1="68" x2="106" y2="240" stroke="rgba(142,224,196,0.34)" stroke-width="1.4" stroke-dasharray="3 4"/>
+
+            <!-- 20-inch dimension -->
+            <g stroke="#8fb0b2" stroke-width="1">
+              <line x1="27" y1="65" x2="27" y2="243"/>
+              <line x1="22" y1="65" x2="40" y2="65"/>
+              <line x1="22" y1="243" x2="40" y2="243"/>
+            </g>
+            <text x="19" y="154" text-anchor="middle" fill="#a8c7c8" font-size="11" font-weight="600" font-family="system-ui,sans-serif" transform="rotate(-90 19 154)">20-inch tube</text>
+
+            <!-- Falling dots (at bottom by default = tie) -->
+            <g id="tie-dot-slow" transform="translate(70 235)">
+              <circle r="11" fill="rgba(255,180,92,0.22)"/>
+              <circle r="7.5" fill="#ffb45c" stroke="#fff6e6" stroke-width="1.4"/>
+            </g>
+            <g id="tie-dot-fast" transform="translate(106 235)">
+              <circle r="11" fill="rgba(142,224,196,0.22)"/>
+              <circle r="7.5" fill="#8ee0c4" stroke="#ecfff8" stroke-width="1.4"/>
+            </g>
+
+            <!-- Detector face -->
+            <rect x="44" y="244" width="88" height="10" rx="2" fill="#d6efb0"/>
+            <text x="88" y="272" text-anchor="middle" fill="#e6f4f0" font-size="11.5" font-weight="600" font-family="system-ui,sans-serif">Optical detector</text>
+
+            <!-- Divider -->
+            <line x1="164" y1="18" x2="164" y2="278" stroke="#244850" stroke-width="1"/>
+
+            <!-- Right side: shared timeline (-20 to 120 ms -> x = 186 to 438, 1.8 px/ms) -->
+            <text x="312" y="21" text-anchor="middle" fill="#e6f4f0" font-size="11.5" font-weight="700" font-family="system-ui,sans-serif">Detector clock (0 = midpoint of opening)</text>
+
+            <!-- Shutter open window (-12.7 to +12.7 ms -> x = 199.14 to 244.86) -->
+            <rect x="199.1" y="42" width="45.7" height="190" fill="rgba(255,210,122,0.16)"/>
+            <line x1="199.1" y1="42" x2="199.1" y2="232" stroke="rgba(255,210,122,0.55)" stroke-width="1" stroke-dasharray="2 2"/>
+            <line x1="244.9" y1="42" x2="244.9" y2="232" stroke="rgba(255,210,122,0.55)" stroke-width="1" stroke-dasharray="2 2"/>
+            <text x="222" y="37" text-anchor="middle" fill="#ffd27a" font-size="10.5" font-weight="700" font-family="system-ui,sans-serif">Open (~25 ms)</text>
+
+            <!-- Vertical gridlines: 0 (222), 30 (276), 60 (330), 90 (384), 110 (420) -->
+            <g stroke="#254850" stroke-width="1">
+              <line x1="222" y1="42" x2="222" y2="232"/>
+              <line x1="276" y1="42" x2="276" y2="232"/>
+              <line x1="330" y1="42" x2="330" y2="232"/>
+              <line x1="384" y1="42" x2="384" y2="232"/>
+            </g>
+            <!-- Finish line at 110 ms (x = 420) -->
+            <line x1="420" y1="42" x2="420" y2="232" stroke="#f5eedb" stroke-width="1.6" stroke-dasharray="4 3"/>
+
+            <!-- Row 1: Slower neutron (3.5 m/s, enters -12.7 ms, falls 123 ms) -->
+            <text x="199" y="80" fill="#ffb45c" font-size="11.5" font-weight="700" font-family="system-ui,sans-serif">Slower · 3.5 m/s</text>
+            <text x="418" y="80" text-anchor="end" fill="#b7d2d0" font-size="10.5" font-family="system-ui,sans-serif">starts early · 123 ms fall</text>
+            <rect x="199.1" y="88" width="220.9" height="22" rx="4" fill="rgba(255,180,92,0.16)" stroke="rgba(255,180,92,0.45)" stroke-width="1"/>
+            <rect id="tie-bar-slow" x="199.1" y="88" width="220.9" height="22" rx="4" fill="#ffb45c"/>
+            <circle cx="199.1" cy="99" r="4" fill="#fff6e6" stroke="#ffb45c" stroke-width="1.5"/>
+
+            <!-- Row 2: Faster neutron (4.7 m/s, enters +12.7 ms, falls 97 ms) -->
+            <text x="199" y="148" fill="#8ee0c4" font-size="11.5" font-weight="700" font-family="system-ui,sans-serif">Faster · 4.7 m/s</text>
+            <text x="418" y="148" text-anchor="end" fill="#b7d2d0" font-size="10.5" font-family="system-ui,sans-serif">starts late · 97 ms fall</text>
+            <rect x="244.9" y="156" width="175.1" height="22" rx="4" fill="rgba(142,224,196,0.16)" stroke="rgba(142,224,196,0.45)" stroke-width="1"/>
+            <rect id="tie-bar-fast" x="244.9" y="156" width="175.1" height="22" rx="4" fill="#8ee0c4"/>
+            <circle cx="244.9" cy="167" r="4" fill="#ecfff8" stroke="#8ee0c4" stroke-width="1.5"/>
+
+            <!-- Shared finish badge -->
+            <g id="tie-badge">
+              <rect x="292" y="196" width="134" height="24" rx="12" fill="#174a3c" stroke="#8ee0c4" stroke-width="1.2"/>
+              <text x="359" y="212" text-anchor="middle" fill="#f4f8f5" font-size="11" font-weight="700" font-family="system-ui,sans-serif">Same arrival: 110 ms</text>
+            </g>
+
+            <!-- Animated live cursor -->
+            <line id="tie-cursor" x1="420" y1="42" x2="420" y2="232" stroke="#ffd27a" stroke-width="2" opacity="0"/>
+
+            <!-- Bottom time axis -->
+            <line x1="186" y1="232" x2="438" y2="232" stroke="#6c8b92" stroke-width="1.2"/>
+            <g fill="#b7d2d0" font-size="10.8" font-family="system-ui,sans-serif" text-anchor="middle">
+              <text x="222" y="248">0</text>
+              <text x="276" y="248">30</text>
+              <text x="330" y="248">60</text>
+              <text x="384" y="248">90</text>
+              <text x="420" y="248" fill="#ffd27a" font-weight="700">110</text>
+              <text x="312" y="272" fill="#a8c7c8" font-size="11">Time after midpoint of opening (ms)</text>
+            </g>
+          </svg>
+        </div>
+
+        <p class="card-foot">A <strong>3.5 m/s</strong> downward neutron entering at the start of the opening (123 ms fall) and a <strong>4.7 m/s</strong> downward neutron entering at the end (97 ms fall) reach the detector together, <strong>110 ms</strong> after the midpoint of the opening.</p>
+      </article>
+
+      <!-- Right: Design accuracy budget bar chart -->
+      <article class="editorial-card budget-card">
+        <div class="card-head">
+          <div>
+            <h3>My Python speed-error breakdown (6 m/s neutron)</h3>
+            <p class="card-sub">Early design check: 1-inch circular opening sweeping at 1 m/s above the 3-inch detector.</p>
+          </div>
+        </div>
+
+        <div class="budget-stage">
+          <svg id="budget-svg" width="460" height="228" viewBox="0 0 460 228" role="img" aria-labelledby="budget-svg-title budget-svg-desc">
+            <title id="budget-svg-title">Design calculation comparing shutter timing uncertainty and angled-path uncertainty</title>
+            <desc id="budget-svg-desc">Horizontal bar chart on a 0 to 20 percent scale. Shutter open time (half of a 25 millisecond window divided by an 83 millisecond flight) contributes 15 percent fractional speed uncertainty for a 6 meters per second neutron. Angled straight-line path differences down the 20-inch tube contribute 0.1 percent, 150 times smaller.</desc>
+
+            <!-- Vertical gridlines: 0% (142), 5% (212), 10% (282), 15% (352), 20% (422) -> 14 px per 1% -->
+            <g stroke="#d5cfc1" stroke-width="1">
+              <line x1="212" y1="22" x2="212" y2="170"/>
+              <line x1="282" y1="22" x2="282" y2="170"/>
+              <line x1="352" y1="22" x2="352" y2="170"/>
+              <line x1="422" y1="22" x2="422" y2="170"/>
+            </g>
+            <!-- True zero baseline -->
+            <line x1="142" y1="22" x2="142" y2="170" stroke="#244043" stroke-width="1.6"/>
+            <line x1="142" y1="170" x2="430" y2="170" stroke="#244043" stroke-width="1.2"/>
+
+            <!-- Bar 1: Shutter open time = 15% -> width = 210 px -->
+            <text x="132" y="57" text-anchor="end" fill="#112e33" font-size="13" font-weight="700" font-family="system-ui,sans-serif">Shutter open time</text>
+            <text x="132" y="74" text-anchor="end" fill="#466266" font-size="11.5" font-family="system-ui,sans-serif">12.5 ms / 83 ms flight</text>
+            <rect x="142" y="42" width="210" height="36" rx="4" fill="#c74e28"/>
+            <text x="361" y="66" fill="#ae3c17" font-size="17" font-weight="700" font-family="Georgia,serif">15%</text>
+
+            <!-- Bar 2: Angled paths = 0.1% -> true scale 1.4 px, drawn 2 px hairline for legibility -->
+            <text x="132" y="125" text-anchor="end" fill="#112e33" font-size="13" font-weight="700" font-family="system-ui,sans-serif">Angled paths</text>
+            <text x="132" y="142" text-anchor="end" fill="#466266" font-size="11.5" font-family="system-ui,sans-serif">20-inch drop tube</text>
+            <rect x="142" y="110" width="2" height="36" rx="1" fill="#0f6e60"/>
+            <text x="153" y="134" fill="#0f5a4f" font-size="17" font-weight="700" font-family="Georgia,serif">0.1%</text>
+            <rect x="200" y="116" width="96" height="24" rx="12" fill="#dff3ec" stroke="#85cbb3" stroke-width="1"/>
+            <text x="248" y="132" text-anchor="middle" fill="#0d4e44" font-size="11.5" font-weight="700" font-family="system-ui,sans-serif">150× smaller</text>
+
+            <!-- X-axis tick labels -->
+            <g fill="#395559" font-size="11.5" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">
+              <text x="142" y="190">0%</text>
+              <text x="212" y="190">5%</text>
+              <text x="282" y="190">10%</text>
+              <text x="352" y="190">15%</text>
+              <text x="422" y="190">20%</text>
+            </g>
+            <text x="282" y="216" text-anchor="middle" fill="#395559" font-size="11.5" font-family="system-ui,sans-serif">Fractional speed uncertainty for a 6 m/s neutron (%)</text>
+          </svg>
+        </div>
+
+        <p class="card-foot">For a 6 m/s neutron crossing 20 inches (~83 ms flight without gravity), half of the ~25 ms open window adds <strong>15%</strong> fractional speed uncertainty (12.5 / 83 ms). The spread in angled straight-line paths across the 3-inch detector adds only <strong>0.1%</strong>, 150 times smaller. Because shutter open time outweighed angled-path spread by 150 to 1, I designed the shutter around a narrow 0.5 by 2 inch slit to keep the opening brief while preserving neutron throughput.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- SECTION 4: HARDWARE AND CONTROLS -->
+  <section class="sec" id="build-sec" aria-labelledby="build-title">
+    <div class="sec-head">
+      <span class="kicker">4. Hardware and controls</span>
+      <h2 id="build-title">Built and programmed in three months</h2>
+    </div>
+
+    <div class="craft-grid">
+      <article class="craft-card">
+        <h3>Vacuum chamber and shutter</h3>
+        <p>I hand-polished the stainless-steel shutter disc and built the chamber for high vacuum. A magnetic rotary coupling drives the disc through a sealed metal wall with no shaft opening, keeping internal parts clean and low-outgassing.</p>
+      </article>
+      <article class="craft-card">
+        <h3>Optical neutron detector</h3>
+        <p>I designed the optical detector at the base of the 20-inch drop tube, pairing a thin scintillator screen that flashes light when a neutron hits it with a light sensor to time each arrival.</p>
+      </article>
+      <article class="craft-card">
+        <h3>Motor control and software</h3>
+        <p>I reused my own motor-control design and wrote a desktop program to run it. At startup, the motor finds both physical end stops, then sweeps back and forth once a second, reversing gently short of the stops and sending a timing pulse whenever the slit lines up.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="record" aria-label="Model note">
+    <p class="page-note"><strong>Model note:</strong> Section 1 simulates 2,400 neutrons bouncing under gravity inside stainless-steel surfaces (reflecting up to ~6.01 m/s perpendicular to the wall, stainless steel’s ~189 neV Fermi potential, with a 3×10⁻⁴ wall-loss factor per bounce). Section 2 uses 3,000 simulated detections in the same 3D geometry (42.5 mm drop to the shutter, 0.5 by 2 inch slits, 20-inch by 3-inch drop tube), solves for 1 m/s total-speed bins by Poisson count likelihood with 90% uncertainty bars from 1,000 resampled unfoldings, and replays 3,000 fresh neutrons forward in 3D for each direction model. The 15% and 0.1% figures come from my Python design calculation.</p>
+    <nav class="site-footer" aria-label="Footer navigation">
+      <a href="#sim-lab">Simulation</a>
+      <a href="#infer-sec">Speed analysis</a>
+      <a href="#timing-sec">Speed error</a>
+      <a href="#build-sec">Hardware &amp; controls</a>
+      <a href="../index.html">Portfolio</a>
+    </nav>
+  </section>
+</main>
+<script>
+// --- spectrum-data.js ---
+// Generated by build_spectrum.py (3D stub+drop-tube physics, prior-free 1 m/s MLE, 3,000-neutron 3D forward replay)
+window.SPECTRUM_INFER = {"vWall":6.01,"fermiNeV":189,"dropM":0.508,"hStubM":0.0425,"tauWallMs":78.6,"tauFloorZeroMs":242.0,"tauPeakMs":100.0,"nObs":3000,"earlyObs":1619,"dtMs":5.0,"binEdges":[0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0],"tausMs":[45.0,50.0,55.0,60.0,65.0,70.0,75.0,80.0,85.0,90.0,95.0,100.0,105.0,110.0,115.0,120.0,125.0,130.0,135.0,140.0,145.0,150.0,155.0,160.0,165.0,170.0,175.0,180.0,185.0,190.0,195.0,200.0,205.0,210.0,215.0,220.0,225.0,230.0,235.0,240.0,245.0,250.0,255.0,260.0,265.0,270.0,275.0,280.0],"counts":[0,0,0,0,0,3,13,44,93,165,183,195,160,167,175,150,138,133,122,117,105,104,86,87,65,92,82,80,62,71,47,29,32,30,43,25,26,24,29,12,7,4,0,0,0,0,0,0],"truePct":[0.5,3.2,8.8,17.0,28.1,41.9,0.5],"models":{"iso":{"fits":true,"pct":[2.5,0.0,16.3,13.4,23.4,44.3,0.0],"lo90":[0.0,0.0,8.8,6.3,16.3,39.4,0.0],"hi90":[7.0,5.1,21.4,22.0,30.6,48.4,0.8],"cPred":[0.0,0.0,0.0,0.0,0.0,1.91,15.65,51.22,103.43,150.1,175.61,182.49,179.76,172.52,162.35,151.04,140.13,130.31,121.64,114.04,107.26,101.03,95.25,89.8,84.27,78.22,71.7,65.25,59.31,53.96,49.13,44.75,40.79,37.26,34.17,31.47,29.12,26.94,22.99,15.94,7.32,1.82,0.05,0.0,0.0,0.0,0.0,0.0],"cReplay":[0,0,0,0,0,0,17,50,116,138,184,186,171,170,164,169,145,112,130,99,103,110,83,97,90,73,80,71,58,53,48,42,44,40,27,32,29,27,20,15,6,1,0,0,0,0,0,0],"earlyReplay":1622,"wallLossPct":0.4,"meanV":4.38,"meanLo90":4.19,"meanHi90":4.51,"fracGe4Pct":67.7,"fracOverWallPct":0.0,"fracOverWallLo90":0.0,"fracOverWallHi90":0.8,"cond":13.6,"devPerDf":1.12,"replayChi2":0.99},"vert":{"fits":true,"pct":[22.9,23.6,19.8,15.4,11.9,6.4,0.0],"lo90":[20.1,21.8,18.3,14.2,10.8,5.8,0.0],"hi90":[25.5,25.5,21.3,16.6,13.0,7.1,0.1],"cPred":[0.0,0.0,0.0,0.0,0.0,2.04,16.62,53.37,103.83,146.56,171.67,182.15,181.25,172.63,163.14,154.01,142.54,130.02,120.47,114.96,110.22,103.28,94.38,85.43,78.14,73.17,69.8,66.32,61.73,56.53,51.51,46.94,42.76,38.84,35.12,31.71,28.71,25.93,21.54,14.53,6.51,1.57,0.04,0.0,0.0,0.0,0.0,0.0],"cReplay":[0,0,0,0,1,2,15,59,99,146,165,195,184,177,179,164,134,116,127,95,115,94,93,75,81,66,86,68,59,56,42,50,46,36,41,33,25,27,28,11,5,5,0,0,0,0,0,0],"earlyReplay":1636,"wallLossPct":0.0,"meanV":2.39,"meanLo90":2.33,"meanHi90":2.47,"fracGe4Pct":18.3,"fracOverWallPct":0.0,"fracOverWallLo90":0.0,"fracOverWallHi90":0.1,"cond":17.8,"devPerDf":1.23,"replayChi2":0.93},"horiz":{"fits":false,"pct":[2.3,0.0,0.0,0.0,0.0,0.0,97.7],"lo90":[2.3,0.0,0.0,0.0,0.0,0.0,97.7],"hi90":[2.3,0.0,0.0,0.0,0.0,0.0,97.7],"cPred":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.68,6.81,29.99,74.33,121.46,143.49,137.47,119.27,102.18,87.76,75.54,65.19,56.36,48.82,42.36,36.82,32.03,28.11,23.51,16.63,7.97,2.16,0.07,0.0,0.0,0.0,0.0,0.0],"cReplay":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,19,74,213,278,344,344,277,235,226,164,155,125,101,96,87,70,58,62,45,21,5,0,0,0,0,0,0],"earlyReplay":0,"wallLossPct":59.4,"meanV":6.36,"meanLo90":6.36,"meanHi90":6.36,"fracGe4Pct":97.7,"fracOverWallPct":97.7,"fracOverWallLo90":97.7,"fracOverWallHi90":97.7,"cond":30.0,"devPerDf":2776.84,"replayChi2":90.59}}};
+
+// --- sim.js ---
+(() => {
+  'use strict';
+
+  // ===== Apparatus and servo motion (SI units, ported verbatim from flight-stored.js) =====
+  const g = 9.80665, IN = 0.0254;
+  const DROP = 20 * IN;                          // fixed opening to detector face (0.508 m)
+  const V_WALL = 6.01;                           // stainless steel wall speed limit (~189 neV Fermi potential)
+  const F_LOSS = 3e-4;                           // stainless steel sub-barrier loss-per-bounce factor (W / V_F)
+  const JOG_VEL = 1, JOG_ACC = 30, JOG_JRK = 100; // rev/s, rev/s^2, rev/s^3
+  const WAIT = 1;                                // 1 s between alternating sweeps (2 s full cycle)
+  const STOP_SPAN = 0.75, SOFT_INSET = 0.005;    // rev between mechanical stops; soft limits inside stops
+  const SLOT_R = 1 / (2 * Math.PI * JOG_VEL);    // slit radius giving 1 m/s at 1 rev/s (~159 mm)
+  const DISC_R = 0.208;                          // ~416 mm disc enclosing the full 3-in guide tube inside its rim
+  const SLOT_HT = 0.25 * IN, SLOT_HR = 1.0 * IN; // long rectangular radial slit cut in disc: 0.5 in wide x 2.0 in long
+  const SLIT_HT = 0.25 * IN, SLIT_HR = 1.0 * IN; // matching stationary 0.5 in x 2.0 in slit plate on end of guide tube
+  const RG = 0.0375, YG = -0.08, YF = YG + RG;   // horizontal pipe bore radius, axis height, floor
+  const RS = RG;                                 // vertical stub from tee to shutter disc
+  const RT = 1.5 * IN, RD = 1.5 * IN;            // drop tube and detector radii (3-inch diameter)
+  const XL = -0.125, XR = 0.525;                 // simulated pipe window
+  const HOUSING = [-0.056, 0.376, -0.008, 0.008];
+  const MOTOR = { half: 0.022, top: 0.044, bottom: 0.122 }; // external servo motor below magnetic vacuum coupling
+  const POPULATION = 2400;
+  const SEED = 20151027;
+
+  // ===== S-curve servo sweeps between soft limits =====
+  const A_PK = Math.min(JOG_ACC, Math.sqrt(JOG_VEL * JOG_JRK));
+  const T_J = A_PK / JOG_JRK, T_RAMP = 2 * T_J, D_RAMP = JOG_VEL * T_RAMP / 2;
+  const P_FWD = -SOFT_INSET, P_REV = -STOP_SPAN + SOFT_INSET, P_MID = (P_FWD + P_REV) / 2;
+  const STROKE = P_FWD - P_REV;
+  const T_MOVE = STROKE / JOG_VEL + T_RAMP;
+  const T_OPEN0 = T_MOVE / 2;                    // slot center aligned over opening center (0.47 s)
+
+  function ramp(t) {
+    if (t <= 0) return [0, 0];
+    if (t < T_J) return [JOG_JRK * t ** 3 / 6, JOG_JRK * t * t / 2];
+    if (t < T_RAMP) {
+      const u = t - T_J, d1 = JOG_JRK * T_J ** 3 / 6, v1 = JOG_JRK * T_J * T_J / 2;
+      return [
+        d1 + v1 * u + A_PK * u * u / 2 - JOG_JRK * u ** 3 / 6,
+        v1 + A_PK * u - JOG_JRK * u * u / 2
+      ];
+    }
+    return [D_RAMP, JOG_VEL];
+  }
+
+  function strokeAt(t) {
+    if (t <= 0) return [0, 0];
+    if (t >= T_MOVE) return [STROKE, 0];
+    if (t < T_RAMP) return ramp(t);
+    if (t > T_MOVE - T_RAMP) {
+      const [d, v] = ramp(T_MOVE - t);
+      return [STROKE - d, v];
+    }
+    return [D_RAMP + (t - T_RAMP) * JOG_VEL, JOG_VEL];
+  }
+
+  function discAt(t) {
+    if (t < 0) return { p: P_REV, omega: 0, forward: true };
+    const k = Math.floor(t / WAIT), tau = t - k * WAIT, forward = k % 2 === 0;
+    const [d, v] = strokeAt(tau);
+    return forward ? { p: P_REV + d, omega: v, forward } : { p: P_FWD - d, omega: -v, forward };
+  }
+
+  const discAngle = p => Math.PI + 2 * Math.PI * (p - P_MID);
+
+  function slotFrame(t) {
+    const th = discAngle(discAt(t).p), c = Math.cos(th), s = Math.sin(th);
+    return { th, c, s, cx: SLOT_R + SLOT_R * c, cz: SLOT_R * s };
+  }
+
+  function inSlot(x, z, f) {
+    const dx = x - f.cx, dz = z - f.cz;
+    return Math.abs(dx * f.c + dz * f.s) <= SLOT_HR && Math.abs(-dx * f.s + dz * f.c) <= SLOT_HT;
+  }
+
+  function inOverlap(x, z, t) {
+    return Math.abs(x) <= SLIT_HR && Math.abs(z) <= SLIT_HT && inSlot(x, z, slotFrame(t));
+  }
+
+  function overlapPolygon(t) {
+    const f = slotFrame(t);
+    let poly = [
+      [-SLIT_HR, -SLIT_HT],
+      [SLIT_HR, -SLIT_HT],
+      [SLIT_HR, SLIT_HT],
+      [-SLIT_HR, SLIT_HT]
+    ];
+    const planes = [
+      [f.c, f.s, SLOT_HR],
+      [-f.c, -f.s, SLOT_HR],
+      [-f.s, f.c, SLOT_HT],
+      [f.s, -f.c, SLOT_HT]
+    ];
+    for (const [nx, nz, h] of planes) {
+      const side = ([x, z]) => h - ((x - f.cx) * nx + (z - f.cz) * nz);
+      const next = [];
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length];
+        const sa = side(a), sb = side(b);
+        if (sa >= 0) next.push(a);
+        if ((sa >= 0) !== (sb >= 0)) {
+          const k = sa / (sa - sb);
+          next.push([a[0] + k * (b[0] - a[0]), a[1] + k * (b[1] - a[1])]);
+        }
+      }
+      poly = next;
+      if (!poly.length) break;
+    }
+    return poly;
+  }
+
+  const polyArea = poly =>
+    Math.abs(poly.reduce((sum, [x, z], i) => {
+      const [x2, z2] = poly[(i + 1) % poly.length];
+      return sum + x * z2 - x2 * z;
+    }, 0)) / 2;
+
+  const WINDOW = (() => {
+    const full = 4 * SLIT_HR * SLIT_HT;
+    let open = 0, half = 0;
+    for (let k = -800; k <= 800; k++) {
+      const a = polyArea(overlapPolygon(T_OPEN0 + k * 5e-5));
+      if (a > 1e-12) open += 5e-5;
+      if (a >= full / 2) half += 5e-5;
+    }
+    return { open, half };
+  })();
+
+  const openingTime = k => T_OPEN0 + k * WAIT;
+  const openingIndex = t => Math.round((t - T_OPEN0) / WAIT);
+  const flightTime = v0 => (Math.sqrt(v0 * v0 + 2 * g * DROP) - v0) / g;
+  const speedFromTime = tau => (DROP - g * tau * tau / 2) / tau;
+
+  // ===== Exact ballistic simulation between wall events =====
+  const GUIDE = 0, STUB = 1, DROPZ = 2;
+  const EV_GUIDE = 1, EV_END = 2, EV_STUB_WALL = 3, EV_REENTER = 4, EV_DISC = 5, EV_TUBE = 6, EV_DETECT = 7, EV_RETRY = 8;
+  const N = POPULATION;
+  const X = new Float64Array(N), Y = new Float64Array(N), Z = new Float64Array(N);
+  const VX = new Float64Array(N), VY = new Float64Array(N), VZ = new Float64Array(N);
+  const T0 = new Float64Array(N), TN = new Float64Array(N);
+  const ZONE = new Int8Array(N), EV = new Int8Array(N), GEN = new Uint32Array(N), RNG = new Uint32Array(N);
+  const CT = new Float64Array(N), CVY = new Float64Array(N), CX = new Float64Array(N), CZ = new Float64Array(N);
+  const BIN0 = 0.05, BIN = 0.01, NBINS = 30;
+  let sim;
+
+  function hash(a) {
+    a = Math.imul(a ^ (a >>> 16), 0x45d9f3b);
+    a = Math.imul(a ^ (a >>> 16), 0x45d9f3b);
+    return (a ^ (a >>> 16)) >>> 0;
+  }
+
+  function rnd(i) {
+    let a = (RNG[i] = (RNG[i] + 0x6D2B79F5) >>> 0);
+    a = Math.imul(a ^ (a >>> 15), a | 1);
+    a ^= a + Math.imul(a ^ (a >>> 7), a | 61);
+    return ((a ^ (a >>> 14)) >>> 0) / 4294967296;
+  }
+
+  const len2 = (a, b) => Math.sqrt(a * a + b * b);
+  const insideGuide = (y, z) => (y - YG) ** 2 + z * z < RG * RG;
+
+  function sampleVelocity(i, y) {
+    // Total energy E <= 1/2 m V_WALL^2 at the shutter plane (y = 0; y <= 0 inside pipe & stub)
+    const vmax2 = V_WALL * V_WALL + 2 * g * y;
+    const vmax = Math.sqrt(Math.max(vmax2, 0));
+    for (;;) {
+      const vx = (2 * rnd(i) - 1) * vmax;
+      const vy = (2 * rnd(i) - 1) * vmax;
+      const vz = (2 * rnd(i) - 1) * vmax;
+      if (vx * vx + vy * vy + vz * vz <= vmax2) return [vx, vy, vz];
+    }
+  }
+
+  function sampleStored(i, t) {
+    for (;;) {
+      const x = XL + (XR - XL) * rnd(i);
+      const y = YG - RG + (RG - YG) * rnd(i);
+      const z = (2 * rnd(i) - 1) * RG;
+      const guide = insideGuide(y, z);
+      const stub = !guide && y > YG && y < 0 && x * x + z * z < RS * RS;
+      if (!guide && !stub) continue;
+      const vmax2 = V_WALL * V_WALL + 2 * g * y;
+      const vtop2 = V_WALL * V_WALL;
+      if (vmax2 <= 0 || rnd(i) > (vmax2 / vtop2) ** 1.5) continue;
+      place(i, t, x, y, z, ...sampleVelocity(i, y), guide ? GUIDE : STUB);
+      return;
+    }
+  }
+
+  function sampleEntry(i, t) {
+    for (;;) {
+      const y = YG - RG + 2 * RG * rnd(i);
+      const z = (2 * rnd(i) - 1) * RG;
+      if (!insideGuide(y, z)) continue;
+      const vmax2 = V_WALL * V_WALL + 2 * g * y;
+      const vtop2 = V_WALL * V_WALL + 2 * g * YF;
+      if (vmax2 <= 0 || rnd(i) > (vmax2 / vtop2) ** 2) continue;
+      const [vx, vy, vz] = sampleVelocity(i, y);
+      if (rnd(i) > Math.abs(vx) / Math.sqrt(vmax2)) continue;
+      const left = rnd(i) < 0.5;
+      place(i, t, left ? XL : XR, y, z, left ? Math.abs(vx) : -Math.abs(vx), vy, vz, GUIDE);
+      return;
+    }
+  }
+
+  function place(i, t, x, y, z, vx, vy, vz, zone) {
+    X[i] = x; Y[i] = y; Z[i] = z;
+    VX[i] = vx; VY[i] = vy; VZ[i] = vz;
+    T0[i] = t; ZONE[i] = zone;
+    schedule(i);
+  }
+
+  function respawn(i, t) {
+    GEN[i]++;
+    sampleEntry(i, t);
+  }
+
+  function planeDown(y, vy, yp) {
+    const d = yp - y;
+    if (d < 0) return Infinity;
+    if (d === 0) return vy > 0 ? 0 : (vy < 0 ? -2 * vy / g : Infinity);
+    const sq = Math.sqrt(vy * vy + 2 * g * d);
+    return vy >= 0 ? 2 * d / (vy + sq) : (sq - vy) / g;
+  }
+
+  function cylinderExit(x, z, vx, vz, r) {
+    const a = vx * vx + vz * vz;
+    if (a < 1e-18) return Infinity;
+    const b = x * vx + z * vz, c = x * x + z * z - r * r;
+    const root = Math.sqrt(Math.max(0, b * b - a * c));
+    if (c >= -1e-12 && b > 0) return 1e-12;
+    const t = b > 0 ? -c / (b + root) : (root - b) / a;
+    return t > 1e-12 ? t : Infinity;
+  }
+
+  function guideWall(i) {
+    const a = Y[i] - YG, z0 = Z[i], vy = VY[i], vz = VZ[i];
+    const f = tau => (a + vy * tau + 0.5 * g * tau * tau) ** 2 + (z0 + vz * tau) ** 2 - RG * RG;
+    let tau = 0;
+    if (RG - len2(a, z0) < 1e-6) {
+      tau = 1e-4;
+      if (f(tau) > 0) {
+        let lo = 0, hi = tau;
+        for (let k = 0; k < 40; k++) {
+          const m = (lo + hi) / 2;
+          if (f(m) > 0) hi = m; else lo = m;
+        }
+        return [Math.max(lo, 1e-9), EV_GUIDE];
+      }
+    }
+    for (let it = 0; it < 500; it++) {
+      const yy = a + vy * tau + 0.5 * g * tau * tau, zz = z0 + vz * tau;
+      const d = RG - len2(yy, zz);
+      if (d < 2e-7) return [tau, EV_GUIDE];
+      const s = len2(vy + g * tau, vz);
+      tau += 2 * d / (s + Math.sqrt(s * s + 2 * g * d));
+    }
+    return [tau, EV_RETRY];
+  }
+
+  function schedule(i) {
+    let best = Infinity, ev = 0;
+    const take = (t, e) => { if (t < best) { best = t; ev = e; } };
+    if (ZONE[i] === GUIDE) {
+      const [tw, e] = guideWall(i);
+      take(tw, e);
+      if (VX[i] > 0) take((XR - X[i]) / VX[i], EV_END);
+      else if (VX[i] < 0) take((XL - X[i]) / VX[i], EV_END);
+    } else if (ZONE[i] === STUB) {
+      const td = planeDown(Y[i], VY[i], 0);
+      const ts = cylinderExit(X[i], Z[i], VX[i], VZ[i], RS);
+      take(td, EV_DISC);
+      take(ts, EV_STUB_WALL);
+      const a = Y[i] - YG, h = Math.min(td, ts);
+      const f = tau => (a + VY[i] * tau + 0.5 * g * tau * tau) ** 2 + (Z[i] + VZ[i] * tau) ** 2 - RG * RG;
+      // Search specifically across the time window when an upward-moving neutron crosses the pipe band [YG - RG, YF]
+      if (VY[i] < 0) {
+        const yApex = Y[i] - (VY[i] * VY[i]) / (2 * g);
+        if (yApex < YF) {
+          const tEnterBand = Y[i] > YF
+            ? (-VY[i] - Math.sqrt(Math.max(0, VY[i] * VY[i] - 2 * g * (Y[i] - YF)))) / g
+            : 0;
+          const yRoof = YG - RG;
+          const tTop = yApex < yRoof
+            ? (-VY[i] - Math.sqrt(Math.max(0, VY[i] * VY[i] - 2 * g * (Y[i] - yRoof)))) / g
+            : -VY[i] / g;
+          const tA = Math.min(h, Math.max(0, tEnterBand));
+          const tB = Math.min(h, Math.max(tA, tTop));
+          if (tB > tA) {
+            const M = 32;
+            for (let k = 1; k <= M; k++) {
+              const tk = tA + ((tB - tA) * k) / M;
+              if (f(tk) < 0 && a + VY[i] * tk + 0.5 * g * tk * tk < RG) {
+                let lo = tA + ((tB - tA) * (k - 1)) / M, hi = tk;
+                for (let n = 0; n < 40; n++) {
+                  const m = (lo + hi) / 2;
+                  if (f(m) < 0) hi = m; else lo = m;
+                }
+                take(hi, EV_REENTER);
+                break;
+              }
+            }
+          }
+        }
+      }
+    } else {
+      take(cylinderExit(X[i], Z[i], VX[i], VZ[i], RT), EV_TUBE);
+      take(planeDown(Y[i], VY[i], DROP), EV_DETECT);
+    }
+    TN[i] = T0[i] + best;
+    EV[i] = ev;
+  }
+
+  function moveTo(i, t) {
+    const tau = t - T0[i];
+    X[i] += VX[i] * tau;
+    Z[i] += VZ[i] * tau;
+    Y[i] += VY[i] * tau + 0.5 * g * tau * tau;
+    VY[i] += g * tau;
+    T0[i] = t;
+  }
+
+  function reflect(i, nx, ny, nz) {
+    const vn = VX[i] * nx + VY[i] * ny + VZ[i] * nz;
+    if (vn <= 0) return true;
+    if (vn >= V_WALL) return false;
+    // Complex Fermi potential (U = V_F - i W): small but nonzero sub-barrier loss per bounce
+    const pLoss = (2 * F_LOSS * vn) / Math.sqrt(V_WALL * V_WALL - vn * vn);
+    if (pLoss >= 1 || rnd(i) < pLoss) return false;
+    VX[i] -= 2 * vn * nx;
+    VY[i] -= 2 * vn * ny;
+    VZ[i] -= 2 * vn * nz;
+    return true;
+  }
+
+  function processEvent(i) {
+    const t = TN[i], ev = EV[i];
+    moveTo(i, t);
+    switch (ev) {
+      case EV_GUIDE: {
+        if (Y[i] > YG && X[i] * X[i] + Z[i] * Z[i] < RS * RS) {
+          ZONE[i] = STUB;
+          break;
+        }
+        const yy = Y[i] - YG, r = len2(yy, Z[i]);
+        if (!reflect(i, 0, yy / r, Z[i] / r)) {
+          sim.wallLosses++;
+          respawn(i, t);
+          return;
+        }
+        break;
+      }
+      case EV_END:
+        respawn(i, t);
+        return;
+      case EV_STUB_WALL:
+      case EV_TUBE: {
+        const r = len2(X[i], Z[i]);
+        if (!reflect(i, X[i] / r, 0, Z[i] / r)) {
+          sim.wallLosses++;
+          respawn(i, t);
+          return;
+        }
+        break;
+      }
+      case EV_REENTER:
+        ZONE[i] = GUIDE;
+        break;
+      case EV_DISC: {
+        Y[i] = 0;
+        const pass = inOverlap(X[i], Z[i], t);
+        if (!pass) {
+          // Hand-polished stainless-steel shutter disc reflects >99.9% of UCNs below ~189 neV back up into the pipe
+          if (!reflect(i, 0, 1, 0)) {
+            sim.discLosses++;
+            respawn(i, t);
+            return;
+          }
+          sim.reflected++;
+          if ((sim.reflected & 7) === 0) sim.marks.push({ t, x: X[i], z: Z[i], pass: false });
+          if (sim.marks.length > 900) sim.marks.splice(0, sim.marks.length - 900);
+          break;
+        }
+        sim.marks.push({ t, x: X[i], z: Z[i], pass: true });
+        if (sim.marks.length > 900) sim.marks.splice(0, sim.marks.length - 900);
+        ZONE[i] = DROPZ;
+        CT[i] = t; CVY[i] = VY[i]; CX[i] = X[i]; CZ[i] = Z[i];
+        sim.passes.push({ id: i, gen: GEN[i], t, x: X[i], z: Z[i], vy: VY[i] });
+        break;
+      }
+      case EV_DETECT: {
+        Y[i] = DROP;
+        const k = openingIndex(CT[i]), tof = t - openingTime(k);
+        const bin = Math.min(NBINS - 1, Math.max(0, Math.floor((tof - BIN0) / BIN)));
+        sim.detections.push({
+          id: i, gen: GEN[i], tCross: CT[i], vy: CVY[i],
+          xCross: CX[i], zCross: CZ[i], t, x: X[i], z: Z[i], opening: k, tof, bin
+        });
+        sim.hist[bin]++;
+        respawn(i, t);
+        return;
+      }
+      default:
+        break;
+    }
+    schedule(i);
+  }
+
+  function resetSim(t0) {
+    sim = {
+      now: t0, marks: [], passes: [], detections: [],
+      hist: new Uint32Array(NBINS), reflected: 0, discLosses: 0, wallLosses: 0, guardTrips: 0
+    };
+    for (let i = 0; i < N; i++) {
+      RNG[i] = hash(SEED ^ Math.imul(i + 1, 0x9E3779B1));
+      GEN[i] = 0;
+      sampleStored(i, t0);
+    }
+  }
+
+  function advance(T) {
+    for (let i = 0; i < N; i++) {
+      let guard = 0;
+      while (TN[i] <= T) {
+        processEvent(i);
+        if (++guard > 50000) {
+          sim.guardTrips++;
+          respawn(i, T);
+          break;
+        }
+      }
+    }
+    sim.now = T;
+  }
+
+  function stateAt(i, t) {
+    const tau = t - T0[i];
+    return [X[i] + VX[i] * tau, Y[i] + VY[i] * tau + 0.5 * g * tau * tau, Z[i] + VZ[i] * tau];
+  }
+
+  // ===== Playback clock: slowed near openings, easing smoothly =====
+  const SLOW_OPEN = Math.log10(40), SLOW_FALL = Math.log10(8);
+  const KNOTS = [
+    [-0.5, 0], [-0.10, 0], [-0.035, SLOW_OPEN], [0.035, SLOW_OPEN],
+    [0.07, SLOW_FALL], [0.34, SLOW_FALL], [0.40, 0], [0.5, 0]
+  ];
+  let speedMode = 'slowed';
+
+  function playbackRate(t) {
+    if (speedMode === 'real') return 1;
+    const u = ((((t - T_OPEN0) % WAIT) + 1.5 * WAIT) % WAIT) - 0.5 * WAIT;
+    for (let k = 1; k < KNOTS.length; k++) {
+      const [u0, l0] = KNOTS[k - 1], [u1, l1] = KNOTS[k];
+      if (u <= u1) {
+        const s = (u - u0) / (u1 - u0);
+        const e = s * s * (3 - 2 * s);
+        return 10 ** -(l0 + (l1 - l0) * e);
+      }
+    }
+    return 1;
+  }
+
+  // ===== DOM & Canvases =====
+  const $ = id => document.getElementById(id);
+  const figure = $('flight');
+  if (!figure) return;
+
+  const appWrap = $('apparatus-wrap');
+  const appCanvas = $('apparatus'), traceCanvas = $('trace'), histCanvas = $('hist');
+  const clockT = $('clock-t'), clockRate = $('clock-rate'), clockBox = $('clock');
+  const histBadge = $('hist-badge');
+  const playButton = $('play'), nextButton = $('next');
+  const slowButton = $('speed-slow'), realButton = $('speed-real');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const COLORS = {
+    bg: '#0b2026', inner: '#12313b', wall: '#7f9aa2', wallFill: '#3d5961',
+    steel: '#c5d3d7', steelDark: '#8ea2a8',
+    gas: '#8fe3dc', pass: '#ffb45c', reflect: '#e6f6f7',
+    text: '#eef6f3', dim: '#a9c5c6', slit: '#ffd27a',
+    motor: '#25383e', grid: '#274850', histOld: '#4d8784', histOldTop: '#72b3af',
+    mint: '#8ee0c4'
+  };
+
+  // World bounds for the apparatus cutaway + top-down disc view (meters, true to scale)
+  const WX0 = -0.125, WX1 = 0.525, WY0 = -0.158, WY1 = 0.724;
+  const PLAN = { x: 0.282, y: 0.348 };
+  let view = { s: 500, ox: 0, oy: 0, w: 300, h: 420, font: 11 };
+  let labelBoxes = [], drawnBelow = [], lastFrame = {};
+  let appCtx, traceCtx, histCtx, traceW = 300, traceH = 196, histW = 300, histH = 292;
+
+  function fitCanvas(canvas, w, h) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return ctx;
+  }
+
+  function layout() {
+    const aspect = (WX1 - WX0) / (WY1 - WY0);
+    const w = Math.max(250, appWrap.clientWidth || 380);
+    const h = Math.round(w / aspect);
+    appCtx = fitCanvas(appCanvas, w, h);
+    const s = w / (WX1 - WX0);
+    view = {
+      s, w, h,
+      ox: -WX0 * s,
+      oy: -WY0 * s,
+      font: Math.max(9.8, Math.min(12.2, 0.0175 * s))
+    };
+
+    // Place live clock pill neatly in the free lower-right space under the top-down disc
+    clockBox.style.left = ((0.220 - WX0) / (WX1 - WX0) * 100) + '%';
+    clockBox.style.top = ((0.618 - WY0) / (WY1 - WY0) * 100) + '%';
+    clockBox.style.fontSize = Math.max(10, Math.min(12, view.font)) + 'px';
+
+    const wide = window.innerWidth > 900;
+    traceW = Math.max(240, traceCanvas.parentElement.clientWidth - 24);
+    histW = Math.max(240, histCanvas.parentElement.clientWidth - 24);
+    traceH = wide ? 202 : 186;
+    histH = wide ? Math.max(280, h - traceH - 86) : 262;
+    traceCtx = fitCanvas(traceCanvas, traceW, traceH);
+    histCtx = fitCanvas(histCanvas, histW, histH);
+    render();
+  }
+
+  const ex = x => view.ox + x * view.s;
+  const ey = y => view.oy + y * view.s;
+  const PLAN_X = () => ex(PLAN.x);
+  const PLAN_Y = () => ey(PLAN.y);
+  const px = x => PLAN_X() + (x - SLOT_R) * view.s;
+  const pz = z => PLAN_Y() - z * view.s;
+
+  function label(ctx, text, x, y, {
+    align = 'left', base = 'middle', color = COLORS.text,
+    size = view.font, weight = 600, record = true, rotate = 0
+  } = {}) {
+    ctx.save();
+    ctx.font = `${weight} ${size}px "Segoe UI", system-ui, sans-serif`;
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.textBaseline = base;
+    const w = ctx.measureText(text).width, h = size * 1.12;
+    ctx.translate(x, y);
+    if (rotate) ctx.rotate(rotate);
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+    if (record) {
+      let x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2;
+      let y0 = base === 'top' ? y : base === 'bottom' ? y - h : y - h / 2;
+      let bw = w, bh = h;
+      if (rotate) {
+        const cx = x0 + w / 2 - x, cy = y0 + h / 2 - y;
+        const rx = x + cx * Math.cos(rotate) - cy * Math.sin(rotate);
+        const ry = y + cx * Math.sin(rotate) + cy * Math.cos(rotate);
+        bw = h; bh = w; x0 = rx - bw / 2; y0 = ry - bh / 2;
+      }
+      labelBoxes.push({ canvas: ctx.canvas.id, text, x: x0, y: y0, w: bw, h: bh });
+    }
+  }
+
+  function rect(ctx, x0, y0, x1, y1, fill, stroke) {
+    const X0 = ex(x0), Y0 = ey(y0);
+    const W = Math.max(ex(x1) - X0, 1), H = Math.max(ey(y1) - Y0, 1);
+    if (fill) { ctx.fillStyle = fill; ctx.fillRect(X0, Y0, W, H); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.strokeRect(X0 + 0.5, Y0 + 0.5, W - 1, H - 1); }
+  }
+
+  function drawApparatus(t) {
+    const ctx = appCtx, s = view.s, f = view.font;
+    const wallT = Math.max(0.003, 2.2 / s);
+    ctx.fillStyle = COLORS.bg;
+    ctx.fillRect(0, 0, view.w, view.h);
+
+    // Horizontal steel pipe with tee opening in floor
+    rect(ctx, WX0 - 1, YG - RG, WX1 + 1, YF, COLORS.inner);
+    rect(ctx, WX0 - 1, YG - RG - wallT, WX1 + 1, YG - RG, COLORS.wallFill);
+    rect(ctx, WX0 - 1, YF, -RS, YF + wallT, COLORS.wallFill);
+    rect(ctx, RS, YF, WX1 + 1, YF + wallT, COLORS.wallFill);
+
+    // Stub from tee down to shutter housing
+    rect(ctx, -RS, YF, RS, HOUSING[2], COLORS.inner);
+    rect(ctx, -RS - wallT, YF, -RS, HOUSING[2], COLORS.wallFill);
+    rect(ctx, RS, YF, RS + wallT, HOUSING[2], COLORS.wallFill);
+
+    // Shutter disc housing
+    rect(ctx, HOUSING[0], HOUSING[2], HOUSING[1], HOUSING[3], '#102a33');
+    ctx.strokeStyle = COLORS.wall;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(ex(-RS), ey(HOUSING[2]));
+    ctx.lineTo(ex(HOUSING[0]), ey(HOUSING[2]));
+    ctx.lineTo(ex(HOUSING[0]), ey(HOUSING[3]));
+    ctx.lineTo(ex(-RT), ey(HOUSING[3]));
+    ctx.moveTo(ex(RS), ey(HOUSING[2]));
+    ctx.lineTo(ex(HOUSING[1]), ey(HOUSING[2]));
+    ctx.lineTo(ex(HOUSING[1]), ey(HOUSING[3]));
+    ctx.lineTo(ex(RT), ey(HOUSING[3]));
+    ctx.stroke();
+
+    // 20-inch vertical drop tube
+    rect(ctx, -RT, HOUSING[3], RT, DROP, COLORS.inner);
+    rect(ctx, -RT - wallT, HOUSING[3], -RT, DROP, COLORS.wallFill);
+    rect(ctx, RT, HOUSING[3], RT + wallT, DROP, COLORS.wallFill);
+
+    // Stationary slit plate on end of guide tube and rotating shutter disc nearly scraping above it
+    const half = Math.max(0.0006, 1.3 / s);
+    const plateY0 = half + Math.max(0.0005, 0.9 / s), plateY1 = plateY0 + Math.max(0.0014, 1.8 / s);
+    rect(ctx, -RT, plateY0, -SLIT_HR, plateY1, COLORS.steelDark);
+    rect(ctx, SLIT_HR, plateY0, RT, plateY1, COLORS.steelDark);
+    const poly = overlapPolygon(t);
+    const open = poly.length > 2 && polyArea(poly) > 1e-10;
+    const d0 = SLOT_R - DISC_R, d1 = SLOT_R + DISC_R;
+    let gap = null;
+    if (open) {
+      const xs = poly.map(p => p[0]);
+      gap = [Math.min(...xs), Math.max(...xs)];
+    }
+    if (gap) {
+      rect(ctx, d0, -half, gap[0], half, COLORS.steel);
+      rect(ctx, gap[1], -half, d1, half, COLORS.steel);
+      ctx.fillStyle = 'rgba(255, 180, 92, 0.58)';
+      ctx.fillRect(ex(gap[0]), ey(-half) - 1, Math.max(ex(gap[1]) - ex(gap[0]), 1), ey(plateY1) - ey(-half) + 2);
+    } else {
+      rect(ctx, d0, -half, d1, half, COLORS.steel);
+    }
+
+    // Magnetic vacuum coupling (sealed stainless barrier cup between vacuum drive shaft & outer motor magnets)
+    rect(ctx, SLOT_R - 0.003, half, SLOT_R + 0.003, 0.036, COLORS.steelDark);
+    rect(ctx, SLOT_R - 0.008, -half - 0.002, SLOT_R + 0.008, -half, COLORS.steelDark);
+    // Inner magnetic rotor inside sealed vacuum cup
+    rect(ctx, SLOT_R - 0.011, 0.012, SLOT_R + 0.011, 0.034, '#5a8289', '#9bc2c7');
+    // Thin stainless-steel vacuum containment barrier cup around inner rotor
+    ctx.strokeStyle = COLORS.wall;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(ex(SLOT_R - 0.0145), ey(HOUSING[3]));
+    ctx.lineTo(ex(SLOT_R - 0.0145), ey(0.038));
+    ctx.lineTo(ex(SLOT_R + 0.0145), ey(0.038));
+    ctx.lineTo(ex(SLOT_R + 0.0145), ey(HOUSING[3]));
+    ctx.stroke();
+    // Outer magnetic coupling sleeve on atmosphere side (coupled across vacuum wall to servo motor)
+    rect(ctx, SLOT_R - 0.023, 0.013, SLOT_R - 0.0165, 0.037, '#b57b52', '#e4b48c');
+    rect(ctx, SLOT_R + 0.0165, 0.013, SLOT_R + 0.023, 0.037, '#b57b52', '#e4b48c');
+    rect(ctx, SLOT_R - 0.023, 0.037, SLOT_R + 0.023, 0.044, '#476168', COLORS.wall);
+    // External servo motor below coupling
+    rect(ctx, SLOT_R - MOTOR.half, MOTOR.top, SLOT_R + MOTOR.half, MOTOR.bottom, COLORS.motor, COLORS.wall);
+    rect(ctx, SLOT_R - MOTOR.half * 0.6, MOTOR.bottom, SLOT_R + MOTOR.half * 0.6, MOTOR.bottom + 0.008, COLORS.motor, COLORS.wall);
+
+    // Light-based neutron detector (screen + light sensor housing)
+    rect(ctx, -RD, DROP, RD, DROP + Math.max(0.005, 3 / s), '#d6efb0');
+    rect(ctx, -RD, DROP + Math.max(0.005, 3 / s), RD, 0.622, '#314950', COLORS.wall);
+    rect(ctx, -0.022, 0.622, 0.022, 0.644, '#273a40', COLORS.wall);
+
+    // 20-inch vertical drop dimension line
+    const dimX = ex(-0.086);
+    ctx.strokeStyle = COLORS.dim;
+    ctx.fillStyle = COLORS.dim;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(dimX, ey(0)); ctx.lineTo(dimX, ey(DROP));
+    ctx.moveTo(dimX - 5, ey(0)); ctx.lineTo(ex(-RT - wallT) - 2, ey(0));
+    ctx.moveTo(dimX - 5, ey(DROP)); ctx.lineTo(ex(-RT - wallT) - 2, ey(DROP));
+    ctx.stroke();
+    for (const [yy, dir] of [[ey(0), 1], [ey(DROP), -1]]) {
+      ctx.beginPath();
+      ctx.moveTo(dimX, yy);
+      ctx.lineTo(dimX - 3.2, yy + 6.5 * dir);
+      ctx.lineTo(dimX + 3.2, yy + 6.5 * dir);
+      ctx.closePath();
+      ctx.fill();
+    }
+    label(ctx, '20-inch drop tube (508 mm)', ex(-0.104), ey(DROP / 2), {
+      align: 'center', rotate: -Math.PI / 2, color: COLORS.dim, size: f * 0.96
+    });
+
+    drawPlan(ctx, t);
+    drawNeutrons(ctx, t);
+
+    // Top labels: pipe description + 100 mm scale bar (guaranteed no overlap on narrow screens)
+    const topY = ey(YG - RG - wallT) - f * 0.95;
+    const bx1 = ex(WX1) - 8, bx0 = bx1 - 0.1 * s;
+    ctx.strokeStyle = COLORS.text;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(bx0, topY); ctx.lineTo(bx1, topY);
+    ctx.moveTo(bx0, topY - 4); ctx.lineTo(bx0, topY + 4);
+    ctx.moveTo(bx1, topY - 4); ctx.lineTo(bx1, topY + 4);
+    ctx.stroke();
+    label(ctx, '100 mm', bx0 - 5, topY, { align: 'right', size: f * 0.92 });
+
+    ctx.save();
+    ctx.font = `600 ${f * 0.96}px "Segoe UI", system-ui, sans-serif`;
+    const fullPipeLabel = 'Horizontal steel pipe filled with slow neutrons';
+    const maxPipeW = bx0 - 52 - (ex(WX0) + 6);
+    const pipeText = ctx.measureText(fullPipeLabel).width <= maxPipeW
+      ? fullPipeLabel
+      : 'Horizontal steel pipe (slow neutrons)';
+    ctx.restore();
+    label(ctx, pipeText, ex(WX0) + 6, topY, { size: f * 0.95 });
+
+    // Shutter disc, fixed opening, motor, and detector labels (plain English)
+    label(ctx, 'Slotted steel shutter disc', ex(RS + wallT) + 6, ey((YF + wallT + HOUSING[2]) / 2), { size: f * 0.95 });
+
+    const slitLabelX = ex(RT + wallT) + 6, slitLabelY = ey(0.029);
+    if (ex(SLOT_R - MOTOR.half) - slitLabelX < f * 6.8) {
+      label(ctx, 'Fixed', slitLabelX, slitLabelY, { color: COLORS.slit, size: f * 0.9 });
+      label(ctx, 'opening', slitLabelX, slitLabelY + f * 1.12, { color: COLORS.slit, size: f * 0.9 });
+    } else {
+      label(ctx, 'Fixed opening', slitLabelX, slitLabelY, { color: COLORS.slit, size: f * 0.92 });
+    }
+    ctx.strokeStyle = COLORS.slit;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(slitLabelX - 2, slitLabelY);
+    ctx.lineTo(ex(SLIT_HR) + 2, ey(plateY1) + 2);
+    ctx.stroke();
+
+    label(ctx, 'Magnetic', ex(SLOT_R + 0.025) + 7, ey(0.021), { size: f * 0.9, color: '#e8c49f' });
+    label(ctx, 'coupling', ex(SLOT_R + 0.025) + 7, ey(0.021) + f * 1.12, { size: f * 0.9, color: '#e8c49f' });
+    label(ctx, 'Servo motor', ex(SLOT_R + MOTOR.half) + 7, ey(0.084), { size: f * 0.95 });
+
+    const detX = ex(RT + wallT) + 6;
+    label(ctx, 'Light-based', detX, ey(DROP + 0.015), { size: f * 0.95 });
+    label(ctx, 'neutron detector', detX, ey(DROP + 0.015) + f * 1.18, { size: f * 0.95, color: COLORS.dim });
+  }
+
+  function drawPlan(ctx, t) {
+    const s = view.s, fSize = view.font, cx = PLAN_X(), cy = PLAN_Y();
+    const f = slotFrame(t), poly = overlapPolygon(t);
+
+    // Brushed stainless-steel disc with a clean through-cut hole (showing dark vacuum interior beneath)
+    const corners = [
+      [-SLOT_HR, -SLOT_HT], [SLOT_HR, -SLOT_HT],
+      [SLOT_HR, SLOT_HT], [-SLOT_HR, SLOT_HT]
+    ].map(([r, q]) => [f.cx + r * f.c - q * f.s, f.cz + r * f.s + q * f.c]);
+
+    ctx.save();
+    const grad = ctx.createRadialGradient(
+      cx - DISC_R * s * 0.28, cy - DISC_R * s * 0.28, DISC_R * s * 0.08,
+      cx, cy, DISC_R * s
+    );
+    grad.addColorStop(0, '#dae5e8');
+    grad.addColorStop(0.75, '#b1c2c7');
+    grad.addColorStop(1, '#8fa3a9');
+    ctx.beginPath();
+    ctx.arc(cx, cy, DISC_R * s, 0, 2 * Math.PI);
+    ctx.moveTo(px(corners[0][0]), pz(corners[0][1]));
+    for (let k = corners.length - 1; k >= 0; k--) ctx.lineTo(px(corners[k][0]), pz(corners[k][1]));
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill('evenodd');
+    ctx.strokeStyle = '#e8f0f1';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+    ctx.restore();
+
+    // Dark interior seen through the cut hole + crisp machined steel edge around the hole
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(px(corners[0][0]), pz(corners[0][1]));
+    for (const c of corners) ctx.lineTo(px(c[0]), pz(c[1]));
+    ctx.closePath();
+    ctx.fillStyle = '#091c22';
+    ctx.fill();
+    ctx.strokeStyle = '#eef6f7';
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+    ctx.restore();
+
+    // Active aligned passage glows gold where the cut hole crosses the fixed opening
+    if (poly.length > 2) {
+      ctx.beginPath();
+      poly.forEach(([x, z], k) => (k ? ctx.lineTo(px(x), pz(z)) : ctx.moveTo(px(x), pz(z))));
+      ctx.closePath();
+      ctx.fillStyle = COLORS.pass;
+      ctx.fill();
+    }
+
+    // Dashed guide-tube footprint (entire 3-in tube sits cleanly inside the disc rim!)
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(20, 48, 56, 0.72)';
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.arc(px(0), pz(0), RS * s, 0, 2 * Math.PI);
+    ctx.stroke();
+    ctx.restore();
+
+    // Dashed matching stationary 0.5 in x 2.0 in slit in plate beneath the disc
+    ctx.save();
+    ctx.setLineDash([3, 2]);
+    ctx.strokeStyle = COLORS.slit;
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(px(-SLIT_HR), pz(SLIT_HT), 2 * SLIT_HR * s, 2 * SLIT_HT * s);
+    ctx.restore();
+
+    // Magnetic coupling & center hub
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = '#4c666d';
+    ctx.strokeRect(cx - MOTOR.half * s, cy - MOTOR.half * s, 2 * MOTOR.half * s, 2 * MOTOR.half * s);
+    ctx.restore();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 0.012 * s, 0, 2 * Math.PI);
+    ctx.fillStyle = '#56686e';
+    ctx.fill();
+    ctx.strokeStyle = '#e8f0f1';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 0.0035 * s, 0, 2 * Math.PI);
+    ctx.fillStyle = '#1a2b30';
+    ctx.fill();
+
+    // Mechanical stops and rim stop tab
+    const stopAngle = discAngle(P_REV - SOFT_INSET);
+    const stopAngle2 = discAngle(P_FWD + SOFT_INSET);
+    const tabW = 0.006, post = 0.007;
+    for (const a of [stopAngle, stopAngle2]) {
+      const side = a === stopAngle ? -1 : 1;
+      const ux = Math.cos(a), uz = Math.sin(a), tx = -uz * side, tz = ux * side;
+      const r0 = DISC_R + 0.004;
+      const ccx = SLOT_R + ux * (r0 + post / 2) + tx * (tabW / 2 + post / 2);
+      const ccz = uz * (r0 + post / 2) + tz * (tabW / 2 + post / 2);
+      ctx.fillStyle = '#d97659';
+      ctx.fillRect(px(ccx) - post * s / 2, pz(ccz) - post * s / 2, post * s, post * s);
+    }
+    const tab = [
+      [DISC_R - 0.004, -tabW / 2], [DISC_R + 0.012, -tabW / 2],
+      [DISC_R + 0.012, tabW / 2], [DISC_R - 0.004, tabW / 2]
+    ].map(([r, q]) => [SLOT_R + r * f.c - q * f.s, r * f.s + q * f.c]);
+    ctx.beginPath();
+    tab.forEach(([x, z], k) => (k ? ctx.lineTo(px(x), pz(z)) : ctx.moveTo(px(x), pz(z))));
+    ctx.closePath();
+    ctx.fillStyle = COLORS.steel;
+    ctx.fill();
+    ctx.strokeStyle = '#e8f0f1';
+    ctx.stroke();
+
+    // Direction of rotation arrow
+    const om = discAt(t).omega;
+    if (Math.abs(om) > 0.02) {
+      const r = DISC_R + 0.018, a0 = f.th, a1 = f.th + Math.sign(om) * 0.30;
+      ctx.strokeStyle = COLORS.text;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * s, -a0, -a1, om > 0);
+      ctx.stroke();
+      const hx = px(SLOT_R + r * Math.cos(a1)), hz = pz(r * Math.sin(a1)), dir = Math.sign(om);
+      const tx = -Math.sin(a1) * dir, tz = Math.cos(a1) * dir;
+      ctx.beginPath();
+      ctx.moveTo(hx + tx * 6, hz - tz * 6);
+      ctx.lineTo(hx - tz * 3.8 - tx * 2, hz - tx * 3.8 + tz * 2);
+      ctx.lineTo(hx + tz * 3.8 - tx * 2, hz + tx * 3.8 + tz * 2);
+      ctx.closePath();
+      ctx.fillStyle = COLORS.text;
+      ctx.fill();
+    }
+
+    // Impact marks on disc plane (reflected off closed polished steel vs passed through aligned hole)
+    const rate = playbackRate(t);
+    const life = (rate > 0.5 ? 0.12 : 0.25) * rate;
+    for (const m of sim.marks) {
+      const age = t - m.t, keep = m.pass ? 4 * life : life * 0.7;
+      if (age < 0 || age > keep) continue;
+      ctx.globalAlpha = (1 - age / keep) * (m.pass ? 1 : 0.55);
+      ctx.fillStyle = m.pass ? COLORS.pass : COLORS.reflect;
+      const r = m.pass ? 2.4 : 1.5;
+      ctx.fillRect(px(m.x) - r / 2, pz(m.z) - r / 2, r, r);
+    }
+    ctx.globalAlpha = 1;
+
+    // Plain-English top-down labels
+    const slotLabelR = SLOT_R - 0.068;
+    label(ctx, 'cut slit', px(SLOT_R + slotLabelR * f.c), pz(slotLabelR * f.s), {
+      align: 'center', color: '#162529', size: fSize * 0.86, weight: 700, record: false
+    });
+    const tubeLabX = px(0), tubeLabY = pz(-RS - 0.022);
+    label(ctx, 'Guide tube', tubeLabX, tubeLabY, { align: 'center', color: '#16343c', size: fSize * 0.82, weight: 700, record: false });
+    const opLabX = ex(0.088), opLabY = ey(0.186);
+    label(ctx, 'Stationary', opLabX, opLabY - fSize * 0.55, { align: 'center', color: COLORS.slit, size: fSize * 0.84 });
+    label(ctx, 'slit plate', opLabX, opLabY + fSize * 0.55, { align: 'center', color: COLORS.slit, size: fSize * 0.84 });
+    ctx.strokeStyle = COLORS.slit;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(opLabX + fSize * 0.6, opLabY + fSize * 1.15);
+    ctx.lineTo(px(-SLIT_HR) + 4, pz(SLIT_HT) - 2);
+    ctx.stroke();
+    const stopsX = cx + 0.125 * s;
+    label(ctx, 'Mechanical', stopsX, cy - fSize * 0.55, {
+      align: 'center', color: '#5c2c1f', size: fSize * 0.82, weight: 700
+    });
+    label(ctx, 'stops', stopsX, cy + fSize * 0.55, {
+      align: 'center', color: '#5c2c1f', size: fSize * 0.84, weight: 700
+    });
+    label(ctx, 'Disc viewed from above', cx, cy + DISC_R * s + fSize * 1.25, {
+      align: 'center', size: fSize * 0.95
+    });
+  }
+
+  function drawNeutrons(ctx, t) {
+    const rate = playbackRate(t), tail = Math.min(0.02, 0.12 * rate);
+    drawnBelow = [];
+
+    // Stored slow neutrons bouncing inside pipe & stub
+    ctx.fillStyle = COLORS.gas;
+    ctx.globalAlpha = 0.72;
+    const r = 1.4;
+    for (let i = 0; i < N; i++) {
+      if (ZONE[i] === DROPZ) continue;
+      const [x, y] = stateAt(i, t);
+      if (x < WX0 || x > WX1) continue;
+      ctx.fillRect(ex(x) - r / 2, ey(y) - r / 2, r, r);
+    }
+    ctx.globalAlpha = 1;
+
+    // Falling neutrons in the 20-inch drop tube with gold motion trails
+    ctx.lineWidth = 1.7;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < N; i++) {
+      if (ZONE[i] !== DROPZ) continue;
+      const [x, y, z] = stateAt(i, t);
+      const tb = Math.max(t - tail, CT[i], T0[i]);
+      const [xb, yb] = stateAt(i, tb);
+      const grad = ctx.createLinearGradient(ex(xb), ey(yb), ex(x), ey(y));
+      grad.addColorStop(0, 'rgba(255, 180, 92, 0)');
+      grad.addColorStop(1, 'rgba(255, 180, 92, 0.82)');
+      ctx.strokeStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(ex(xb), ey(yb));
+      ctx.lineTo(ex(x), ey(y));
+      ctx.stroke();
+      ctx.fillStyle = COLORS.pass;
+      ctx.beginPath();
+      ctx.arc(ex(x), ey(y), 2.4, 0, 2 * Math.PI);
+      ctx.fill();
+      drawnBelow.push({ id: i, gen: GEN[i], tCross: CT[i], xCross: CX[i], zCross: CZ[i], x, y, z });
+    }
+
+    // Detector impact rings & subtle steel-disc reflection glints
+    const life = 0.4 * rate;
+    for (let k = sim.detections.length - 1; k >= 0; k--) {
+      const d = sim.detections[k], age = t - d.t;
+      if (age > life) break;
+      if (age < 0) continue;
+      ctx.globalAlpha = 1 - age / life;
+      ctx.strokeStyle = COLORS.pass;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(ex(d.x), ey(DROP), 3 + 9 * age / life, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+    for (let k = sim.marks.length - 1; k >= 0; k--) {
+      const m = sim.marks[k], age = t - m.t;
+      if (age > life * 0.5) break;
+      if (age < 0 || m.pass) continue;
+      ctx.globalAlpha = (1 - age / (life * 0.5)) * 0.55;
+      ctx.fillStyle = COLORS.reflect;
+      ctx.fillRect(ex(m.x) - 1, ey(0) - 2.5, 2, 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ===== Top-right canvas: Motor sweep speed across one 2-second cycle =====
+  function drawTrace(t) {
+    const ctx = traceCtx, W = traceW, H = traceH;
+    ctx.fillStyle = COLORS.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const f = Math.max(10, Math.min(11.8, W * 0.024));
+    const L = 54, R = 14, T = 26, B = 36;
+    const w = W - L - R, h = H - T - B;
+    const tx = u => L + (u / (2 * WAIT)) * w;
+    const vy = v => T + h / 2 - (v / 1.28) * (h / 2);
+
+    // Subtle horizontal gridlines & true zero line
+    for (const v of [-1, 0, 1]) {
+      ctx.strokeStyle = v === 0 ? '#416970' : COLORS.grid;
+      ctx.lineWidth = v === 0 ? 1.2 : 1;
+      ctx.beginPath();
+      ctx.moveTo(L, vy(v));
+      ctx.lineTo(L + w, vy(v));
+      ctx.stroke();
+      label(ctx, (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), L - 7, vy(v), {
+        align: 'right', size: f * 0.9, color: COLORS.dim, record: v === 0
+      });
+    }
+    // Y-axis title (rotated)
+    label(ctx, 'Speed (turns/sec)', 14, T + h / 2, {
+      align: 'center', rotate: -Math.PI / 2, size: f * 0.88, color: COLORS.dim, record: false
+    });
+
+    // Cycle boundary dashed lines
+    ctx.save();
+    ctx.strokeStyle = '#385c63';
+    ctx.setLineDash([2, 3]);
+    for (const u of [0, WAIT, 2 * WAIT]) {
+      ctx.beginPath();
+      ctx.moveTo(tx(u), T);
+      ctx.lineTo(tx(u), T + h);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Gold shaded "Shutter open" bands at both crossings (total open window ~25.4 ms = +/- 12.7 ms)
+    for (const k of [0, 1]) {
+      const u = T_OPEN0 + k * WAIT;
+      const x0 = tx(u - 0.0127), x1 = tx(u + 0.0127);
+      ctx.fillStyle = 'rgba(255, 180, 92, 0.26)';
+      ctx.fillRect(x0, T, Math.max(3, x1 - x0), h);
+      ctx.strokeStyle = 'rgba(255, 210, 122, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(tx(u), T);
+      ctx.lineTo(tx(u), T + h);
+      ctx.stroke();
+    }
+
+    // Plain-English sweep phase labels
+    label(ctx, 'Forward sweep', tx(0.47), T - 10, { align: 'center', size: f * 0.92, color: COLORS.text });
+    label(ctx, 'Reverse sweep', tx(1.47), T - 10, { align: 'center', size: f * 0.92, color: COLORS.text });
+    label(ctx, 'Shutter open', tx(0.47), T + h - 4, { align: 'center', base: 'bottom', size: f * 0.84, color: COLORS.slit, record: false });
+    label(ctx, 'Shutter open', tx(1.47), T + 4, { align: 'center', base: 'top', size: f * 0.84, color: COLORS.slit, record: false });
+
+    // S-curve velocity waveform
+    ctx.strokeStyle = COLORS.mint;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let k = 0; k <= 400; k++) {
+      const u = (2 * WAIT * k) / 400;
+      const v = discAt(u + 1e-9).omega;
+      if (k) ctx.lineTo(tx(u), vy(v));
+      else ctx.moveTo(tx(u), vy(v));
+    }
+    ctx.stroke();
+
+    // Live cursor + marker dot
+    const u = ((t % (2 * WAIT)) + 2 * WAIT) % (2 * WAIT);
+    const om = discAt(t).omega;
+    ctx.strokeStyle = COLORS.pass;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(tx(u), T);
+    ctx.lineTo(tx(u), T + h);
+    ctx.stroke();
+    ctx.fillStyle = COLORS.pass;
+    ctx.beginPath();
+    ctx.arc(tx(u), vy(om), 4.2, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.strokeStyle = '#fff5e4';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // X-axis ticks & title
+    ctx.strokeStyle = '#4c737a';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(L, T + h);
+    ctx.lineTo(L + w, T + h);
+    ctx.stroke();
+    for (const k of [0, 0.5, 1, 1.5, 2]) {
+      label(ctx, k.toFixed(k % 1 ? 1 : 0) + (k === 2 ? ' s' : ''), tx(k), T + h + 5, {
+        align: k === 0 ? 'left' : k === 2 ? 'right' : 'center',
+        base: 'top', size: f * 0.86, color: COLORS.dim, record: false
+      });
+    }
+    label(ctx, 'Cycle time (seconds · 1 s per sweep step)', L + w / 2, H - 5, {
+      align: 'center', base: 'bottom', size: f * 0.86, color: COLORS.dim, record: false
+    });
+  }
+
+  // ===== Bottom-right canvas: Simulated detector arrival-time histogram =====
+  function drawHist(t) {
+    const ctx = histCtx, W = histW, H = histH;
+    ctx.fillStyle = COLORS.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const f = Math.max(10, Math.min(11.8, W * 0.024));
+    const L = 52, R = 14, T = 46, B = 38;
+    const w = W - L - R, h = H - T - B;
+    const tmin = -0.035, tmax = 0.35;
+    const tx = s => L + ((s - tmin) / (tmax - tmin)) * w;
+
+    const kNow = openingIndex(t);
+    const cur = new Uint32Array(NBINS);
+    let total = 0;
+    for (let k = sim.detections.length - 1; k >= 0; k--) {
+      const d = sim.detections[k];
+      if (d.t > t) continue;
+      if (d.opening !== kNow) break;
+      cur[d.bin]++;
+    }
+    for (const c of sim.hist) total += c;
+
+    const rawMax = Math.max(8, ...sim.hist);
+    const step = rawMax <= 10 ? 2 : rawMax <= 25 ? 5 : rawMax <= 50 ? 10 : Math.ceil(rawMax / 5 / 5) * 5;
+    const yMax = Math.ceil((rawMax * 1.12) / step) * step;
+    const cy = c => T + h - (c / yMax) * h;
+
+    // Horizontal gridlines & Y ticks
+    for (let c = 0; c <= yMax; c += step) {
+      const yy = cy(c);
+      ctx.strokeStyle = c === 0 ? '#4c737a' : COLORS.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(L, yy);
+      ctx.lineTo(L + w, yy);
+      ctx.stroke();
+      label(ctx, String(c), L - 7, yy, {
+        align: 'right', size: f * 0.85, color: COLORS.dim, record: false
+      });
+    }
+    label(ctx, 'Simulated hits', 14, T + h / 2, {
+      align: 'center', rotate: -Math.PI / 2, size: f * 0.88, color: COLORS.dim, record: false
+    });
+
+    // Shutter open window area profile centered at 0 ms
+    const base = cy(0), peakY = T + h * 0.42, amax = 4 * SLIT_HR * SLIT_HT;
+    ctx.beginPath();
+    for (let k = 0; k <= 60; k++) {
+      const s = -0.03 + (0.06 * k) / 60;
+      const a = polyArea(overlapPolygon(T_OPEN0 + s)) / amax;
+      const X = tx(s), Y = base - a * (base - peakY);
+      if (k) ctx.lineTo(X, Y); else ctx.moveTo(X, Y);
+    }
+    ctx.lineTo(tx(0.03), base);
+    ctx.lineTo(tx(-0.03), base);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255, 210, 122, 0.3)';
+    ctx.fill();
+    ctx.strokeStyle = COLORS.slit;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    label(ctx, 'Shutter open', tx(0.022), peakY - f * 1.2, { align: 'left', size: f * 0.84, color: COLORS.slit });
+    label(ctx, '(~13 ms FWHM)', tx(0.022), peakY - f * 0.1, { align: 'left', size: f * 0.82, color: COLORS.slit });
+
+    // Histogram bars (earlier openings in muted teal, current opening in bright gold)
+    for (let b = 0; b < NBINS; b++) {
+      if (!sim.hist[b]) continue;
+      const x0 = tx(BIN0 + b * BIN) + 0.6;
+      const x1 = tx(BIN0 + (b + 1) * BIN) - 0.6;
+      const bw = Math.max(1.5, x1 - x0);
+      const yAll = cy(sim.hist[b]);
+      ctx.fillStyle = COLORS.histOld;
+      ctx.fillRect(x0, yAll, bw, base - yAll);
+      ctx.fillStyle = COLORS.histOldTop;
+      ctx.fillRect(x0, yAll, bw, Math.min(2, base - yAll));
+      if (cur[b]) {
+        const yPrev = cy(sim.hist[b] - cur[b]);
+        ctx.fillStyle = COLORS.pass;
+        ctx.fillRect(x0, yAll, bw, Math.max(1.5, yPrev - yAll));
+      }
+    }
+
+    // Current elapsed time cursor since latest opening center
+    const since = t - openingTime(kNow);
+    if (since > tmin && since < tmax) {
+      ctx.save();
+      ctx.strokeStyle = COLORS.text;
+      ctx.lineWidth = 1.3;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(tx(since), T);
+      ctx.lineTo(tx(since), T + h);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Bottom X-axis: fall time (ms)
+    for (const ms of [0, 100, 200, 300]) {
+      const X = tx(ms / 1000);
+      ctx.strokeStyle = '#60868d';
+      ctx.beginPath();
+      ctx.moveTo(X, T + h);
+      ctx.lineTo(X, T + h + 4);
+      ctx.stroke();
+      label(ctx, String(ms), X, T + h + 6, {
+        align: 'center', base: 'top', size: f * 0.86, color: COLORS.dim, record: false
+      });
+    }
+    label(ctx, 'Fall time after shutter opens (ms)', L + w / 2, H - 5, {
+      align: 'center', base: 'bottom', size: f * 0.86, color: COLORS.dim, record: false
+    });
+
+    // Top X-axis: downward speed at shutter (m/s)
+    ctx.strokeStyle = '#4c737a';
+    ctx.beginPath();
+    ctx.moveTo(L, T);
+    ctx.lineTo(L + w, T);
+    for (const v of [6, 5, 4, 3, 2, 1, 0]) {
+      const X = tx(flightTime(v));
+      ctx.moveTo(X, T);
+      ctx.lineTo(X, T - 5);
+    }
+    ctx.stroke();
+    for (const v of [6, 4, 3, 2, 1, 0]) {
+      label(ctx, String(v), tx(flightTime(v)), T - 7, {
+        align: 'center', base: 'bottom', size: f * 0.84, color: COLORS.dim, record: false
+      });
+    }
+    label(ctx, 'Downward speed at shutter (m/s)', L + w / 2, 10, {
+      align: 'center', base: 'middle', size: f * 0.86, color: COLORS.dim, record: false
+    });
+
+    // Compact legend in upper-right plot corner
+    const legX = L + w - 4, legY = T + 12;
+    ctx.fillStyle = COLORS.pass;
+    ctx.fillRect(legX - 88, legY - 4, 9, 9);
+    label(ctx, 'This opening', legX, legY, { align: 'right', size: f * 0.82, color: COLORS.pass, record: false });
+    ctx.fillStyle = COLORS.histOld;
+    ctx.fillRect(legX - 88, legY + f * 1.18 - 4, 9, 9);
+    label(ctx, 'Earlier', legX, legY + f * 1.18, { align: 'right', size: f * 0.82, color: COLORS.dim, record: false });
+
+    if (histBadge) histBadge.textContent = `${total} simulated hits`;
+    figure.dataset.histTotal = String(total);
+  }
+
+  function updateClock(t) {
+    clockT.textContent = `t = ${t.toFixed(3)} s`;
+    const r = playbackRate(t);
+    clockRate.textContent = r > 0.97 ? 'real-time video' : `video ${Math.round(1 / r)}× slower`;
+  }
+
+  let frames = 0, renderTotal = 0;
+  function render() {
+    if (!appCtx || !sim) return;
+    const started = performance.now(), t = sim.now;
+    labelBoxes = [];
+    drawApparatus(t);
+    drawTrace(t);
+    drawHist(t);
+    updateClock(t);
+    const d = discAt(t), f = slotFrame(t), poly = overlapPolygon(t);
+    Object.assign(figure.dataset, {
+      clockS: t.toFixed(6),
+      slowdown: String(1 / playbackRate(t)),
+      discRev: d.p.toFixed(9),
+      discRevPerS: d.omega.toFixed(9),
+      slotSpeed: (Math.abs(d.omega) * 2 * Math.PI * SLOT_R).toFixed(6),
+      open: String(poly.length > 2),
+      detections: String(sim.detections.filter(x => x.t <= t).length),
+      drawnBelow: String(drawnBelow.length)
+    });
+    lastFrame = { t, slotCx: f.cx, slotCz: f.cz, drawnBelow, labels: labelBoxes.slice() };
+    frames++;
+    renderTotal += performance.now() - started;
+    figure.dataset.frames = String(frames);
+    figure.dataset.renderMs = (renderTotal / frames).toFixed(3);
+  }
+
+  // ===== Playback controls =====
+  let playing = false, lastWall = 0, raf = 0;
+  function frame(now) {
+    raf = 0;
+    if (!playing) return;
+    const dtw = Math.min(0.05, Math.max(0, (now - lastWall) / 1000));
+    lastWall = now;
+    let t = sim.now;
+    for (let k = 0; k < 4; k++) t += (playbackRate(t) * dtw) / 4;
+    advance(t);
+    render();
+    raf = requestAnimationFrame(frame);
+  }
+
+  function setPlaying(on) {
+    playing = on;
+    playButton.textContent = on ? 'Pause' : 'Play';
+    playButton.setAttribute('aria-pressed', String(!on));
+    if (on && !raf) {
+      lastWall = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+  }
+
+  function setSpeed(mode) {
+    speedMode = mode;
+    slowButton.setAttribute('aria-pressed', String(mode === 'slowed'));
+    realButton.setAttribute('aria-pressed', String(mode === 'real'));
+    render();
+  }
+
+  function nextOpening() {
+    const k = Math.floor((sim.now - T_OPEN0 + 0.06) / WAIT) + 1;
+    advance(openingTime(k) - 0.06);
+    render();
+  }
+
+  playButton.addEventListener('click', () => setPlaying(!playing));
+  nextButton.addEventListener('click', nextOpening);
+  slowButton.addEventListener('click', () => setSpeed('slowed'));
+  realButton.addEventListener('click', () => setSpeed('real'));
+
+  // Pre-warm through 2 full openings so frame 1 lands right as the matching 0.5x2 in slits align & neutrons fall
+  const PREWARM_T = openingTime(2) + 0.006;
+
+  function start() {
+    resetSim(-0.3);
+    advance(PREWARM_T);
+    figure.hidden = false;
+    layout();
+    if (reduced.matches) {
+      setPlaying(false);
+    } else {
+      setPlaying(true);
+    }
+  }
+
+  let resizeTimer = 0;
+  addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(layout, 80);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && playing) lastWall = performance.now();
+  });
+
+  // ===== Section 2: Interactive 1 m/s Speed Reconstruction & 3D Forward Replay Lab =====
+  (function initSpectrumInference() {
+    const data = window.SPECTRUM_INFER;
+    const delaySvg = $('infer-delay-svg');
+    const speedSvg = $('infer-speed-svg');
+    const cutCanvas = $('infer-cutaway');
+    const cutCap = $('infer-cutaway-cap');
+    const replayBtn = $('infer-replay');
+    const btns = [...document.querySelectorAll('#infer-sec [data-dir]')];
+    const tableRows = [...document.querySelectorAll('#infer-sec [data-row-dir]')];
+    const fitBadge = $('infer-fit-badge');
+    const meanBadge = $('infer-mean-badge');
+    const verdictText = $('infer-verdict-text');
+    const mEarly = $('infer-m-early');
+    const mMean = $('infer-m-mean');
+    const mLoss = $('infer-m-loss');
+    if (!data || !delaySvg || !speedSvg || !btns.length) return;
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const el = (tag, attrs = {}, text = null) => {
+      const n = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+      if (text !== null) n.textContent = text;
+      return n;
+    };
+
+    const H_STUB = data.hStubM || 0.0425;
+    const T_HALF = 0.0127; // matching 0.5-in slits at 1 m/s -> 25.4 ms full base, 12.7 ms FWHM
+    const COS30 = Math.cos(30 * Math.PI / 180);
+    const SIN20 = Math.sin(20 * Math.PI / 180);
+
+    const META = {
+      iso: {
+        name: 'All directions',
+        color: '#8ee0c4',
+        fill: 'rgba(142, 224, 196, 0.24)',
+        verdict: (m, earlyCnt) => `<strong>All directions (isotropic gas):</strong> Neutrons enter at every angle, so steep ones land early and shallow ones land late. Replaying 3,000 fresh neutrons from this speed distribution (mean ${m.meanV.toFixed(1)} m/s; 90% count-noise range ${m.meanLo90.toFixed(1)} to ${m.meanHi90.toFixed(1)} m/s) gives ${earlyCnt.toLocaleString()} early hits (≤ 130 ms) against ${data.earlyObs.toLocaleString()} in the simulated target.`
+      },
+      vert: {
+        name: 'Mostly vertical',
+        color: '#ffb45c',
+        fill: 'rgba(255, 180, 92, 0.24)',
+        verdict: (m, earlyCnt) => `<strong>Mostly vertical (within 30° of down):</strong> When neutrons head almost straight down, the same arrival times imply much slower speeds (mean ${m.meanV.toFixed(1)} m/s; 90% count-noise range ${m.meanLo90.toFixed(1)} to ${m.meanHi90.toFixed(1)} m/s). Replaying 3,000 fresh neutrons still gives ${earlyCnt.toLocaleString()} early hits and reproduces the same simulated histogram within count noise, so arrival times alone cannot separate these two models.`
+      },
+      horiz: {
+        name: 'Mostly horizontal',
+        color: '#ff8d78',
+        fill: 'rgba(255, 141, 120, 0.24)',
+        verdict: (m, earlyCnt, lossPct) => `<strong>Mostly horizontal (within 20° of horizontal):</strong> Ruled out by the early arrivals and steel-wall physics. Even at 6 m/s total speed, a 20° angle gives at most ~2 m/s downward (~170 ms fall), so neutrons cannot land by 130 ms. Pushing sideways speeds past ~6 m/s drives wall-normal impacts above stainless steel’s ~189 neV reflection barrier, so ${Math.round(lossPct)}% penetrate the drop-tube walls instead of bouncing, and 3,000 surviving hits still give <strong>${earlyCnt}</strong> of ${data.earlyObs.toLocaleString()} early hits (≤ 130 ms).`
+      }
+    };
+
+    // Deterministic seeded PRNG for reproducible initial track snapshots & live replay
+    function makeRng(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (s + 0x6D2B79F5) >>> 0;
+        let a = Math.imul(s ^ (s >>> 15), s | 1);
+        a ^= a + Math.imul(a ^ (a >>> 7), a | 61);
+        return ((a ^ (a >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Exact 3D forward Monte Carlo sampler matching build_spectrum.py & Section 1 geometry
+    function sampleOneNeutron3D(mode, cdf, rng) {
+      const edges = data.binEdges;
+      const maxVy = edges[edges.length - 1] * (mode === 'horiz' ? SIN20 : 1);
+      for (let guard = 0; guard < 200; guard++) {
+        const r = rng();
+        let bIdx = cdf.length - 1;
+        for (let i = 0; i < cdf.length; i++) {
+          if (r <= cdf[i]) { bIdx = i; break; }
+        }
+        const v = edges[bIdx] + rng() * (edges[bIdx + 1] - edges[bIdx]);
+        const u = mode === 'iso' ? rng() : mode === 'vert' ? COS30 + rng() * (1 - COS30) : rng() * SIN20;
+        const vyG = v * u;
+        if (rng() * maxVy > vyG) continue;
+
+        const vH = v * Math.sqrt(Math.max(0, 1 - u * u));
+        // Random entry point inside the 2.0 in x 0.5 in rectangular slit
+        const x0 = (2 * rng() - 1) * SLIT_HR, z0 = (2 * rng() - 1) * SLIT_HT;
+        const phi = rng() * 2 * Math.PI;
+        const vx = vH * Math.cos(phi), vz = vH * Math.sin(phi);
+
+        const vyS = Math.sqrt(vyG * vyG + 2 * g * H_STUB);
+        const tf = flightTime(vyS);
+        const b = vH > 1e-9 ? Math.abs(x0 * vz - z0 * vx) / vH : 0;
+        const dot = x0 * vx + z0 * vz;
+        const cVal = x0 * x0 + z0 * z0 - RT * RT;
+        const tWall = vH > 1e-9 ? (-dot + Math.sqrt(Math.max(0, dot * dot - vH * vH * cVal))) / (vH * vH) : 1e9;
+        const hitsWall = tWall < tf;
+        const chord = 2 * Math.sqrt(Math.max(1e-12, RT * RT - b * b));
+        const nBounces = hitsWall ? 1 + Math.floor(Math.max(0, tf - tWall) / Math.max(1e-9, chord / Math.max(vH, 1e-9))) : 0;
+        const vn = vH * Math.sqrt(Math.max(0, 1 - (b / RT) ** 2));
+        let lost = false;
+        if (nBounces > 0) {
+          if (vn >= V_WALL) {
+            lost = true;
+          } else {
+            const mu = Math.min(1, (2 * F_LOSS * vn) / Math.sqrt(V_WALL * V_WALL - vn * vn));
+            lost = rng() >= (1 - mu) ** nBounces;
+          }
+        }
+        const sShutter = (rng() - rng()) * T_HALF;
+        return {
+          v, u, vyG, vyS, vH, vx, vz, x0, z0, tf, tWall, lost,
+          tofMs: (tf + sShutter) * 1000
+        };
+      }
+      return null;
+    }
+
+    function buildCdf(pcts) {
+      const sum = pcts.reduce((a, b) => a + b, 0) || 1;
+      const out = [];
+      let acc = 0;
+      for (const p of pcts) { acc += p / sum; out.push(acc); }
+      return out;
+    }
+
+    // Build crisp 2D side-cutaway track sample (18 sampled neutrons) for immediate visual clarity
+    function buildCutawayTracks(mode, seed) {
+      const rng = makeRng(seed);
+      const cdf = buildCdf(data.models[mode].pct);
+      const tracks = [];
+      let attempts = 0;
+      while (tracks.length < 18 && attempts < 200) {
+        attempts++;
+        const tr = sampleOneNeutron3D(mode, cdf, rng);
+        if (!tr) continue;
+        tracks.push(tr);
+      }
+      return tracks;
+    }
+
+    function drawCutaway(mode, tracks, progress = 1) {
+      if (!cutCanvas) return;
+      const W = 196, H = 132;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (cutCanvas.width !== Math.round(W * dpr) || cutCanvas.height !== Math.round(H * dpr)) {
+        cutCanvas.width = Math.round(W * dpr);
+        cutCanvas.height = Math.round(H * dpr);
+      }
+      const ctx = cutCanvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#07151a';
+      ctx.fillRect(0, 0, W, H);
+
+      const meta = META[mode];
+      // Side cutaway coordinates: horizontal pipe y=10..34, stub y=34..46, shutter y=46, drop tube y=46..118, detector y=118
+      const cx = W / 2;
+      const pipeY0 = 10, pipeY1 = 34;
+      const stubW = 30;
+      const shutterY = 46;
+      const tubeHalf = 22;
+      const detY = 118;
+
+      // Interior fills
+      ctx.fillStyle = '#102c35';
+      ctx.fillRect(8, pipeY0, W - 16, pipeY1 - pipeY0);
+      ctx.fillRect(cx - stubW / 2, pipeY1, stubW, shutterY - pipeY1);
+      ctx.fillRect(cx - tubeHalf, shutterY, tubeHalf * 2, detY - shutterY);
+
+      // Steel pipe & drop-tube walls
+      ctx.strokeStyle = '#6c9198';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(8, pipeY0); ctx.lineTo(W - 8, pipeY0);
+      ctx.moveTo(8, pipeY1); ctx.lineTo(cx - stubW / 2, pipeY1); ctx.lineTo(cx - stubW / 2, shutterY);
+      ctx.moveTo(W - 8, pipeY1); ctx.lineTo(cx + stubW / 2, pipeY1); ctx.lineTo(cx + stubW / 2, shutterY);
+      ctx.moveTo(cx - tubeHalf, shutterY); ctx.lineTo(cx - tubeHalf, detY);
+      ctx.moveTo(cx + tubeHalf, shutterY); ctx.lineTo(cx + tubeHalf, detY);
+      ctx.stroke();
+
+      // Shutter opening bar
+      ctx.strokeStyle = '#ffd27a';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([3, 2]);
+      ctx.beginPath();
+      ctx.moveTo(cx - 10, shutterY); ctx.lineTo(cx + 10, shutterY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Detector bar
+      ctx.fillStyle = '#d6efb0';
+      ctx.fillRect(cx - tubeHalf - 1, detY, tubeHalf * 2 + 2, 4);
+
+      // Draw sampled neutron tracks using true physical pitch angles inside pipe + stub + drop tube
+      const maxShow = Math.max(3, Math.floor(tracks.length * progress));
+      const pxPerM_y = (detY - shutterY) / DROP;
+      const pxPerM_x = tubeHalf / RT;
+
+      for (let k = 0; k < maxShow; k++) {
+        const tr = tracks[k];
+        const dirSign = (k % 2 === 0 ? 1 : -1);
+        const vxVis = dirSign * Math.max(Math.abs(tr.vx), tr.vH * 0.72);
+        const sx = cx + (tr.x0 / SLIT_HR) * 11;
+
+        // Approach track inside pipe following true guide pitch angle (vyG / |vxVis|)
+        const stubTopX = Math.max(cx - stubW / 2 + 2, Math.min(cx + stubW / 2 - 2, sx - Math.sign(vxVis || 1) * Math.min(8, (Math.abs(vxVis) / Math.max(0.4, tr.vyS)) * 6)));
+        const pipeLen = 28;
+        const speed2d = Math.hypot(vxVis, tr.vyG) || 1;
+        const dxPipe = -(vxVis / speed2d) * pipeLen;
+        const dyPipe = -(tr.vyG / speed2d) * pipeLen;
+        const ax = Math.max(12, Math.min(W - 12, stubTopX + dxPipe));
+        const ay = Math.max(pipeY0 + 2, Math.min(pipeY1 - 2, pipeY1 - 3 + dyPipe));
+        ctx.strokeStyle = tr.lost ? 'rgba(255, 118, 96, 0.45)' : `${meta.color}66`;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(stubTopX, pipeY1);
+        ctx.lineTo(sx, shutterY);
+        ctx.stroke();
+
+        // Drop-tube trajectory (exact gravity y(t) + reflections or steel-wall escape!)
+        ctx.beginPath();
+        let xM = tr.x0;
+        let vxM = vxVis;
+        const tEnd = tr.lost ? Math.min(tr.tf, Math.max(0.008, (RT - Math.abs(xM)) / Math.max(0.5, Math.abs(vxM)))) : tr.tf;
+        const steps = 22;
+        ctx.moveTo(cx + xM * pxPerM_x, shutterY);
+        for (let s = 1; s <= steps; s++) {
+          const tt = (tEnd * s) / steps;
+          const dtStep = tEnd / steps;
+          xM += vxM * dtStep;
+          if (!tr.lost) {
+            if (xM > RT) { xM = 2 * RT - xM; vxM = -vxM; }
+            else if (xM < -RT) { xM = -2 * RT - xM; vxM = -vxM; }
+          }
+          const yM = tr.vyS * tt + 0.5 * g * tt * tt;
+          const pxX = cx + xM * pxPerM_x;
+          const pxY = Math.min(detY, shutterY + yM * pxPerM_y);
+          ctx.lineTo(pxX, pxY);
+        }
+        if (tr.lost) {
+          const escY = Math.min(detY - 4, shutterY + (tr.vyS * tEnd + 0.5 * g * tEnd * tEnd) * pxPerM_y);
+          const side = Math.sign(vxVis || 1);
+          const wallEdgeX = cx + side * tubeHalf;
+          ctx.lineTo(wallEdgeX + side * 15, escY + 5);
+          ctx.strokeStyle = 'rgba(255, 118, 96, 0.68)';
+          ctx.lineWidth = 1.15;
+          ctx.stroke();
+          ctx.fillStyle = '#ff7b66';
+          ctx.beginPath();
+          ctx.arc(wallEdgeX, escY, 2.3, 0, 2 * Math.PI);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = meta.color;
+          ctx.globalAlpha = 0.56;
+          ctx.lineWidth = 1.15;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // Crisp micro-labels placed clear of all wall-escape tracks
+      ctx.font = '600 8.5px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = '#9ec4c5';
+      ctx.textAlign = 'left';
+      ctx.fillText('Pipe', 11, 20);
+      ctx.fillStyle = '#ffd27a';
+      ctx.textAlign = 'right';
+      ctx.fillText('Shutter', cx - stubW / 2 - 6, pipeY1 + 10);
+      ctx.fillStyle = '#d6efb0';
+      ctx.textAlign = 'center';
+      ctx.fillText('Detector', cx, H - 3);
+      if (mode === 'horiz') {
+        ctx.fillStyle = '#ff9d8c';
+        ctx.textAlign = 'left';
+        ctx.fillText('Escapes', cx + tubeHalf + 6, 86);
+        ctx.fillText('steel wall', cx + tubeHalf + 6, 96);
+      }
+    }
+
+    function drawDelayChart(mode, replayHist, nSampled, earlyReplay) {
+      delaySvg.textContent = '';
+      const W = 460, H = 276;
+      const L = 46, R = 14, T = 24, B = 42;
+      const pw = W - L - R, ph = H - T - B;
+      const tMin = -28, tMax = 285;
+      const tx = ms => L + ((ms - tMin) / (tMax - tMin)) * pw;
+
+      const mData = data.models[mode];
+      const meta = META[mode];
+      const peakRep = Math.max(...replayHist, ...data.counts);
+      const cMax = mData.fits ? 220 : Math.max(220, Math.ceil((peakRep * 1.15) / 50) * 50);
+      const ticks = cMax <= 220 ? [0, 50, 100, 150, 200] : [0, 100, 200, 300];
+      const cy = val => T + ph - (Math.min(val, cMax) / cMax) * ph;
+      const sBase = cy(0);
+
+      delaySvg.appendChild(el('rect', { width: W, height: H, rx: 6, fill: '#08181d' }));
+
+      // Horizontal gridlines & count ticks
+      for (const tick of ticks) {
+        const y = cy(tick);
+        delaySvg.appendChild(el('line', {
+          x1: L, y1: y.toFixed(1), x2: L + pw, y2: y.toFixed(1),
+          stroke: tick === 0 ? '#4e757c' : '#1b3940', 'stroke-width': tick === 0 ? 1.2 : 1
+        }));
+        delaySvg.appendChild(el('text', {
+          x: L - 6, y: (y + 3.2).toFixed(1), 'text-anchor': 'end',
+          fill: '#9ec4c5', 'font-size': 9.8, 'font-family': 'Consolas,monospace'
+        }, String(tick)));
+      }
+
+      // Highlight unexplained early region (60-130 ms) when horiz fails!
+      if (!mData.fits) {
+        const xE0 = tx(55), xE1 = tx(132.5);
+        delaySvg.appendChild(el('rect', {
+          x: xE0.toFixed(1), y: T, width: (xE1 - xE0).toFixed(1), height: ph,
+          fill: 'rgba(255, 118, 96, 0.11)'
+        }));
+        delaySvg.appendChild(el('line', {
+          x1: xE1.toFixed(1), y1: T, x2: xE1.toFixed(1), y2: T + ph,
+          stroke: 'rgba(255, 141, 120, 0.65)', 'stroke-width': 1.1, 'stroke-dasharray': '3 3'
+        }));
+        delaySvg.appendChild(el('text', {
+          x: ((xE0 + xE1) / 2).toFixed(1), y: (T + 14).toFixed(1), 'text-anchor': 'middle',
+          fill: '#ffb3a4', 'font-size': 9.3, 'font-weight': 700, 'font-family': 'system-ui,sans-serif'
+        }, 'Unexplained early hits'));
+        delaySvg.appendChild(el('text', {
+          x: ((xE0 + xE1) / 2).toFixed(1), y: (T + 26).toFixed(1), 'text-anchor': 'middle',
+          fill: '#ffb3a4', 'font-size': 9.1, 'font-family': 'system-ui,sans-serif'
+        }, `(${earlyReplay} of ${data.earlyObs.toLocaleString()} ≤ 130 ms)`));
+      }
+
+      // ~25 ms total shutter open window triangle centered at 0 ms (+/- 12.7 ms)
+      const sPeak = T + ph * 0.54;
+      delaySvg.appendChild(el('polygon', {
+        points: `${tx(-12.7).toFixed(1)},${sBase.toFixed(1)} ${tx(0).toFixed(1)},${sPeak.toFixed(1)} ${tx(12.7).toFixed(1)},${sBase.toFixed(1)}`,
+        fill: 'rgba(255, 210, 122, 0.24)', stroke: '#ffd27a', 'stroke-width': 1.2
+      }));
+      delaySvg.appendChild(el('text', {
+        x: tx(0).toFixed(1), y: (sPeak - 18).toFixed(1), 'text-anchor': 'middle',
+        fill: '#ffd27a', 'font-size': 9.6, 'font-weight': 700, 'font-family': 'system-ui,sans-serif'
+      }, 'Shutter'));
+      delaySvg.appendChild(el('text', {
+        x: tx(0).toFixed(1), y: (sPeak - 6).toFixed(1), 'text-anchor': 'middle',
+        fill: '#ffd27a', 'font-size': 8.8, 'font-family': 'system-ui,sans-serif'
+      }, '(~13 ms FWHM)'));
+
+      // Earliest wall-confined arrival guide (~78.6 ms for 6.01 m/s straight down from pipe floor)
+      if (mData.fits) {
+        const xWall = tx(data.tauWallMs);
+        delaySvg.appendChild(el('line', {
+          x1: xWall.toFixed(1), y1: T, x2: xWall.toFixed(1), y2: T + ph,
+          stroke: '#6c999c', 'stroke-width': 1.1, 'stroke-dasharray': '3 3'
+        }));
+        delaySvg.appendChild(el('text', {
+          x: (xWall + 4).toFixed(1), y: (T + 11).toFixed(1), fill: '#9ec4c5',
+          'font-size': 9.2, 'font-family': 'system-ui,sans-serif'
+        }, '~79 ms (6 m/s)'));
+      }
+
+      // Fixed 3,000 observed 3D detections (cyan bars + dots)
+      const barW = Math.max(2, (data.dtMs / (tMax - tMin)) * pw - 0.8);
+      for (let i = 0; i < data.tausMs.length; i++) {
+        const c = data.counts[i];
+        if (c <= 0) continue;
+        const cx = tx(data.tausMs[i]);
+        const y = cy(c);
+        delaySvg.appendChild(el('rect', {
+          x: (cx - barW / 2).toFixed(1), y: y.toFixed(1),
+          width: barW.toFixed(1), height: Math.max(0.5, sBase - y).toFixed(1),
+          fill: 'rgba(143, 227, 220, 0.24)'
+        }));
+        delaySvg.appendChild(el('circle', {
+          cx: cx.toFixed(1), cy: y.toFixed(1), r: 1.8,
+          fill: '#9aece5', opacity: '0.88'
+        }));
+      }
+
+      // Active model's 3,000-neutron 3D FORWARD-SAMPLED step histogram!
+      const halfDt = data.dtMs / 2;
+      const segs = [`M${tx(data.tausMs[0] - halfDt).toFixed(1)},${sBase.toFixed(1)}`];
+      for (let i = 0; i < data.tausMs.length; i++) {
+        const x0 = tx(data.tausMs[i] - halfDt).toFixed(1);
+        const x1 = tx(data.tausMs[i] + halfDt).toFixed(1);
+        const y = cy(replayHist[i]).toFixed(1);
+        segs.push(`L${x0},${y}`, `L${x1},${y}`);
+      }
+      segs.push(`L${tx(data.tausMs[data.tausMs.length - 1] + halfDt).toFixed(1)},${sBase.toFixed(1)}`);
+      const stepD = segs.join(' ');
+      if (!mData.fits) {
+        delaySvg.appendChild(el('path', { d: `${stepD} Z`, fill: 'rgba(255, 141, 120, 0.22)' }));
+      }
+      delaySvg.appendChild(el('path', {
+        d: stepD, fill: 'none', stroke: '#08181d', 'stroke-width': 3.6, opacity: '0.68'
+      }));
+      delaySvg.appendChild(el('path', {
+        d: stepD, fill: 'none', stroke: meta.color, 'stroke-width': 2.2
+      }));
+
+      // Compact upper-right legend
+      const lx = L + pw - 156, ly = T + 16;
+      delaySvg.appendChild(el('rect', {
+        x: lx - 6, y: ly - 10, width: 160, height: 35, rx: 5,
+        fill: 'rgba(8, 24, 29, 0.92)', stroke: '#25484f', 'stroke-width': 1
+      }));
+      delaySvg.appendChild(el('rect', { x: lx + 1, y: ly - 5, width: 7, height: 9, fill: 'rgba(143, 227, 220, 0.45)' }));
+      delaySvg.appendChild(el('circle', { cx: lx + 4.5, cy: ly - 4, r: 2, fill: '#9aece5' }));
+      delaySvg.appendChild(el('text', {
+        x: lx + 13, y: ly + 3.2, fill: '#cde3e0', 'font-size': 9.4, 'font-family': 'system-ui,sans-serif'
+      }, `Target (${data.nObs.toLocaleString()} sim)`));
+      delaySvg.appendChild(el('line', {
+        x1: lx, y1: ly + 15.5, x2: lx + 9, y2: ly + 15.5, stroke: meta.color, 'stroke-width': 2.3
+      }));
+      delaySvg.appendChild(el('text', {
+        x: lx + 13, y: ly + 19, fill: meta.color, 'font-size': 9.4, 'font-weight': 600, 'font-family': 'system-ui,sans-serif'
+      }, `3D replay (${nSampled.toLocaleString()} hits)`));
+
+      // X-axis ticks & title
+      for (const ms of [0, 50, 100, 150, 200, 250]) {
+        const x = tx(ms);
+        delaySvg.appendChild(el('line', { x1: x.toFixed(1), y1: T + ph, x2: x.toFixed(1), y2: T + ph + 4, stroke: '#60868d' }));
+        delaySvg.appendChild(el('text', {
+          x: x.toFixed(1), y: T + ph + 16, 'text-anchor': 'middle',
+          fill: '#b7d2d0', 'font-size': 10.3, 'font-family': 'Consolas,monospace'
+        }, String(ms)));
+      }
+      delaySvg.appendChild(el('text', {
+        x: (L + pw / 2).toFixed(1), y: H - 7, 'text-anchor': 'middle',
+        fill: '#b7d2d0', 'font-size': 10.6, 'font-family': 'system-ui,sans-serif'
+      }, 'Arrival delay after shutter opens (ms)'));
+
+      // Y-axis title
+      delaySvg.appendChild(el('text', {
+        x: 13, y: (T + ph / 2).toFixed(1), transform: `rotate(-90 13 ${(T + ph / 2).toFixed(1)})`,
+        'text-anchor': 'middle', fill: '#b7d2d0', 'font-size': 10.1, 'font-family': 'system-ui,sans-serif'
+      }, 'Hits / 5 ms bin'));
+    }
+
+    function drawSpeedChart(mode) {
+      speedSvg.textContent = '';
+      const W = 460, H = 276;
+      const L = 46, R = 14, T = 28, B = 42;
+      const pw = W - L - R, ph = H - T - B;
+      const edges = data.binEdges;
+      const vMin = edges[0], vMax = edges[edges.length - 1];
+      const vx = v => L + ((v - vMin) / (vMax - vMin)) * pw;
+      const mActive = data.models[mode];
+      const yMax = mActive.fits ? 62 : 106;
+      const yTicks = mActive.fits ? [0, 20, 40, 60] : [0, 25, 50, 75, 100];
+      const fy = pct => T + ph - (Math.min(pct, yMax) / yMax) * ph;
+      const base = fy(0);
+
+      speedSvg.appendChild(el('rect', { width: W, height: H, rx: 6, fill: '#08181d' }));
+
+      // Shaded "above steel wall cutoff" zone (6.01 .. 7.0 m/s)
+      const xWall = vx(data.vWall);
+      speedSvg.appendChild(el('rect', {
+        x: xWall.toFixed(1), y: T, width: (L + pw - xWall).toFixed(1), height: ph,
+        fill: 'rgba(255, 141, 120, 0.14)'
+      }));
+
+      // Horizontal gridlines & percentage ticks
+      for (const tick of yTicks) {
+        const y = fy(tick);
+        speedSvg.appendChild(el('line', {
+          x1: L, y1: y.toFixed(1), x2: L + pw, y2: y.toFixed(1),
+          stroke: tick === 0 ? '#4e757c' : '#1b3940', 'stroke-width': tick === 0 ? 1.2 : 1
+        }));
+        speedSvg.appendChild(el('text', {
+          x: L - 6, y: (y + 3.2).toFixed(1), 'text-anchor': 'end',
+          fill: '#9ec4c5', 'font-size': 9.8, 'font-family': 'Consolas,monospace'
+        }, `${tick}%`));
+      }
+
+      // Vertical dashed steel wall limit line (6.01 m/s · ~189 neV Fermi potential)
+      speedSvg.appendChild(el('line', {
+        x1: xWall.toFixed(1), y1: T - 4, x2: xWall.toFixed(1), y2: T + ph,
+        stroke: '#ff9d8c', 'stroke-width': 1.4, 'stroke-dasharray': '4 3'
+      }));
+      speedSvg.appendChild(el('text', {
+        x: (xWall - 6).toFixed(1), y: T - 10, 'text-anchor': 'end',
+        fill: '#ffb3a4', 'font-size': 9.8, 'font-weight': 700, 'font-family': 'system-ui,sans-serif'
+      }, 'Steel wall limit (~6 m/s normal · 189 neV)'));
+      const escLabY = mActive.fits ? T + 15 : T + 34;
+      speedSvg.appendChild(el('text', {
+        x: ((xWall + L + pw) / 2).toFixed(1), y: escLabY, 'text-anchor': 'middle',
+        fill: '#ffb3a4', 'font-size': 9.2, 'font-weight': 600, 'font-family': 'system-ui,sans-serif'
+      }, 'Past wall'));
+      speedSvg.appendChild(el('text', {
+        x: ((xWall + L + pw) / 2).toFixed(1), y: escLabY + 12, 'text-anchor': 'middle',
+        fill: '#ffb3a4', 'font-size': 9.2, 'font-weight': 600, 'font-family': 'system-ui,sans-serif'
+      }, 'limit'));
+
+      function stepPath(pcts) {
+        const segs = [`M${vx(edges[0]).toFixed(1)},${base.toFixed(1)}`];
+        for (let i = 0; i < pcts.length; i++) {
+          const x0 = vx(edges[i]).toFixed(1);
+          const x1 = vx(edges[i + 1]).toFixed(1);
+          const y = fy(pcts[i]).toFixed(1);
+          segs.push(`L${x0},${y}`, `L${x1},${y}`);
+        }
+        segs.push(`L${vx(vMax).toFixed(1)},${base.toFixed(1)}`);
+        return segs.join(' ');
+      }
+
+      // Compare consistent models together; show horiz when selected so the y-axis stays sharp for iso/vert
+      const toDraw = mActive.fits
+        ? ['vert', 'iso'].filter(k => k !== mode).concat([mode])
+        : ['vert', 'iso', 'horiz'];
+
+      for (const k of toDraw) {
+        const m = data.models[k];
+        const meta = META[k];
+        const active = k === mode;
+        const dPath = stepPath(m.pct);
+        if (active) {
+          speedSvg.appendChild(el('path', { d: `${dPath} Z`, fill: meta.fill }));
+          for (let i = 1; i < edges.length - 1; i++) {
+            const topPct = Math.min(m.pct[i - 1], m.pct[i]);
+            if (topPct > 0.5) {
+              speedSvg.appendChild(el('line', {
+                x1: vx(edges[i]).toFixed(1), y1: fy(topPct).toFixed(1),
+                x2: vx(edges[i]).toFixed(1), y2: base.toFixed(1),
+                stroke: meta.color, 'stroke-width': 0.8, opacity: '0.28'
+              }));
+            }
+          }
+          speedSvg.appendChild(el('path', {
+            d: dPath, fill: 'none', stroke: meta.color, 'stroke-width': 2.5
+          }));
+
+          // Draw 90% count-uncertainty bars ONLY for consistent models (never fake CIs on a falsified model!)
+          if (m.fits) {
+            for (let i = 0; i < m.pct.length; i++) {
+              const xc = vx(0.5 * (edges[i] + edges[i + 1]));
+              const yLo = fy(m.lo90[i]);
+              const yHi = fy(m.hi90[i]);
+              const yVal = fy(m.pct[i]);
+              if (yLo - yHi >= 1.2) {
+                speedSvg.appendChild(el('line', {
+                  x1: xc.toFixed(1), y1: yHi.toFixed(1), x2: xc.toFixed(1), y2: yLo.toFixed(1),
+                  stroke: '#08181d', 'stroke-width': 3.2, opacity: '0.7'
+                }));
+                speedSvg.appendChild(el('line', {
+                  x1: xc.toFixed(1), y1: yHi.toFixed(1), x2: xc.toFixed(1), y2: yLo.toFixed(1),
+                  stroke: '#f4f8f5', 'stroke-width': 1.5
+                }));
+                for (const yc of [yHi, yLo]) {
+                  speedSvg.appendChild(el('line', {
+                    x1: (xc - 4.2).toFixed(1), y1: yc.toFixed(1),
+                    x2: (xc + 4.2).toFixed(1), y2: yc.toFixed(1),
+                    stroke: '#f4f8f5', 'stroke-width': 1.4
+                  }));
+                }
+              }
+              speedSvg.appendChild(el('circle', {
+                cx: xc.toFixed(1), cy: yVal.toFixed(1), r: 3.1,
+                fill: meta.color, stroke: '#08181d', 'stroke-width': 1.1
+              }));
+            }
+          } else {
+            // Clear physical explanation right on the rejected chart
+            speedSvg.appendChild(el('rect', {
+              x: L + 8, y: T + 68, width: 280, height: 42, rx: 6,
+              fill: 'rgba(34, 15, 16, 0.90)', stroke: 'rgba(255, 141, 120, 0.55)', 'stroke-width': 1
+            }));
+            speedSvg.appendChild(el('text', {
+              x: L + 18, y: T + 85, fill: '#ffb3a4',
+              'font-size': 10.1, 'font-weight': 700, 'font-family': 'system-ui,sans-serif'
+            }, 'Model ruled out by early arrivals'));
+            speedSvg.appendChild(el('text', {
+              x: L + 18, y: T + 100, fill: '#e8c4be',
+              'font-size': 9.4, 'font-family': 'system-ui,sans-serif'
+            }, 'Jammed past ~6 m/s; faster horizontal hits escape steel walls'));
+          }
+        } else {
+          speedSvg.appendChild(el('path', {
+            d: dPath, fill: 'none', stroke: meta.color, 'stroke-width': 1.45,
+            'stroke-dasharray': '4 3', opacity: '0.62'
+          }));
+        }
+      }
+
+      // Compact top-left legend
+      const lx = L + 8, ly = T + 11;
+      const legH = mActive.fits ? 50 : 50;
+      speedSvg.appendChild(el('rect', {
+        x: lx - 4, y: ly - 8, width: 176, height: legH, rx: 5,
+        fill: 'rgba(8, 24, 29, 0.92)', stroke: '#25484f', 'stroke-width': 1
+      }));
+      const legList = mActive.fits ? ['iso', 'vert'] : ['iso', 'vert', 'horiz'];
+      legList.forEach((k, idx) => {
+        const y = ly + idx * 14;
+        const active = k === mode;
+        const m = data.models[k];
+        const txt = m.fits ? `${META[k].name} (${m.meanV.toFixed(1)} m/s)` : `${META[k].name} (fails fit)`;
+        speedSvg.appendChild(el('line', {
+          x1: lx + 2, y1: y, x2: lx + 16, y2: y,
+          stroke: META[k].color, 'stroke-width': active ? 2.5 : 1.5,
+          'stroke-dasharray': active ? '' : '3 2', opacity: active ? '1' : '0.72'
+        }));
+        speedSvg.appendChild(el('text', {
+          x: lx + 22, y: y + 3.4, fill: active ? META[k].color : '#a7c5c4',
+          'font-size': 9.6, 'font-weight': active ? 700 : 500, 'font-family': 'system-ui,sans-serif'
+        }, txt));
+      });
+      if (mActive.fits) {
+        const uy = ly + 30.5;
+        speedSvg.appendChild(el('line', { x1: lx + 9, y1: uy - 4.5, x2: lx + 9, y2: uy + 4.5, stroke: '#f4f8f5', 'stroke-width': 1.4 }));
+        speedSvg.appendChild(el('line', { x1: lx + 5.5, y1: uy - 4.5, x2: lx + 12.5, y2: uy - 4.5, stroke: '#f4f8f5', 'stroke-width': 1.2 }));
+        speedSvg.appendChild(el('line', { x1: lx + 5.5, y1: uy + 4.5, x2: lx + 12.5, y2: uy + 4.5, stroke: '#f4f8f5', 'stroke-width': 1.2 }));
+        speedSvg.appendChild(el('text', {
+          x: lx + 22, y: uy + 3.3, fill: '#cde3e0',
+          'font-size': 9.4, 'font-family': 'system-ui,sans-serif'
+        }, '90% count-noise bar'));
+      }
+
+      // X-axis ticks (0..7 m/s) & title
+      for (const v of edges) {
+        const x = vx(v);
+        speedSvg.appendChild(el('line', { x1: x.toFixed(1), y1: T + ph, x2: x.toFixed(1), y2: T + ph + 4, stroke: '#60868d' }));
+        speedSvg.appendChild(el('text', {
+          x: x.toFixed(1), y: T + ph + 16, 'text-anchor': 'middle',
+          fill: '#b7d2d0', 'font-size': 10.5, 'font-family': 'Consolas,monospace'
+        }, String(v)));
+      }
+      speedSvg.appendChild(el('text', {
+        x: (L + pw / 2).toFixed(1), y: H - 7, 'text-anchor': 'middle',
+        fill: '#b7d2d0', 'font-size': 10.6, 'font-family': 'system-ui,sans-serif'
+      }, 'Reconstructed total neutron speed in pipe (m/s)'));
+
+      // Y-axis title
+      speedSvg.appendChild(el('text', {
+        x: 13, y: (T + ph / 2).toFixed(1), transform: `rotate(-90 13 ${(T + ph / 2).toFixed(1)})`,
+        'text-anchor': 'middle', fill: '#b7d2d0', 'font-size': 10.1, 'font-family': 'system-ui,sans-serif'
+      }, 'Share per 1 m/s bin (%)'));
+    }
+
+    let activeDir = 'iso';
+    let replayRaf = 0;
+    let replaySeedCounter = 1;
+
+    function updateReadouts(mode, earlyCnt, lossPct, nSampled) {
+      const m = data.models[mode];
+      const meta = META[mode];
+      if (fitBadge) {
+        fitBadge.dataset.fits = String(m.fits);
+        fitBadge.textContent = m.fits
+          ? `Replay fits target (${nSampled.toLocaleString()} hits)`
+          : `Fails early hits (${earlyCnt} / ${data.earlyObs.toLocaleString()})`;
+      }
+      if (meanBadge) {
+        meanBadge.dataset.dir = mode;
+        meanBadge.textContent = m.fits
+          ? `Mean: ${m.meanV.toFixed(1)} m/s (count noise ${m.meanLo90.toFixed(1)}–${m.meanHi90.toFixed(1)})`
+          : 'Rejected · Past wall limit';
+      }
+      if (verdictText) verdictText.innerHTML = meta.verdict(m, earlyCnt, lossPct);
+      if (mEarly) {
+        mEarly.textContent = m.fits
+          ? `${earlyCnt.toLocaleString()} vs. ${data.earlyObs.toLocaleString()} target`
+          : `${earlyCnt} vs. ${data.earlyObs.toLocaleString()} target`;
+      }
+      if (mMean) {
+        mMean.textContent = m.fits
+          ? `${m.meanV.toFixed(1)} m/s (${m.meanLo90.toFixed(1)}–${m.meanHi90.toFixed(1)})`
+          : 'Rejected (> 6 m/s wall)';
+      }
+      if (mLoss) {
+        mLoss.textContent = lossPct < 5 ? `${lossPct.toFixed(1)}%` : `${Math.round(lossPct)}% past barrier`;
+      }
+      if (cutCap) {
+        cutCap.textContent = lossPct < 5
+          ? `3D tracks · ~${lossPct.toFixed(1)}% wall loss`
+          : `3D tracks · ${Math.round(lossPct)}% penetrate wall`;
+      }
+    }
+
+    function setDir(mode) {
+      cancelAnimationFrame(replayRaf);
+      activeDir = mode;
+      btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.dir === mode)));
+      tableRows.forEach(r => r.classList.toggle('is-active', r.dataset.rowDir === mode));
+      const m = data.models[mode];
+      const tracks = buildCutawayTracks(mode, SEED + (mode === 'iso' ? 11 : mode === 'vert' ? 22 : 33));
+      drawDelayChart(mode, m.cReplay, data.nObs, m.earlyReplay);
+      drawSpeedChart(mode);
+      drawCutaway(mode, tracks, 1);
+      updateReadouts(mode, m.earlyReplay, m.wallLossPct, data.nObs);
+    }
+
+    function runLiveReplay() {
+      cancelAnimationFrame(replayRaf);
+      const mode = activeDir;
+      const m = data.models[mode];
+      const rng = makeRng(SEED + 500 + (replaySeedCounter++) * 97);
+      const cdf = buildCdf(m.pct);
+      const liveHist = new Array(data.tausMs.length).fill(0);
+      const tracks = buildCutawayTracks(mode, SEED + 900 + replaySeedCounter * 53);
+      const t0Ms = data.tausMs[0] - data.dtMs / 2;
+      let detected = 0, lost = 0, earlyCnt = 0;
+
+      function sampleBatch(count) {
+        let safety = 0;
+        let got = 0;
+        while (got < count && detected < data.nObs && safety < count * 25) {
+          safety++;
+          const tr = sampleOneNeutron3D(mode, cdf, rng);
+          if (!tr) continue;
+          if (tr.lost) {
+            lost++;
+            continue;
+          }
+          detected++;
+          got++;
+          if (tr.tofMs <= 130.1) earlyCnt++;
+          const idx = Math.floor((tr.tofMs - t0Ms) / data.dtMs);
+          if (idx >= 0 && idx < liveHist.length) liveHist[idx]++;
+        }
+      }
+
+      if (reduced.matches) {
+        sampleBatch(data.nObs);
+        const lossPct = 100 * lost / Math.max(1, detected + lost);
+        drawDelayChart(mode, liveHist, detected, earlyCnt);
+        drawCutaway(mode, tracks, 1);
+        updateReadouts(mode, earlyCnt, lossPct, detected);
+        return;
+      }
+
+      const step = () => {
+        sampleBatch(100);
+        const lossPct = 100 * lost / Math.max(1, detected + lost);
+        const prog = detected / data.nObs;
+        drawDelayChart(mode, liveHist, detected, earlyCnt);
+        drawCutaway(mode, tracks, prog);
+        updateReadouts(mode, earlyCnt, lossPct, detected);
+        if (detected < data.nObs) {
+          replayRaf = requestAnimationFrame(step);
+        }
+      };
+      replayRaf = requestAnimationFrame(step);
+    }
+
+    btns.forEach(b => b.addEventListener('click', () => setDir(b.dataset.dir)));
+    tableRows.forEach(r => r.addEventListener('click', () => setDir(r.dataset.rowDir)));
+    if (replayBtn) replayBtn.addEventListener('click', runLiveReplay);
+    setDir('iso');
+  })();
+
+  // ===== Section 3: Interactive Tie Replay (3.5 m/s vs 4.7 m/s landing at 110 ms) =====
+  (function initTieReplay() {
+    const btn = $('tie-replay');
+    const clockOut = $('tie-clock');
+    const shutter = $('tie-shutter');
+    const dotSlow = $('tie-dot-slow');
+    const dotFast = $('tie-dot-fast');
+    const barSlow = $('tie-bar-slow');
+    const barFast = $('tie-bar-fast');
+    const cursor = $('tie-cursor');
+    const badge = $('tie-badge');
+    if (!btn || !shutter) return;
+
+    const T_START = -0.020;       // -20 ms
+    const T_EARLY = -0.0127;      // -12.7 ms (start of ~25.4 ms window)
+    const T_LATE = 0.0127;        // +12.7 ms (end of window)
+    const T_FINISH = 0.110;       // 110 ms after shutter center
+    const V_SLOW = (DROP - 0.5 * g * (T_FINISH - T_EARLY) ** 2) / (T_FINISH - T_EARLY); // 3.5385 m/s
+    const V_FAST = (DROP - 0.5 * g * (T_FINISH - T_LATE) ** 2) / (T_FINISH - T_LATE);   // 4.7439 m/s
+
+    const X_MIN = 186, PX_PER_MS = 1.8; // x = 186 + (ms + 20) * 1.8
+    const msToX = ms => X_MIN + (ms + 20) * PX_PER_MS;
+    const Y_TOP = 69, Y_BOT = 235;
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+    let tieRaf = 0;
+
+    function drawTie(t, animating) {
+      const ms = t * 1000;
+      clockOut.textContent = t >= T_FINISH - 1e-6
+        ? '110 ms · Tie'
+        : `${ms < 0 ? '−' : '+'}${Math.abs(ms).toFixed(1)} ms`;
+
+      // Shutter slides from left to right across the opening (centered at t = 0)
+      const slidePx = clamp((t / 0.0127) * 22, -32, 32);
+      shutter.setAttribute('transform', `translate(${slidePx.toFixed(1)} 0)`);
+
+      // Slower neutron (amber, enters at -12.7 ms)
+      if (t < T_EARLY) {
+        dotSlow.setAttribute('opacity', '0.28');
+        dotSlow.setAttribute('transform', `translate(70 ${Y_TOP - 14})`);
+        barSlow.setAttribute('width', '0');
+      } else {
+        const dt = Math.min(t, T_FINISH) - T_EARLY;
+        const frac = clamp((V_SLOW * dt + 0.5 * g * dt * dt) / DROP, 0, 1);
+        const y = Y_TOP + frac * (Y_BOT - Y_TOP);
+        dotSlow.setAttribute('opacity', '1');
+        dotSlow.setAttribute('transform', `translate(70 ${y.toFixed(1)})`);
+        barSlow.setAttribute('width', Math.max(0, msToX(Math.min(ms, 110)) - msToX(-12.7)).toFixed(1));
+      }
+
+      // Faster neutron (mint, enters at +12.7 ms)
+      if (t < T_LATE) {
+        dotFast.setAttribute('opacity', '0.28');
+        dotFast.setAttribute('transform', `translate(106 ${Y_TOP - 14})`);
+        barFast.setAttribute('width', '0');
+      } else {
+        const dt = Math.min(t, T_FINISH) - T_LATE;
+        const frac = clamp((V_FAST * dt + 0.5 * g * dt * dt) / DROP, 0, 1);
+        const y = Y_TOP + frac * (Y_BOT - Y_TOP);
+        dotFast.setAttribute('opacity', '1');
+        dotFast.setAttribute('transform', `translate(106 ${y.toFixed(1)})`);
+        barFast.setAttribute('width', Math.max(0, msToX(Math.min(ms, 110)) - msToX(12.7)).toFixed(1));
+      }
+
+      const cx = msToX(clamp(ms, -20, 110));
+      cursor.setAttribute('x1', cx.toFixed(1));
+      cursor.setAttribute('x2', cx.toFixed(1));
+      cursor.setAttribute('opacity', animating && t < T_FINISH ? '0.9' : '0');
+      badge.setAttribute('opacity', t >= T_FINISH - 0.002 ? '1' : '0.25');
+    }
+
+    // Immediate full tie state on load (no click needed)
+    drawTie(T_FINISH, false);
+
+    btn.addEventListener('click', () => {
+      cancelAnimationFrame(tieRaf);
+      if (reduced.matches) {
+        drawTie(T_FINISH, false);
+        return;
+      }
+      const started = performance.now();
+      const DURATION = 3200;
+      drawTie(T_START, true);
+      const step = now => {
+        const p = Math.min(1, (now - started) / DURATION);
+        const t = p === 1 ? T_FINISH : T_START + p * (T_FINISH - T_START);
+        drawTie(t, p < 1);
+        if (p < 1) tieRaf = requestAnimationFrame(step);
+      };
+      tieRaf = requestAnimationFrame(step);
+    });
+  })();
+
+  // Read-only hooks for automated verification
+  window.spectrometer = {
+    discAt, slotFrame, inOverlap, overlapPolygon, polyArea, playbackRate,
+    window: WINDOW, flightTime, speedFromTime, openingTime,
+    seek(T) {
+      if (T < sim.now) { resetSim(-0.3); advance(0); }
+      advance(T);
+      render();
+      return lastFrame;
+    },
+    pause() { setPlaying(false); },
+    play() { setPlaying(true); },
+    get frame() { return lastFrame; },
+    get sim() {
+      return {
+        now: sim.now, passes: sim.passes, detections: sim.detections,
+        hist: Array.from(sim.hist), reflected: sim.reflected, discLosses: sim.discLosses,
+        wallLosses: sim.wallLosses, guardTrips: sim.guardTrips
+      };
+    },
+    get speedMode() { return speedMode; },
+    toCanvas: { plan: (x, z) => [px(x), pz(z)], side: (x, y) => [ex(x), ey(y)] },
+    get playing() { return playing; },
+    rects() {
+      const c = appCanvas.getBoundingClientRect();
+      const o = (x0, y0, x1, y1) => ({ left: c.left + x0, top: c.top + y0, right: c.left + x1, bottom: c.top + y1 });
+      return {
+        canvas: c.toJSON(),
+        plan: o(PLAN_X() - DISC_R * view.s, PLAN_Y() - DISC_R * view.s, PLAN_X() + DISC_R * view.s, PLAN_Y() + DISC_R * view.s),
+        side: o(ex(-RT), ey(YG - RG), ex(SLOT_R + DISC_R), ey(DROP + 0.006)),
+        clock: clockBox.getBoundingClientRect().toJSON(),
+        view: { ...view }
+      };
+    },
+    constants: { g, DROP, SLOT_R, DISC_R, SLOT_HT, SLOT_HR, SLIT_HT, SLIT_HR, T_OPEN0, T_MOVE, P_FWD, P_REV, P_MID, WAIT, N, RG, YG, RT, PREWARM_T }
+  };
+
+  start();
+})();
+</script>
+</body>
+</html>
