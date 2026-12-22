@@ -1,0 +1,1498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ScEzSTKzMf+g2wsbSc05vatKP9b4ue4YBDSRKs15DJA='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Why hiding the edges didn’t protect an X-ray classifier · Jose (Joey) Ortiz</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2040%2040%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2216%22%20fill%3D%22none%22%20stroke%3D%22%230a303b%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M8%2032%2032%208%22%20stroke%3D%22%23f8f6ee%22%20stroke-width%3D%2210%22%2F%3E%3Cpath%20d%3D%22M6%2034%2034%206%22%20stroke%3D%22%23cb4a1c%22%20stroke-width%3D%224%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%225.8%22%20fill%3D%22%230a303b%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%222%22%20fill%3D%22%23f8f6ee%22%2F%3E%3C%2Fsvg%3E">
+<style>
+* { box-sizing: border-box; }
+:root {
+  --bg: #f6f3ea;
+  --paper: #fffaf0;
+  --ink: #112e33;
+  --muted: #395559;
+  --rule: #b0c0ba;
+  --accent: #ae3c17;
+  --teal: #0f5a4f;
+  --panel: #0c2428;
+  --panel-deep: #091d21;
+  --panel-border: #2a4f56;
+  --panel-ink: #f4f1e8;
+  --panel-muted: #c2d9d5;
+  --mint: #8ee0c4;
+  --amber: #ffb45c;
+  --coral: #f08368;
+}
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 1rem/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+main {
+  width: min(calc(100% - 28px), 1080px);
+  margin: auto;
+  padding: 14px 0 48px;
+}
+a { color: var(--teal); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+/* Top navigation */
+.top-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+  font-size: .88rem;
+  color: var(--muted);
+}
+.top-nav a { font-weight: 600; text-decoration: none; }
+.top-nav a:hover { text-decoration: underline; }
+
+/* Hero */
+.hero { padding: 20px 0 22px; }
+.eyebrow, .kicker, .kicker-dark, .step-tag, .ctrl-label {
+  display: block;
+  font: 700 .74rem/1.25 Consolas, "Courier New", monospace;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.eyebrow, .kicker, .step-tag { color: var(--accent); }
+.eyebrow { margin: 0 0 8px; }
+.kicker { margin: 0 0 6px; }
+.kicker-dark { color: var(--amber); margin: 0 0 6px; }
+
+h1, h2, h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  margin: 0;
+}
+h1 {
+  font-size: clamp(1.95rem, 5vw, 3.35rem);
+  line-height: 1.07;
+  letter-spacing: -.025em;
+  max-width: 21ch;
+}
+.lead {
+  margin: 14px 0 0;
+  font-size: clamp(1.01rem, 1.7vw, 1.15rem);
+  max-width: 68ch;
+  color: #203c40;
+}
+
+/* Section 1: Dark Interactive X-Ray Mask Stage */
+.lab {
+  background: var(--panel);
+  color: var(--panel-ink);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  padding: clamp(15px, 2.3vw, 24px);
+  box-shadow: 0 14px 34px rgba(10, 30, 34, .16);
+}
+.lab-head { margin-bottom: 14px; }
+.lab-head h2 {
+  font-size: clamp(1.32rem, 2.6vw, 1.82rem);
+  margin-bottom: 7px;
+  color: var(--panel-ink);
+}
+.lab-head p {
+  margin: 0;
+  font-size: .93rem;
+  color: var(--panel-muted);
+  max-width: 74ch;
+  line-height: 1.5;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  align-items: flex-end;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #244850;
+}
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ctrl-label {
+  color: var(--panel-muted);
+  font-size: .71rem;
+}
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  background: var(--panel-deep);
+  border: 1px solid #355e64;
+  border-radius: 8px;
+}
+.segmented button, .btn-toggle {
+  min-height: 36px;
+  font: 600 .84rem/1.2 "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+}
+.segmented button {
+  border: 0;
+  border-radius: 5px;
+  padding: 6px 13px;
+  background: transparent;
+  color: var(--panel-ink);
+}
+.segmented button[aria-pressed="true"] {
+  background: var(--mint);
+  color: var(--ink);
+  font-weight: 700;
+}
+.btn-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #416b72;
+  border-radius: 8px;
+  padding: 7px 13px;
+  background: var(--panel-deep);
+  color: var(--panel-ink);
+}
+.btn-toggle[aria-pressed="true"] {
+  border-color: rgba(255, 180, 92, .65);
+  background: rgba(255, 180, 92, .13);
+  color: #ffe7c2;
+}
+.toggle-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #53767b;
+  flex: 0 0 auto;
+}
+.btn-toggle[aria-pressed="true"] .toggle-dot {
+  background: var(--amber);
+  box-shadow: 0 0 7px rgba(255, 180, 92, .7);
+}
+
+.mask-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 410px) minmax(0, 1fr);
+  gap: 18px 22px;
+  align-items: start;
+}
+.inspector-col, .compare-col { min-width: 0; }
+.panel-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.panel-bar h3 {
+  font-size: 1.02rem;
+  color: var(--panel-ink);
+}
+.panel-note {
+  font: 600 .73rem/1.2 Consolas, "Courier New", monospace;
+  color: #9ec0c1;
+}
+
+.xray-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #050a0c;
+  border: 1px solid #30575e;
+  border-radius: 10px;
+  overflow: hidden;
+  user-select: none;
+}
+.xray-stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.xray-stage svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.slider-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 9px 12px;
+  background: var(--panel-deep);
+  border: 1px solid #2b5258;
+  border-radius: 9px;
+}
+.slider-bar label {
+  font: 600 .78rem/1 Consolas, "Courier New", monospace;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--panel-muted);
+}
+.slider-bar input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--mint);
+  cursor: pointer;
+}
+.slider-bar output {
+  min-width: 3.6ch;
+  text-align: right;
+  font: 700 .84rem/1 Consolas, "Courier New", monospace;
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Always-visible miniature comparison strip */
+.mini-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.mini-card {
+  margin: 0;
+  padding: 9px;
+  background: var(--panel-deep);
+  border: 1px solid #2d535a;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color .15s ease;
+}
+.mini-card:hover {
+  border-color: #6caea0;
+}
+.mini-card.is-active {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 1px rgba(142, 224, 196, .35);
+}
+.mini-well {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #050a0c;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.mini-well img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.fixed-circle {
+  clip-path: circle(37.5% at 50% 43.75%);
+}
+.mini-card figcaption {
+  margin-top: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mini-card strong {
+  font-size: .86rem;
+  color: var(--panel-ink);
+}
+.mini-card span {
+  font-size: .78rem;
+  color: var(--panel-muted);
+  line-height: 1.3;
+}
+
+.hypo-box {
+  background: var(--panel-deep);
+  border: 1px solid #2a4e54;
+  border-radius: 10px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.hypo-box p {
+  margin: 0;
+  font-size: .88rem;
+  line-height: 1.48;
+  color: var(--panel-muted);
+}
+.hypo-box strong {
+  color: var(--panel-ink);
+}
+
+.noscript-note {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  background: var(--panel-deep);
+  border: 1px solid #335c62;
+  border-radius: 8px;
+  font-size: .89rem;
+  color: var(--panel-muted);
+}
+
+/* Sections 2 & 3 */
+.sec { margin-top: 34px; }
+.sec-head { margin-bottom: 14px; }
+.sec-head h2 {
+  font-size: clamp(1.36rem, 2.75vw, 1.9rem);
+  margin-bottom: 6px;
+}
+.sec-head p {
+  margin: 0;
+  color: var(--muted);
+  max-width: 74ch;
+  font-size: .94rem;
+}
+
+/* Forest Plot Card */
+.forest-card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: clamp(14px, 2vw, 20px);
+  box-shadow: 0 6px 18px rgba(17, 46, 51, .06);
+}
+.forest-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #ddd6c7;
+}
+.forest-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: .8rem;
+  color: var(--muted);
+}
+.forest-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.swatch {
+  display: inline-block;
+  flex: 0 0 auto;
+}
+.sw-pos { width: 9px; height: 9px; border-radius: 50%; background: #147a69; }
+.sw-neg { width: 9px; height: 9px; border-radius: 50%; background: #d45a3b; }
+.sw-mean { width: 9px; height: 9px; transform: rotate(45deg); background: #112e33; }
+.sw-zero { width: 2px; height: 12px; border-left: 2px dashed #2d4c50; }
+.forest-hint {
+  font: 600 .74rem/1.2 Consolas, "Courier New", monospace;
+  color: var(--teal);
+}
+
+.forest-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.forest-row {
+  cursor: pointer;
+}
+.forest-row:focus { outline: none; }
+.forest-row:focus-visible .row-bg {
+  stroke: #ae3c17;
+  stroke-width: 2;
+}
+.forest-row .row-bg {
+  transition: fill .12s ease, stroke .12s ease;
+}
+.forest-row:hover .row-bg {
+  fill: #f3ede0;
+}
+
+.run-detail {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: #f3eee2;
+  border: 1px solid #cfd7ce;
+  border-radius: 10px;
+}
+.run-summary {
+  margin: 0 0 9px;
+  font-size: .9rem;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.seed-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.seed-label {
+  font: 700 .76rem/1 Consolas, "Courier New", monospace;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.seed-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.seed-chip {
+  font: 700 .77rem/1 Consolas, "Courier New", monospace;
+  font-variant-numeric: tabular-nums;
+  padding: 5px 7px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+.seed-chip.pos {
+  background: #dff3ec;
+  border-color: #9dd4c0;
+  color: #0d4e44;
+}
+.seed-chip.neg {
+  background: #fdebe7;
+  border-color: #eab3a4;
+  color: #8f2e18;
+}
+
+/* Noscript table */
+.noscript-table-wrap { overflow-x: auto; margin-top: 12px; }
+.noscript-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .86rem;
+}
+.noscript-table caption {
+  text-align: left;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+.noscript-table th, .noscript-table td {
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+
+/* Insight & Method Cards */
+.insight-grid, .method-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+.insight-grid { margin-top: 16px; }
+.editorial-card, .method-card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 16px 18px;
+  min-width: 0;
+}
+.editorial-card h3 {
+  font-size: 1.15rem;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.editorial-card p, .method-card p {
+  margin: 0 0 10px;
+  font-size: .91rem;
+  line-height: 1.5;
+  color: #203c40;
+}
+.editorial-card p:last-child, .method-card p:last-child { margin-bottom: 0; }
+.baseline-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 8px;
+}
+.method-card .step-tag { margin-bottom: 7px; }
+
+/* Closing note & footer */
+.record {
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+.page-note {
+  margin: 0;
+  max-width: 78ch;
+  font-size: .88rem;
+  color: var(--muted);
+  line-height: 1.52;
+}
+.site-footer {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  font-size: .9rem;
+  font-weight: 600;
+}
+.site-footer a { text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; }
+
+@media (max-width: 860px) {
+  .mask-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .insight-grid, .method-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  main { width: calc(100% - 20px); }
+  .segmented button, .btn-toggle { font-size: .8rem; padding: 6px 10px; }
+  .mini-pair { gap: 9px; }
+  .mini-card { padding: 7px; }
+  .slider-bar { gap: 8px; padding: 8px 10px; }
+}
+
+</style>
+</head>
+<body id="top">
+<main>
+  <nav class="top-nav" aria-label="Portfolio">
+    <a href="../index.html">← Portfolio</a>
+    <span>Joey Ortiz · 2021</span>
+  </nav>
+
+  <header class="hero">
+    <p class="eyebrow">Machine learning evaluation · 2021</p>
+    <h1>Why hiding the edges didn’t protect an X-ray classifier</h1>
+    <p class="lead">AI trained on hospital X-rays can cheat using clues outside the lungs—body frame, borders, or hospital image style—instead of pneumonia. Covering everything outside a fixed central circle lifted scores by <strong>+4.0 points</strong> when training and testing matched. When I reversed the hospital mix between training and testing, that gain disappeared.</p>
+  </header>
+
+  <!-- SECTION 1: INTERACTIVE "WHY MASK THE EDGES?" VISUAL -->
+  <section class="lab" id="mask-lab" aria-labelledby="mask-title">
+    <div class="lab-head">
+      <span class="kicker-dark">1 · The hypothesis · Why mask the edges?</span>
+      <h2 id="mask-title">Blocking outer clues that shouldn’t decide a diagnosis</h2>
+      <p>Image edges carry clues—shoulders, body build, borders, and scanner labels—that make it easier to guess age, sex, ethnicity, or hospital site instead of lung disease. Masking outside a fixed circle aims to keep the classifier focused inside the chest.</p>
+    </div>
+
+    <div class="toolbar" id="mask-toolbar" aria-label="X-ray mask controls">
+      <div class="control-group">
+        <span class="ctrl-label">View</span>
+        <div class="segmented" role="group" aria-label="Switch between full X-ray and fixed circular mask">
+          <button type="button" id="btn-full" data-view="full" aria-pressed="true">Full X-ray</button>
+          <button type="button" id="btn-masked" data-view="masked" aria-pressed="false">Fixed circular mask</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="ctrl-label">Overlay</span>
+        <button type="button" id="btn-cues" class="btn-toggle" aria-pressed="true">
+          <span class="toggle-dot" aria-hidden="true"></span>Highlight outer shortcut cues
+        </button>
+      </div>
+    </div>
+
+    <div class="mask-grid">
+      <!-- Left: Interactive inspection stage -->
+      <div class="inspector-col">
+        <div class="panel-bar">
+          <h3>Interactive mask inspection</h3>
+          <span class="panel-note" id="mask-state-badge">Full X-ray · clues shown</span>
+        </div>
+
+        <div class="xray-stage" id="xray-stage">
+          <img
+            id="xray-main-img"
+            src="data:image/webp;base64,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"
+            width="420"
+            height="420"
+            alt="Frontal chest X-ray from the NIH Clinical Center ChestX-ray8 dataset showing central lungs alongside shoulders, borders, lower torso, and an upper-right L radiographer marker."
+          >
+          <svg
+            id="xray-overlay"
+            viewBox="0 0 320 320"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <!-- Outer solid black mask controlled smoothly by slider/toggle -->
+            <path
+              id="mask-black"
+              fill="#050a0c"
+              fill-rule="evenodd"
+              opacity="0"
+              d="M0 0 H320 V320 H0 Z M160 20 A120 120 0 1 0 160 260 A120 120 0 1 0 160 20 Z"
+            />
+
+            <!-- Outer shortcut-cue wash + callouts (ON by default) -->
+            <g id="cue-layer">
+              <path
+                id="cue-tint"
+                fill="rgba(240, 131, 104, 0.25)"
+                fill-rule="evenodd"
+                d="M0 0 H320 V320 H0 Z M160 20 A120 120 0 1 0 160 260 A120 120 0 1 0 160 20 Z"
+              />
+              <!-- Exact fixed circle boundary: cx=160 (50%), cy=140 (43.75%), r=120 (37.5%) -->
+              <circle
+                cx="160"
+                cy="140"
+                r="120"
+                fill="none"
+                stroke="#8ee0c4"
+                stroke-width="2"
+                stroke-dasharray="6 4"
+              />
+
+              <!-- Center kept-region label (clean gap below top pills) -->
+              <g>
+                <rect x="88" y="36" width="144" height="21" rx="10.5" fill="rgba(9, 25, 30, 0.88)" stroke="#8ee0c4" stroke-width="1"/>
+                <text x="160" y="50" text-anchor="middle" fill="#8ee0c4" font-size="10.2" font-weight="700" font-family="system-ui,sans-serif">Fixed circle (kept)</text>
+              </g>
+
+              <!-- Callout 1: Upper-left shoulders & frame -->
+              <g>
+                <line x1="34" y1="27" x2="26" y2="50" stroke="#ffb45c" stroke-width="1.3"/>
+                <circle cx="26" cy="50" r="2.8" fill="#ffb45c"/>
+                <rect x="6" y="7" width="104" height="20" rx="4" fill="rgba(9, 25, 30, 0.9)" stroke="#ffb45c" stroke-width="1"/>
+                <text x="58" y="20.5" text-anchor="middle" fill="#ffe7c2" font-size="9.8" font-weight="700" font-family="system-ui,sans-serif">Shoulders / build</text>
+              </g>
+
+              <!-- Callout 2: Upper-right radiographer L marker (NIH CXR8 00013615_000) -->
+              <g>
+                <line x1="276" y1="18" x2="292" y2="18" stroke="#ffb45c" stroke-width="1.3"/>
+                <circle cx="292" cy="18" r="2.8" fill="#ffb45c"/>
+                <rect x="184" y="8" width="92" height="20" rx="4" fill="rgba(9, 25, 30, 0.9)" stroke="#ffb45c" stroke-width="1"/>
+                <text x="230" y="21.5" text-anchor="middle" fill="#ffe7c2" font-size="9.8" font-weight="700" font-family="system-ui,sans-serif">Site / tech label</text>
+              </g>
+
+              <!-- Callout 3: Outer borders & framing -->
+              <g>
+                <line x1="32" y1="236" x2="17" y2="206" stroke="#f08368" stroke-width="1.3"/>
+                <circle cx="17" cy="206" r="2.8" fill="#f08368"/>
+                <rect x="6" y="236" width="98" height="20" rx="4" fill="rgba(9, 25, 30, 0.9)" stroke="#f08368" stroke-width="1"/>
+                <text x="55" y="249.5" text-anchor="middle" fill="#ffd9cf" font-size="9.8" font-weight="700" font-family="system-ui,sans-serif">Borders / frame</text>
+              </g>
+
+              <!-- Callout 4: Bottom lower torso -->
+              <g>
+                <rect x="92" y="288" width="136" height="20" rx="4" fill="rgba(9, 25, 30, 0.9)" stroke="#f08368" stroke-width="1"/>
+                <text x="160" y="301.5" text-anchor="middle" fill="#ffd9cf" font-size="9.8" font-weight="700" font-family="system-ui,sans-serif">Outer torso (masked)</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="slider-bar">
+          <label for="mask-slider">Mask</label>
+          <input type="range" id="mask-slider" min="0" max="100" step="1" value="0" aria-valuetext="0 percent, full X-ray">
+          <output id="mask-pct" for="mask-slider">0%</output>
+        </div>
+      </div>
+
+      <!-- Right: Always-visible miniature comparison strip + concise scope box -->
+      <div class="compare-col">
+        <div class="panel-bar">
+          <h3>Before vs. after</h3>
+          <span class="panel-note">Fixed geometry</span>
+        </div>
+
+        <div class="mini-pair" aria-label="Side-by-side comparison of full chest X-ray and fixed circular mask">
+          <figure class="mini-card is-active" id="mini-full" role="button" tabindex="0" aria-label="Show full unmasked X-ray">
+            <div class="mini-well">
+              <img src="data:image/webp;base64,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" width="420" height="420" alt="Full unmasked NIH chest X-ray.">
+            </div>
+            <figcaption>
+              <strong>Full image</strong>
+              <span>Outer clues visible</span>
+            </figcaption>
+          </figure>
+          <figure class="mini-card" id="mini-masked" role="button" tabindex="0" aria-label="Show fixed circular mask">
+            <div class="mini-well">
+              <img class="fixed-circle" src="data:image/webp;base64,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" width="420" height="420" alt="Same NIH chest X-ray cropped to a fixed central circle.">
+            </div>
+            <figcaption>
+              <strong>Fixed circle</strong>
+              <span>Same circle on every scan</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="hypo-box">
+          <p><strong>Same circle on every scan:</strong> Every masked image kept one fixed central circle (radius 120 px on a 320×320 scan) applied uniformly across all patients.</p>
+          <p><strong>Scope:</strong> Any outer cue can act as a shortcut (age, sex, ethnicity, site). My test shifted <strong>age, sex, disease rate, and hospital mix</strong> across NIH &amp; Stanford scans.</p>
+        </div>
+      </div>
+    </div>
+
+    <noscript>
+      <p class="noscript-note">Without JavaScript, the side-by-side images show the full scan beside the study’s fixed circular mask (radius 37.5% centered at 50% horizontal, 43.75% vertical).</p>
+    </noscript>
+  </section>
+
+  <!-- SECTION 2: ALL-AT-ONCE CONTROLLED HOSPITAL-SHIFT RESULTS -->
+  <section class="sec" id="results-sec" aria-labelledby="results-title">
+    <div class="sec-head">
+      <span class="kicker">2 · Hospital-shift results · 9 paired runs per mix</span>
+      <h2 id="results-title">Masking lifted matched scores—then lost its edge under shift</h2>
+      <p>All three hospital mixes appear together below: nine paired runs (dots), their average change (diamond), and ±2 paired standard errors (bar).</p>
+    </div>
+
+    <div class="forest-card">
+      <div class="forest-top">
+        <div class="forest-legend" aria-label="Chart key">
+          <span><i class="swatch sw-pos"></i>Improved</span>
+          <span><i class="swatch sw-neg"></i>Dropped</span>
+          <span><i class="swatch sw-mean"></i>Mean &amp; ±2 SE</span>
+          <span><i class="swatch sw-zero"></i>0 = no gain</span>
+        </div>
+        <span class="forest-hint">Select a row to inspect its 9 runs</span>
+      </div>
+
+      <div class="forest-stage">
+        <svg
+          id="forest-svg"
+          viewBox="0 0 840 344"
+          role="group"
+          aria-labelledby="forest-svg-title forest-svg-desc"
+        >
+          <title id="forest-svg-title">Effect of fixed circular masking across all three hospital mixes</title>
+          <desc id="forest-svg-desc">Dot-and-interval chart spanning minus 10 to plus 10 ranking points (AUC times 100) across nine paired runs. Equal weights (NIH and Stanford matched): mean +4.0 points, interval +2.24 to +5.72, 9 of 9 improved (clear gain). Train mostly NIH, test mostly Stanford (5 to 1 reversed): mean +1.7 points, interval minus 1.42 to +4.90, crosses zero. Train mostly Stanford, test mostly NIH (5 to 1 reversed): mean minus 0.25 points, interval minus 2.78 to +2.28, crosses zero.</desc>
+        </svg>
+      </div>
+
+      <div class="run-detail" id="run-detail" role="status" aria-live="polite">
+        <p class="run-summary" id="run-summary"><strong>Equal mix (50/50 → 50/50):</strong> Unmasked 66.0 → Masked 70.0 (<strong>+4.0 pts</strong>, ±2 SE +2.24 to +5.72). All 9 runs rose.</p>
+        <div class="seed-row">
+          <span class="seed-label">9 runs:</span>
+          <div class="seed-strip" id="seed-strip" aria-label="Nine individual paired run differences"></div>
+        </div>
+      </div>
+
+      <noscript>
+        <div class="noscript-table-wrap">
+          <table class="noscript-table">
+            <caption>Archived 9-run masking results (ranking score = AUC × 100)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Hospital mix (Train → Test)</th>
+                <th scope="col">Unmasked</th>
+                <th scope="col">Masked</th>
+                <th scope="col">Mean change (±2 SE)</th>
+                <th scope="col">Runs up</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Equal weights (NIH &amp; Stanford matched)</td>
+                <td>66.0</td>
+                <td>70.0</td>
+                <td>+4.0 pts (+2.24 to +5.72 · clear gain)</td>
+                <td>9 of 9</td>
+              </tr>
+              <tr>
+                <td>Train mostly NIH → Test mostly Stanford (5:1 reversed)</td>
+                <td>58.6</td>
+                <td>60.3</td>
+                <td>+1.7 pts (−1.42 to +4.90 · crosses zero)</td>
+                <td>6 of 9</td>
+              </tr>
+              <tr>
+                <td>Train mostly Stanford → Test mostly NIH (5:1 reversed)</td>
+                <td>63.5</td>
+                <td>63.3</td>
+                <td>−0.25 pts (−2.78 to +2.28 · crosses zero)</td>
+                <td>7 of 9</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </noscript>
+    </div>
+
+    <div class="insight-grid">
+      <article class="editorial-card">
+        <h3>Why hospital shift mattered most</h3>
+        <p>Across shifts in age, sex, disease rate, and source mix, reversing hospitals caused the largest drop for the unmasked model—mean score fell from <strong>66.0 to 58.6</strong> out of 100 (NIH train → Stanford test). Masking gained +4.0 points on matched data yet offered no consistent shield under shift.</p>
+        <svg class="baseline-svg" viewBox="0 0 420 112" role="img" aria-labelledby="base-title base-desc">
+          <title id="base-title">Unmasked baseline scores across hospital mixes (0 to 100 scale)</title>
+          <desc id="base-desc">Horizontal bars on a 0 to 100 scale with a dashed coin-flip line at 50. Matched: 66.0. Stanford to NIH: 63.5. NIH to Stanford: 58.6, a 7.4 point drop.</desc>
+          <line x1="136" y1="10" x2="136" y2="82" stroke="#244043" stroke-width="1.2"/>
+          <line x1="251" y1="10" x2="251" y2="82" stroke="#8aa0a3" stroke-width="1" stroke-dasharray="3 3"/>
+          <line x1="366" y1="10" x2="366" y2="82" stroke="#d5cfc1" stroke-width="1"/>
+
+          <text x="128" y="27" text-anchor="end" fill="#112e33" font-size="11.5" font-weight="600" font-family="system-ui,sans-serif">Matched (1:1)</text>
+          <rect x="136" y="15" width="151.8" height="16" rx="3" fill="#0f5a4f"/>
+          <text x="294" y="27" fill="#0f5a4f" font-size="11.5" font-weight="700" font-family="Consolas,monospace">66.0</text>
+
+          <text x="128" y="51" text-anchor="end" fill="#112e33" font-size="11.5" font-weight="600" font-family="system-ui,sans-serif">Stanford → NIH</text>
+          <rect x="136" y="39" width="146.1" height="16" rx="3" fill="#5b7c80"/>
+          <text x="288" y="51" fill="#395559" font-size="11.5" font-weight="700" font-family="Consolas,monospace">63.5</text>
+
+          <text x="128" y="75" text-anchor="end" fill="#112e33" font-size="11.5" font-weight="600" font-family="system-ui,sans-serif">NIH → Stanford</text>
+          <rect x="136" y="63" width="134.8" height="16" rx="3" fill="#c74e28"/>
+          <text x="277" y="75" fill="#ae3c17" font-size="11.5" font-weight="700" font-family="Consolas,monospace">58.6 (−7.4)</text>
+
+          <g fill="#466266" font-size="10" font-family="Consolas,monospace" text-anchor="middle">
+            <text x="136" y="99">0</text>
+            <text x="251" y="99">50 (coin flip)</text>
+            <text x="366" y="99">100</text>
+          </g>
+        </svg>
+      </article>
+
+      <article class="editorial-card">
+        <h3>What the 0–100 ranking score means</h3>
+        <p>This standard <strong>0–100 ranking score (AUC × 100)</strong> measures how often the model ranks a pneumonia X-ray above one without pneumonia (<strong>50</strong> = coin flip, <strong>100</strong> = perfect).</p>
+        <p>Each dot pairs masked vs. unmasked on the same random train/test split; each bar spans <strong>±2 paired standard errors</strong>—crossing zero means these runs did not establish a reliable gain.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- SECTION 3: HOW I DESIGNED THE TEST -->
+  <section class="sec" id="method-sec" aria-labelledby="method-title">
+    <div class="sec-head">
+      <span class="kicker">3 · Evaluation design · Python &amp; TensorFlow</span>
+      <h2 id="method-title">How I designed the test</h2>
+    </div>
+
+    <div class="method-grid">
+      <article class="method-card">
+        <span class="step-tag">1 · One change at a time, no shared patients</span>
+        <p>I designed the shift test and built the Python pipeline merging two public hospital X-ray sets (NIH and Stanford), keeping every patient strictly on one side of the train/test split and removing duplicate files before shifting age, sex, pneumonia rate, and hospital mix.</p>
+      </article>
+      <article class="method-card">
+        <span class="step-tag">2 · Nine matched random runs</span>
+        <p>I fine-tuned (retrained) an existing DenseNet-121 image classifier in Python (TensorFlow and Keras) across every shift and nine matched random runs so single-run noise would not look like robustness.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="record" aria-label="Study note">
+    <p class="page-note"><strong>Note:</strong> The 5:1 setting weights one hospital collection five times more heavily than the other with both collections present in training and testing. Every mask used one fixed circle, and all figures come from the archived nine-run results. Sample radiograph courtesy of the NIH Clinical Center ChestX-ray8 dataset (Wang et al., CVPR 2017; <a href="https://nihcc.app.box.com/v/ChestXray-NIHCC" rel="noopener noreferrer">dataset source</a>).</p>
+    <nav class="site-footer" aria-label="Footer navigation">
+      <a href="#top">↑ Top</a>
+      <a href="#mask-lab">Why mask?</a>
+      <a href="#results-sec">Results</a>
+      <a href="#method-sec">Design</a>
+      <a href="../index.html">Portfolio</a>
+    </nav>
+  </section>
+</main>
+<script>
+// --- display-data.js ---
+const mixData = {
+  "conditions": [
+    {
+      "name": "Equal weights in training and testing",
+      "mean": 3.979981616916232,
+      "spread": 1.7377273776201094
+    },
+    {
+      "name": "Training favors NIH, testing favors Stanford",
+      "mean": 1.7383502522671166,
+      "spread": 3.160378124421686
+    },
+    {
+      "name": "Training favors Stanford, testing favors NIH",
+      "mean": -0.24985207478841107,
+      "spread": 2.5286825580878207
+    }
+  ],
+  "source_sha256": "00eb1d17b7e25a270417d69cae290fd84c09da524ceaf44d5bec1eecf1f98cf0"
+};
+
+// --- runs.js ---
+const runData = {
+  "reverse": {
+    "points": [
+      0.5197525000000036,
+      0.4225432872772217,
+      0.2201855182647705,
+      0.9143650531768799,
+      -9.825670719146729,
+      -1.0545015335083008,
+      1.1824488639831543,
+      3.334397077560425,
+      2.037811279296875
+    ],
+    "mean": -0.24985207478841107,
+    "higher": 7
+  },
+  "equal": {
+    "points": [
+      1.0643184999999944,
+      5.265569686889648,
+      3.611111640930176,
+      2.4544119834899902,
+      0.41522979736328125,
+      3.5934031009674072,
+      8.98069143295288,
+      4.58109974861145,
+      5.85399866104126
+    ],
+    "mean": 3.979981616916232,
+    "higher": 9
+  },
+  "forward": {
+    "points": [
+      5.429738699999998,
+      -1.8493235111236572,
+      -7.608693838119507,
+      3.623610734939575,
+      4.2265236377716064,
+      5.797094106674194,
+      -2.4078309535980225,
+      1.9562840461730957,
+      6.477749347686768
+    ],
+    "mean": 1.7383502522671168,
+    "higher": 6
+  }
+};
+
+// --- lab.js ---
+'use strict';
+
+(() => {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function el(tag, attrs = {}, text = null) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    if (text !== null) node.textContent = text;
+    return node;
+  }
+
+  function fmtSigned(val, decimals) {
+    const d = decimals !== undefined ? decimals : (Math.abs(val) < 1 ? 2 : 1);
+    return (val < 0 ? '−' : '+') + Math.abs(val).toFixed(d);
+  }
+
+  /* ----------------------------------------------------------------------
+   * Section 1: Interactive X-Ray Mask Aperture & Shortcut-Cue Overlay
+   * -------------------------------------------------------------------- */
+  const btnFull = document.getElementById('btn-full');
+  const btnMasked = document.getElementById('btn-masked');
+  const btnCues = document.getElementById('btn-cues');
+  const maskSlider = document.getElementById('mask-slider');
+  const maskPct = document.getElementById('mask-pct');
+  const maskBlack = document.getElementById('mask-black');
+  const cueLayer = document.getElementById('cue-layer');
+  const cueTint = document.getElementById('cue-tint');
+  const stateBadge = document.getElementById('mask-state-badge');
+  const miniFull = document.getElementById('mini-full');
+  const miniMasked = document.getElementById('mini-masked');
+
+  let coverage = 0; // 0 = Full X-ray, 100 = Fixed circular mask
+  let showCues = true;
+
+  function updateMaskView() {
+    const frac = coverage / 100;
+    maskBlack.setAttribute('opacity', frac.toFixed(3));
+    cueLayer.setAttribute('opacity', showCues ? '1' : '0');
+    // Fade the warm tint slightly as solid black rises so 100% mask reads unmistakably black
+    cueTint.setAttribute('opacity', (1 - 0.72 * frac).toFixed(3));
+
+    maskSlider.value = String(coverage);
+    maskPct.textContent = `${coverage}%`;
+    const modeDesc = coverage === 0
+      ? '0 percent, full X-ray'
+      : coverage === 100
+        ? '100 percent, fixed circular mask'
+        : `${coverage} percent mask coverage`;
+    maskSlider.setAttribute('aria-valuetext', modeDesc);
+
+    btnFull.setAttribute('aria-pressed', String(coverage === 0));
+    btnMasked.setAttribute('aria-pressed', String(coverage === 100));
+    btnCues.setAttribute('aria-pressed', String(showCues));
+
+    miniFull.classList.toggle('is-active', coverage < 50);
+    miniMasked.classList.toggle('is-active', coverage >= 50);
+
+    let label;
+    if (coverage === 0) label = 'Full X-ray';
+    else if (coverage === 100) label = 'Fixed mask';
+    else label = `Mask ${coverage}%`;
+    stateBadge.textContent = showCues ? `${label} · clues shown` : label;
+  }
+
+  btnFull.addEventListener('click', () => {
+    coverage = 0;
+    updateMaskView();
+  });
+  btnMasked.addEventListener('click', () => {
+    coverage = 100;
+    updateMaskView();
+  });
+  btnCues.addEventListener('click', () => {
+    showCues = !showCues;
+    updateMaskView();
+  });
+  maskSlider.addEventListener('input', () => {
+    coverage = Number(maskSlider.value);
+    updateMaskView();
+  });
+  const bindMini = (node, targetCoverage) => {
+    const activate = () => {
+      coverage = targetCoverage;
+      updateMaskView();
+    };
+    node.addEventListener('click', activate);
+    node.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        activate();
+      }
+    });
+  };
+  bindMini(miniFull, 0);
+  bindMini(miniMasked, 100);
+
+  updateMaskView();
+
+  /* ----------------------------------------------------------------------
+   * Section 2: All-at-Once Controlled Hospital-Shift Forest Plot
+   * Pulls directly from ../source-mix/display-data.js (mixData)
+   * and ../repeat-pass/runs.js (runData)
+   * -------------------------------------------------------------------- */
+  const forestSvg = document.getElementById('forest-svg');
+  const runSummary = document.getElementById('run-summary');
+  const seedStrip = document.getElementById('seed-strip');
+
+  const archivedConditions = typeof mixData !== 'undefined' ? mixData.conditions : [
+    { name: 'Equal weights in training and testing', mean: 3.979981616916232, spread: 1.7377273776201094 },
+    { name: 'Training favors NIH, testing favors Stanford', mean: 1.7383502522671166, spread: 3.160378124421686 },
+    { name: 'Training favors Stanford, testing favors NIH', mean: -0.24985207478841107, spread: 2.5286825580878207 }
+  ];
+  const archivedRuns = typeof runData !== 'undefined' ? runData : null;
+
+  const rowsMeta = [
+    {
+      id: 'equal',
+      title: 'Equal hospital mix',
+      shortTitle: 'Equal mix (matched)',
+      pill: '50/50 → 50/50',
+      unmasked: 66.0,
+      masked: 70.0,
+      verdict: 'clear gain',
+      tone: 'pos',
+      note: 'All 9 runs rose.'
+    },
+    {
+      id: 'forward',
+      title: 'NIH train → Stanford test',
+      shortTitle: 'NIH → Stanford (5:1)',
+      pill: 'NIH 5:1 → Stan 5:1',
+      unmasked: 58.6,
+      masked: 60.3,
+      verdict: 'crosses zero',
+      tone: 'warn',
+      note: '6 runs rose, 3 fell (to −7.6); interval crosses zero.'
+    },
+    {
+      id: 'reverse',
+      title: 'Stanford train → NIH test',
+      shortTitle: 'Stanford → NIH (5:1)',
+      pill: 'Stan 5:1 → NIH 5:1',
+      unmasked: 63.5,
+      masked: 63.3,
+      verdict: 'crosses zero',
+      tone: 'neg',
+      note: '7 rose, yet drops to −9.8 pulled the mean below zero.'
+    }
+  ];
+
+  // Combine metadata with exact archived numbers
+  const rows = rowsMeta.map((meta, idx) => {
+    const cond = archivedConditions[idx];
+    const r = archivedRuns ? archivedRuns[meta.id] : { points: [], mean: cond.mean, higher: 0 };
+    return {
+      ...meta,
+      mean: cond.mean,
+      spread: cond.spread,
+      low: cond.mean - cond.spread,
+      high: cond.mean + cond.spread,
+      points: r.points,
+      higher: r.higher
+    };
+  });
+
+  // Deterministic subtle vertical jitter offsets for the 9 dots so overlapping values remain distinguishable
+  const JITTER = [-11, 10, -6, 6, -13, 12, -2, 8, -9];
+
+  const TONES = {
+    pos: {
+      bar: '#0f6e60',
+      diamond: '#0a4a40',
+      pillBg: '#dff3ec',
+      pillStroke: '#8dcbb5',
+      pillText: '#0d4e44'
+    },
+    warn: {
+      bar: '#b36b17',
+      diamond: '#78440a',
+      pillBg: '#fff1db',
+      pillStroke: '#e6bc7c',
+      pillText: '#7c4408'
+    },
+    neg: {
+      bar: '#c74e28',
+      diamond: '#8a2b14',
+      pillBg: '#fdebe7',
+      pillStroke: '#e8b0a1',
+      pillText: '#8f2e18'
+    }
+  };
+
+  let activeIndex = 0;
+  const mobileMQ = window.matchMedia('(max-width: 679px)');
+
+  function renderRunDetail(index) {
+    const r = rows[index];
+    const meanStr = `${fmtSigned(r.mean)} pts`;
+    const loStr = fmtSigned(r.low, 2);
+    const hiStr = fmtSigned(r.high, 2);
+    runSummary.innerHTML =
+      `<strong>${r.title} (${r.pill}):</strong> ` +
+      `Unmasked ${r.unmasked.toFixed(1)} → Masked ${r.masked.toFixed(1)} ` +
+      `(<strong>${meanStr}</strong>, ±2 SE ${loStr} to ${hiStr}). ${r.note}`;
+
+    const chips = r.points.map((pt, i) => {
+      const chip = document.createElement('span');
+      chip.className = `seed-chip ${pt >= 0 ? 'pos' : 'neg'}`;
+      chip.title = `Paired run ${i + 1}: ${fmtSigned(pt, 2)} points`;
+      chip.textContent = fmtSigned(pt, 1);
+      return chip;
+    });
+    seedStrip.replaceChildren(...chips);
+  }
+
+  function renderForest() {
+    const isMobile = mobileMQ.matches;
+    const minVal = -10;
+    const maxVal = 10;
+    const ticks = [-10, -5, 0, 5, 10];
+
+    // Clear previous SVG children except title/desc
+    const keep = [...forestSvg.children].filter(n => n.tagName === 'title' || n.tagName === 'desc');
+    forestSvg.replaceChildren(...keep);
+
+    if (!isMobile) {
+      /* ---------------- DESKTOP 3-COLUMN FOREST PLOT (840 x 344) ---------------- */
+      const W = 840;
+      const H = 344;
+      forestSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      const plotL = 244;
+      const plotR = 648;
+      const plotW = plotR - plotL;
+      const xOf = v => plotL + ((v - minVal) / (maxVal - minVal)) * plotW;
+      const zeroX = xOf(0);
+      const topY = 30;
+      const rowH = 84;
+      const axisY = topY + rows.length * rowH + 6;
+
+      // Top zone labels
+      forestSvg.append(
+        el('text', { x: plotL + 2, y: 18, fill: '#8f2e18', 'font-size': 11, 'font-weight': 700, 'font-family': 'system-ui,sans-serif' }, '← Mask lowered score'),
+        el('text', { x: zeroX, y: 18, 'text-anchor': 'middle', fill: '#112e33', 'font-size': 11, 'font-weight': 700, 'font-family': 'Consolas,monospace' }, '0 = no gain'),
+        el('text', { x: plotR - 2, y: 18, 'text-anchor': 'end', fill: '#0d4e44', 'font-size': 11, 'font-weight': 700, 'font-family': 'system-ui,sans-serif' }, 'Mask raised score →')
+      );
+
+      // Subtle shaded region right of zero
+      forestSvg.append(
+        el('rect', { x: zeroX, y: topY, width: plotR - zeroX, height: rows.length * rowH, fill: 'rgba(15, 110, 96, 0.045)' })
+      );
+
+      // Vertical gridlines
+      for (const t of ticks) {
+        const tx = xOf(t);
+        if (t === 0) continue;
+        forestSvg.append(
+          el('line', { x1: tx, y1: topY, x2: tx, y2: axisY, stroke: '#dcd5c6', 'stroke-width': 1 })
+        );
+      }
+
+      // Rows
+      rows.forEach((r, idx) => {
+        const y0 = topY + idx * rowH;
+        const cy = y0 + rowH * 0.52;
+        const tone = TONES[r.tone];
+        const isActive = idx === activeIndex;
+
+        const g = el('g', {
+          class: 'forest-row',
+          tabindex: 0,
+          role: 'button',
+          'aria-pressed': String(isActive),
+          'aria-label': `${r.title}: mean ${fmtSigned(r.mean)} points, plus or minus 2 standard errors ${fmtSigned(r.low, 2)} to ${fmtSigned(r.high, 2)}, ${r.verdict}`
+        });
+
+        g.append(
+          el('rect', {
+            class: 'row-bg',
+            x: 4,
+            y: y0 + 4,
+            width: W - 8,
+            height: rowH - 8,
+            rx: 9,
+            fill: isActive ? '#f2ece0' : 'transparent',
+            stroke: isActive ? '#9bb7b0' : 'transparent',
+            'stroke-width': 1.2
+          })
+        );
+
+        // Left title + miniature train→test hospital pill
+        g.append(
+          el('text', { x: 16, y: cy - 7, fill: '#112e33', 'font-size': 13.5, 'font-weight': 700, 'font-family': 'system-ui,sans-serif' }, r.title),
+          el('rect', { x: 16, y: cy + 3, width: 132, height: 20, rx: 10, fill: '#e9e3d5', stroke: '#c7c1b3', 'stroke-width': 1 }),
+          el('text', { x: 82, y: cy + 16.5, 'text-anchor': 'middle', fill: '#2c4a4e', 'font-size': 10.5, 'font-weight': 700, 'font-family': 'Consolas,monospace' }, r.pill)
+        );
+
+        // 9 individual paired-run dots (behind the mean + ±2 SE bar)
+        r.points.forEach((pt, j) => {
+          const cx = xOf(pt);
+          const dy = JITTER[j % JITTER.length];
+          const isNeg = pt < 0;
+          g.append(
+            el('circle', {
+              cx: cx.toFixed(1),
+              cy: (cy + dy).toFixed(1),
+              r: isActive ? 4.4 : 3.8,
+              fill: isNeg ? '#d45a3b' : '#147a69',
+              'fill-opacity': isActive ? '0.78' : '0.48',
+              stroke: '#fffaf0',
+              'stroke-width': 0.9
+            })
+          );
+        });
+
+        // ±2 SE horizontal interval bar + end caps
+        const xLo = xOf(r.low);
+        const xHi = xOf(r.high);
+        const xMean = xOf(r.mean);
+        g.append(
+          el('line', { x1: xLo.toFixed(1), y1: cy, x2: xHi.toFixed(1), y2: cy, stroke: tone.bar, 'stroke-width': 3.2, 'stroke-linecap': 'round' }),
+          el('line', { x1: xLo.toFixed(1), y1: cy - 6, x2: xLo.toFixed(1), y2: cy + 6, stroke: tone.bar, 'stroke-width': 2.2 }),
+          el('line', { x1: xHi.toFixed(1), y1: cy - 6, x2: xHi.toFixed(1), y2: cy + 6, stroke: tone.bar, 'stroke-width': 2.2 })
+        );
+
+        // Mean diamond
+        const dSize = 7;
+        g.append(
+          el('polygon', {
+            points: `${xMean},${cy - dSize} ${xMean + dSize},${cy} ${xMean},${cy + dSize} ${xMean - dSize},${cy}`,
+            fill: tone.diamond,
+            stroke: '#fffaf0',
+            'stroke-width': 1.6
+          })
+        );
+
+        // Right verdict badge
+        const badgeX = 666;
+        const badgeW = 160;
+        g.append(
+          el('rect', { x: badgeX, y: cy - 16, width: badgeW, height: 32, rx: 16, fill: tone.pillBg, stroke: tone.pillStroke, 'stroke-width': 1.1 }),
+          el('text', { x: badgeX + badgeW / 2, y: cy + 4, 'text-anchor': 'middle', fill: tone.pillText, 'font-size': 12.2, 'font-weight': 700, 'font-family': 'system-ui,sans-serif' },
+            `${fmtSigned(r.mean)} pts · ${r.verdict}`
+          )
+        );
+
+        const activate = () => {
+          activeIndex = idx;
+          renderForest();
+          renderRunDetail(idx);
+        };
+        g.addEventListener('click', activate);
+        g.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            activate();
+          }
+        });
+        forestSvg.append(g);
+      });
+
+      // Continuous true-zero vertical reference line drawn above row backgrounds
+      forestSvg.append(
+        el('line', { x1: zeroX, y1: topY - 2, x2: zeroX, y2: axisY, stroke: '#1c3b40', 'stroke-width': 1.8, 'stroke-dasharray': '5 4', 'pointer-events': 'none' }),
+        el('line', { x1: plotL, y1: axisY, x2: plotR, y2: axisY, stroke: '#244043', 'stroke-width': 1.2 })
+      );
+
+      // X-axis ticks + label
+      for (const t of ticks) {
+        const tx = xOf(t);
+        forestSvg.append(
+          el('line', { x1: tx, y1: axisY, x2: tx, y2: axisY + 5, stroke: '#244043', 'stroke-width': 1.2 }),
+          el('text', { x: tx, y: axisY + 20, 'text-anchor': 'middle', fill: t === 0 ? '#112e33' : '#395559', 'font-size': 11.5, 'font-weight': t === 0 ? 700 : 600, 'font-family': 'Consolas,monospace' },
+            t > 0 ? `+${t}` : (t < 0 ? `−${Math.abs(t)}` : '0')
+          )
+        );
+      }
+      forestSvg.append(
+        el('text', { x: (plotL + plotR) / 2, y: H - 8, 'text-anchor': 'middle', fill: '#395559', 'font-size': 11.5, 'font-family': 'system-ui,sans-serif' },
+          'Change in pneumonia ranking score (points, 0–100 scale)'
+        )
+      );
+    } else {
+      /* ---------------- MOBILE STACKED-ROW FOREST PLOT (360 x 408) ---------------- */
+      const W = 360;
+      const H = 408;
+      forestSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      const plotL = 18;
+      const plotR = 342;
+      const plotW = plotR - plotL;
+      const xOf = v => plotL + ((v - minVal) / (maxVal - minVal)) * plotW;
+      const zeroX = xOf(0);
+      const topY = 26;
+      const rowH = 108;
+      const axisY = topY + rows.length * rowH + 6;
+
+      forestSvg.append(
+        el('text', { x: plotL, y: 15, fill: '#8f2e18', 'font-size': 10.5, 'font-weight': 700, 'font-family': 'system-ui,sans-serif' }, '← Lowered'),
+        el('text', { x: zeroX, y: 15, 'text-anchor': 'middle', fill: '#112e33', 'font-size': 10.5, 'font-weight': 700, 'font-family': 'Consolas,monospace' }, '0 = no gain'),
+        el('text', { x: plotR, y: 15, 'text-anchor': 'end', fill: '#0d4e44', 'font-size': 10.5, 'font-weight': 700, 'font-family': 'system-ui,sans-serif' }, 'Raised →')
+      );
+
+      rows.forEach((r, idx) => {
+        const y0 = topY + idx * rowH;
+        const cy = y0 + 67;
+        const tone = TONES[r.tone];
+        const isActive = idx === activeIndex;
+
+        const g = el('g', {
+          class: 'forest-row',
+          tabindex: 0,
+          role: 'button',
+          'aria-pressed': String(isActive),
+          'aria-label': `${r.title}: mean ${fmtSigned(r.mean)} points, plus or minus 2 standard errors ${fmtSigned(r.low, 2)} to ${fmtSigned(r.high, 2)}, ${r.verdict}`
+        });
+
+        g.append(
+          el('rect', {
+            class: 'row-bg',
+            x: 2,
+            y: y0 + 3,
+            width: W - 4,
+            height: rowH - 7,
+            rx: 9,
+            fill: isActive ? '#f2ece0' : '#faf6ec',
+            stroke: isActive ? '#9bb7b0' : '#e0d9ca',
+            'stroke-width': 1.1
+          })
+        );
+
+        // Header line: condition title + verdict badge
+        g.append(
+          el('text', { x: 12, y: y0 + 23, fill: '#112e33', 'font-size': 12.5, 'font-weight': 700, 'font-family': 'system-ui,sans-serif' }, r.shortTitle),
+          el('rect', { x: 196, y: y0 + 9, width: 152, height: 22, rx: 11, fill: tone.pillBg, stroke: tone.pillStroke, 'stroke-width': 1 }),
+          el('text', { x: 272, y: y0 + 23.5, 'text-anchor': 'middle', fill: tone.pillText, 'font-size': 11, 'font-weight': 700, 'font-family': 'system-ui,sans-serif' },
+            `${fmtSigned(r.mean)} pts · ${r.verdict}`
+          )
+        );
+
+        // Track well + subtle gridlines + zero reference line cleanly aligned across all 3 rails
+        g.append(
+          el('rect', { x: 8, y: y0 + 38, width: W - 16, height: 58, rx: 6, fill: isActive ? '#fffdf7' : '#fffaf0' }),
+          el('rect', { x: zeroX, y: y0 + 38, width: plotR - zeroX, height: 58, fill: 'rgba(15, 110, 96, 0.045)' })
+        );
+        for (const t of ticks) {
+          if (t === 0) continue;
+          const tx = xOf(t);
+          g.append(el('line', { x1: tx, y1: y0 + 38, x2: tx, y2: y0 + 96, stroke: '#e6dfd0', 'stroke-width': 1 }));
+        }
+        g.append(
+          el('line', { x1: plotL, y1: cy, x2: plotR, y2: cy, stroke: '#e2dbcc', 'stroke-width': 1 }),
+          el('line', { x1: zeroX, y1: y0 + 38, x2: zeroX, y2: y0 + 96, stroke: '#1c3b40', 'stroke-width': 1.6, 'stroke-dasharray': '4 4' })
+        );
+
+        // 9 individual paired-run dots
+        r.points.forEach((pt, j) => {
+          const cx = xOf(pt);
+          const dy = JITTER[j % JITTER.length] * 0.9;
+          const isNeg = pt < 0;
+          g.append(
+            el('circle', {
+              cx: cx.toFixed(1),
+              cy: (cy + dy).toFixed(1),
+              r: isActive ? 4.2 : 3.6,
+              fill: isNeg ? '#d45a3b' : '#147a69',
+              'fill-opacity': isActive ? '0.8' : '0.5',
+              stroke: '#fffaf0',
+              'stroke-width': 0.8
+            })
+          );
+        });
+
+        // ±2 SE bar + mean diamond
+        const xLo = xOf(r.low);
+        const xHi = xOf(r.high);
+        const xMean = xOf(r.mean);
+        g.append(
+          el('line', { x1: xLo.toFixed(1), y1: cy, x2: xHi.toFixed(1), y2: cy, stroke: tone.bar, 'stroke-width': 3, 'stroke-linecap': 'round' }),
+          el('line', { x1: xLo.toFixed(1), y1: cy - 5.5, x2: xLo.toFixed(1), y2: cy + 5.5, stroke: tone.bar, 'stroke-width': 2 }),
+          el('line', { x1: xHi.toFixed(1), y1: cy - 5.5, x2: xHi.toFixed(1), y2: cy + 5.5, stroke: tone.bar, 'stroke-width': 2 }),
+          el('polygon', {
+            points: `${xMean},${cy - 6.5} ${xMean + 6.5},${cy} ${xMean},${cy + 6.5} ${xMean - 6.5},${cy}`,
+            fill: tone.diamond,
+            stroke: '#fffaf0',
+            'stroke-width': 1.5
+          })
+        );
+
+        const activate = () => {
+          activeIndex = idx;
+          renderForest();
+          renderRunDetail(idx);
+        };
+        g.addEventListener('click', activate);
+        g.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            activate();
+          }
+        });
+        forestSvg.append(g);
+      });
+
+      // Bottom axis baseline (zero line drawn inside each track well above)
+      forestSvg.append(
+        el('line', { x1: plotL, y1: axisY, x2: plotR, y2: axisY, stroke: '#244043', 'stroke-width': 1.2 })
+      );
+
+      for (const t of ticks) {
+        const tx = xOf(t);
+        forestSvg.append(
+          el('line', { x1: tx, y1: axisY, x2: tx, y2: axisY + 5, stroke: '#244043', 'stroke-width': 1.2 }),
+          el('text', { x: tx, y: axisY + 19, 'text-anchor': 'middle', fill: t === 0 ? '#112e33' : '#395559', 'font-size': 11, 'font-weight': t === 0 ? 700 : 600, 'font-family': 'Consolas,monospace' },
+            t > 0 ? `+${t}` : (t < 0 ? `−${Math.abs(t)}` : '0')
+          )
+        );
+      }
+      forestSvg.append(
+        el('text', { x: W / 2, y: H - 9, 'text-anchor': 'middle', fill: '#395559', 'font-size': 10.5, 'font-family': 'system-ui,sans-serif' },
+          'Change in pneumonia ranking score (points, 0–100)'
+        )
+      );
+    }
+  }
+
+  renderForest();
+  renderRunDetail(activeIndex);
+  mobileMQ.addEventListener('change', renderForest);
+})();
+</script>
+</body>
+</html>
