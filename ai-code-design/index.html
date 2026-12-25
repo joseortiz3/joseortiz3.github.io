@@ -407,7 +407,6 @@ h1, h2, h3 {
     <p class="lead">Without a shared helper already in place, AI leaves old code alone and pastes fresh copies beside it. Across <strong>320 controlled AI runs</strong>, duplicated code raised AI token use <strong>1.7× to 2.5×</strong> and kept fresh agents from fixing out-of-sync bugs. Here is how I measure that cost, guide AI to build reusable building-block libraries up front, and audit every check against real commits.</p>
   </header>
 
-  <!-- ABOVE THE FOLD: EMPIRICAL PROOF OF WHY COPY-PASTE SPRAWL HURTS (STACKS CLEANLY ON MOBILE!) -->
   <section class="hero-proof" id="cost-proof" aria-labelledby="cost-title">
     <div class="hero-proof-head">
       <span class="kicker-dark">Measured AI token cost · 320 controlled runs</span>
@@ -421,7 +420,6 @@ h1, h2, h3 {
     <p class="stage-caption">Across 256 broader runs, six copies raised update and bug-fix AI tokens <strong>1.7× to 2.5×</strong>—and whenever one shared helper already existed, <strong>72 of 72</strong> feature runs reused it automatically.</p>
   </section>
 
-  <!-- SECTION 1: UP-FRONT COMPOSABLE DESIGN ON A LIVE LIBRARY -->
   <section class="sec" id="prod-sec" aria-labelledby="prod-title">
     <div class="sec-head">
       <span class="kicker">1 · Up-front reusable design · Live Python library (Jul–Dec 2026)</span>
@@ -429,7 +427,6 @@ h1, h2, h3 {
       <p>Ask AI for one task at a time and it writes one separate, hard-coded class per task. Instead, I require AI to start from a written list of planned future uses, name which old classes its design replaces and deletes, and pass an automated design check before writing code.</p>
     </div>
 
-    <!-- CONCRETE BEFORE VS AFTER PAYOFF + ANONYMIZED CODE SHAPE -->
     <div class="preset-pair">
       <article class="preset-card">
         <span class="preset-tag">Before workflow · Oct 14</span>
@@ -451,7 +448,6 @@ h1, h2, h3 {
       </article>
     </div>
 
-    <!-- REAL BEFORE/AFTER LAYERED CALL MAPS -->
     <div class="prod-graph-card" id="prod-graph-card">
       <div class="prod-graph-head">
         <span class="kicker-dark">Real core module · Call map inside one file</span>
@@ -477,7 +473,6 @@ h1, h2, h3 {
       <p class="scroll-hint">Swipe maps →</p>
     </div>
 
-    <!-- SHARED CORE LIBRARY HISTORY (STACKS CLEANLY ON MOBILE!) -->
     <div class="chart-card">
       <div class="chart-title-block" style="margin-bottom:10px">
         <h3>Across the shared library: structural duplicates fell to zero and reuse rose</h3>
@@ -490,7 +485,6 @@ h1, h2, h3 {
     </div>
   </section>
 
-  <!-- SECTION 2: ISOLATING THE SIZE-CAP GUARDRAIL -> BRIDGE TO SECTION 3 -->
   <section class="lab" id="overlap-lab" aria-labelledby="lab-title">
     <div class="lab-head">
       <span class="kicker-dark">2 · Controlled guardrail test · 8 runs across 2 AI models</span>
@@ -517,7 +511,6 @@ h1, h2, h3 {
       <p class="stage-caption">Shown above: one model pair from the 8 runs. Across both AI models, uncapped runs grew <strong>+45% and +55%</strong>, while all <strong>6 of 6 capped runs</strong> refactored on their own and shrank <strong>10% to 19% below the 4-feature starting size</strong>—cutting a shared billing-limit edit from <strong>5 places down to 1</strong>. Under this moderate cap, bytes, AI text tokens, and Python syntax tokens triggered roughly the same refactoring.</p>
     </div>
 
-    <!-- COMPACT EXACT-CHIP TOKENIZER PRIMER (DEFAULTS TO CRAMMED SO -75%/-48%/0% LANDS IMMEDIATELY!) -->
     <div class="primer-wrap" id="primer-sec">
       <p class="primer-sub"><strong>Why count Python syntax tokens instead of bytes or AI text tokens?</strong> So a size check does not reward stripping comments or shrinking clear names to single letters. Compare this 3-line shipping rule crammed onto one line versus written cleanly:</p>
       <div class="primer-inline">
@@ -536,7 +529,6 @@ h1, h2, h3 {
     </div>
   </section>
 
-  <!-- SECTION 3: EMPIRICAL WORKFLOW ENGINEERING — KEPT VS. RETIRED IN LIVE USE -->
   <section class="sec" id="real-sec" aria-labelledby="real-title">
     <div class="sec-head">
       <span class="kicker">3 · Live commit audit · Keeping what proves out</span>
@@ -565,7 +557,7 @@ h1, h2, h3 {
           <div class="pruned-metric">~100<small>changes tested</small></div>
           <div class="pruned-body">
             <strong>Fresh-AI tests of public interfaces</strong>
-            <p>Handing only the public interface (no internal code or project notes) to a simpler AI exposed missing setup steps (68 of 72 runs), silently ignored inputs (12 of 12), and confusing names (0 of 18 guessed right) versus plain names (45 of 45). <span class="p-act">Kept as standard check.</span></p>
+            <p>Handing only the public interface (no internal code or project notes) to a simpler AI exposed a missing setup step, silently ignored inputs, and confusing names (0 of 18 guessed right) versus plain names (45 of 45). <span class="p-act">Kept as standard check.</span></p>
           </div>
         </article>
       </div>

@@ -116,16 +116,20 @@
       .entry-copy h2 { font-size:clamp(31px,8.2vw,42px) }
       .entry-copy .intro { font-size:17px }
     }
+      .contacts{display:flex;gap:clamp(12px,2.3vw,22px);flex:none}
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="mast">
       <div class="name"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#0a303b" stroke-width="3.5"/><path d="M8 32 32 8" stroke="#f8f6ee" stroke-width="10"/><path d="M6 34 34 6" stroke="#cb4a1c" stroke-width="4"/><circle cx="20" cy="20" r="5.8" fill="#0a303b"/><circle cx="20" cy="20" r="2" fill="#f8f6ee"/></svg>Jose (Joey) Ortiz</div>
-      <a class="contact" href="https://www.linkedin.com/in/jose-ortiz-3a0436110" rel="noreferrer">LinkedIn<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11" fill="none" stroke="currentColor" stroke-width="1.85"/></svg></a>
+      <div class="contacts">
+        <a class="contact" href="https://github.com/joseortiz3" rel="noreferrer">GitHub<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11" fill="none" stroke="currentColor" stroke-width="1.85"/></svg></a>
+        <a class="contact" href="https://www.linkedin.com/in/jose-ortiz-3a0436110" rel="noreferrer">LinkedIn<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11" fill="none" stroke="currentColor" stroke-width="1.85"/></svg></a>
+      </div>
     </header>
     <main>
-      <div class="intro-row"><h1>Portfolio</h1><p class="soon">More exhibits are under construction.</p></div>
+      <div class="intro-row"><h1>Portfolio</h1><p class="soon">Trained in physics and systems engineering, I’ve built scientific instruments at Los Alamos, AI agent systems and the evaluations that test their work, trading models, and things as hands-on as railings and a heated floor.</p></div>
       <div class="entries">
       <article>
         <a class="entry" href="valve/index.html" aria-labelledby="action title">
@@ -160,14 +164,12 @@
         <a class="entry" href="ai-testing/index.html" aria-labelledby="action-ai title-ai">
           <div class="plate ai-plate" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" aria-hidden="true">
   <rect x="8" y="8" width="544" height="284" rx="14" fill="#0f292e" stroke="#2c535a" stroke-width="2"/>
-  <!-- Mini tabs -->
   <rect x="24" y="22" width="512" height="32" rx="7" fill="#08191d" stroke="#355e64" stroke-width="1.2"/>
   <rect x="28" y="26" width="166" height="24" rx="5" fill="#8ee0c4"/>
   <text x="111" y="42" text-anchor="middle" fill="#112e33" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="700">1 · Earlier draft (0/5)</text>
   <text x="280" y="42" text-anchor="middle" fill="#c2d9d5" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600">2 · Rewrite (1 caught)</text>
   <text x="450" y="42" text-anchor="middle" fill="#c2d9d5" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600">3 · Final (5/5)</text>
 
-  <!-- Left: Real highlighted draft panel -->
   <rect x="24" y="66" width="332" height="210" rx="10" fill="#0a1f23" stroke="#335c62" stroke-width="1.2"/>
   <rect x="36" y="78" width="308" height="106" rx="7" fill="#071619" stroke="#294c53" stroke-width="1"/>
   <rect x="36" y="78" width="4" height="106" rx="2" fill="#f08368"/>
@@ -191,7 +193,6 @@
 
   <text x="48" y="173" fill="#c2d9d5" font-family="Georgia,serif" font-size="11.2">of my library... Neither came close.”</text>
 
-  <!-- Two check bars -->
   <rect x="36" y="194" width="308" height="33" rx="6" fill="#0d272c" stroke="#2a535a" stroke-width="1"/>
   <text x="46" y="214" fill="#f4f1e8" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="700">Normal check</text>
   <rect x="200" y="200" width="134" height="21" rx="10" fill="#5a241b"/>
@@ -202,14 +203,12 @@
   <rect x="218" y="239" width="116" height="21" rx="10" fill="#144d3e"/>
   <text x="276" y="253" text-anchor="middle" fill="#9ff0d4" font-family="Consolas,monospace" font-size="10" font-weight="700">Failed 0/5 · 0.2¢</text>
 
-  <!-- Right: Smart reviewer collapse card -->
   <rect x="368" y="66" width="168" height="210" rx="10" fill="#0a1f23" stroke="#335c62" stroke-width="1.2"/>
   <rect x="380" y="78" width="126" height="19" rx="4" fill="#16493d"/>
   <text x="387" y="91" fill="#8ee0c4" font-family="Consolas,monospace" font-size="9.5" font-weight="700">SMART AI COLLAPSE</text>
   <text x="380" y="114" fill="#f4f1e8" font-family="Georgia,serif" font-size="12.5">Smart reviewers failed</text>
   <text x="380" y="130" fill="#c2d9d5" font-family="Segoe UI,Arial,sans-serif" font-size="10.5">Match vs. human ratings</text>
 
-  <!-- Bar group 1 -->
   <text x="380" y="153" fill="#c2d9d5" font-family="Consolas,monospace" font-size="9.5" font-weight="700">SMART AI #1</text>
   <rect x="380" y="159" width="108" height="8" rx="4" fill="#18383f"/>
   <rect x="380" y="159" width="66" height="8" rx="4" fill="#3b9378"/>
@@ -218,7 +217,6 @@
   <rect x="380" y="172" width="5" height="8" rx="4" fill="#f08368"/>
   <text x="524" y="180" text-anchor="end" fill="#ffb9a8" font-family="Consolas,monospace" font-size="10" font-weight="700">−0.01</text>
 
-  <!-- Bar group 2 -->
   <text x="380" y="201" fill="#c2d9d5" font-family="Consolas,monospace" font-size="9.5" font-weight="700">SMART AI #2</text>
   <rect x="380" y="207" width="108" height="8" rx="4" fill="#18383f"/>
   <rect x="380" y="207" width="71" height="8" rx="4" fill="#3b9378"/>
@@ -227,7 +225,6 @@
   <rect x="380" y="220" width="22" height="8" rx="4" fill="#f08368"/>
   <text x="524" y="228" text-anchor="end" fill="#ffb9a8" font-family="Consolas,monospace" font-size="10" font-weight="700">0.20</text>
 
-  <!-- Bar group 3 -->
   <text x="380" y="249" fill="#c2d9d5" font-family="Consolas,monospace" font-size="9.5" font-weight="700">NEWER SMART AI</text>
   <rect x="380" y="255" width="108" height="8" rx="4" fill="#18383f"/>
   <rect x="380" y="255" width="71" height="8" rx="4" fill="#3b9378"/>
@@ -261,33 +258,26 @@
         <a class="entry" href="spectrometer/index.html" aria-labelledby="action-spec title-spec">
           <div class="plate spec-plate" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" aria-hidden="true">
   <rect x="8" y="8" width="544" height="284" rx="14" fill="#0f292e" stroke="#2c535a" stroke-width="2"/>
-  <!-- Left cutaway: Horizontal pipe, slotted shutter, 20-in drop tube, detector -->
   <rect x="22" y="22" width="234" height="256" rx="10" fill="#091d22" stroke="#2f565d" stroke-width="1.2"/>
   <text x="34" y="40" fill="#9bc2be" font-family="Consolas,monospace" font-size="9.5" font-weight="700">TIME-OF-FLIGHT CUTAWAY</text>
-  <!-- Horizontal steel pipe -->
   <rect x="34" y="48" width="210" height="32" rx="3" fill="#13333b" stroke="#6d8f96" stroke-width="1.4"/>
-  <!-- Slow neutrons in pipe -->
   <g fill="#7be8d0" opacity="0.82">
     <circle cx="48" cy="59" r="2.1"/><circle cx="62" cy="68" r="2.1"/><circle cx="76" cy="56" r="2.1"/>
     <circle cx="92" cy="70" r="2.1"/><circle cx="106" cy="60" r="2.2"/><circle cx="122" cy="66" r="2.2"/>
     <circle cx="136" cy="56" r="2.1"/><circle cx="152" cy="69" r="2.1"/><circle cx="168" cy="58" r="2.1"/>
     <circle cx="186" cy="67" r="2.1"/><circle cx="204" cy="59" r="2.1"/><circle cx="224" cy="68" r="2.1"/>
   </g>
-  <!-- Vertical 20-in drop tube -->
   <rect x="78" y="80" width="54" height="162" fill="#0e2a32" stroke="#6d8f96" stroke-width="1.4"/>
-  <!-- Slotted steel shutter disc bar & glowing slit opening -->
   <rect x="52" y="83" width="168" height="8" rx="2" fill="#bacbd0" stroke="#39575e" stroke-width="1"/>
   <rect x="96" y="82" width="18" height="10" rx="1" fill="#ffb45c"/>
   <text x="148" y="106" fill="#ffd27a" font-family="Segoe UI,Arial,sans-serif" font-size="10.5" font-weight="700">Slotted shutter</text>
   <text x="148" y="119" fill="#a8c7c4" font-family="Segoe UI,Arial,sans-serif" font-size="9.5">13 ms burst · 1 Hz</text>
-  <!-- Top-down slotted disc inset -->
   <circle cx="192" cy="184" r="46" fill="#163a42" stroke="#7c9ea4" stroke-width="1.4"/>
   <circle cx="192" cy="184" r="39" fill="#9fb6bc" opacity="0.24" stroke="#b9cfd4" stroke-width="1"/>
   <circle cx="192" cy="184" r="5" fill="#d9e7ea"/>
   <rect x="160" y="179" width="16" height="6" rx="1" fill="#ffb45c" transform="rotate(-18 168 182)"/>
   <circle cx="168" cy="176" r="11" fill="none" stroke="#ffd27a" stroke-width="1" stroke-dasharray="3 2"/>
   <text x="192" y="246" text-anchor="middle" fill="#b7d2d0" font-family="Segoe UI,Arial,sans-serif" font-size="9.5">Swinging steel disc</text>
-  <!-- Falling neutron burst inside drop tube -->
   <g stroke="#ffb45c" stroke-width="1.2" opacity="0.5" stroke-dasharray="3 3">
     <line x1="99" y1="96" x2="95" y2="226"/>
     <line x1="108" y1="96" x2="114" y2="184"/>
@@ -298,21 +288,16 @@
   <circle cx="101" cy="156" r="3.1" fill="#8ee0c4"/>
   <circle cx="110" cy="134" r="3.1" fill="#7be8d0"/>
   <text x="51" y="164" text-anchor="middle" fill="#9ec0be" font-family="Consolas,monospace" font-size="9" transform="rotate(-90 51 164)">20-IN. DROP</text>
-  <!-- Optical detector -->
   <rect x="76" y="242" width="58" height="8" rx="2" fill="#d6efb0"/>
   <rect x="81" y="250" width="48" height="16" rx="2" fill="#2c4c54" stroke="#6d8f96" stroke-width="1"/>
   <text x="105" y="274" text-anchor="middle" fill="#e6f4f0" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" font-weight="700">Optical detector</text>
 
-  <!-- Right panel: Simulated arrival spectrum & speed model verdicts -->
   <rect x="270" y="22" width="268" height="256" rx="10" fill="#091d22" stroke="#2f565d" stroke-width="1.2"/>
   <text x="284" y="42" fill="#8ee0c4" font-family="Consolas,monospace" font-size="9.5" font-weight="700">3,000-HIT ARRIVAL SPECTRUM</text>
   <text x="284" y="59" fill="#f4f1e8" font-family="Georgia,serif" font-size="13.5">Arrival delays → pipe speeds</text>
-  <!-- Mini histogram chart -->
   <rect x="284" y="70" width="240" height="106" rx="7" fill="#07161a" stroke="#264b52" stroke-width="1"/>
-  <!-- Shutter pulse triangle -->
   <polygon points="298,158 308,116 318,158" fill="#ffb45c" fill-opacity="0.28" stroke="#ffb45c" stroke-width="1.4"/>
   <text x="308" y="110" text-anchor="middle" fill="#ffd27a" font-family="Consolas,monospace" font-size="8.2">OPEN</text>
-  <!-- Simulated arrival bars -->
   <g fill="#429684" opacity="0.88">
     <rect x="342" y="144" width="9" height="14" rx="1"/>
     <rect x="353" y="124" width="9" height="34" rx="1"/>
@@ -327,12 +312,10 @@
     <rect x="452" y="149" width="9" height="9" rx="1"/>
     <rect x="463" y="152" width="9" height="6" rx="1"/>
   </g>
-  <!-- Replay curve -->
   <polyline points="346,142 357,122 368,95 379,87 390,99 401,111 412,122 423,132 434,139 445,145 456,149 467,153" fill="none" stroke="#a6f5da" stroke-width="1.8"/>
   <line x1="292" y1="158" x2="514" y2="158" stroke="#53787e" stroke-width="1"/>
   <text x="404" y="170" text-anchor="middle" fill="#9bc2be" font-family="Consolas,monospace" font-size="8.5">Arrival time after shutter (ms)</text>
 
-  <!-- 3 direction model summary pills -->
   <rect x="284" y="186" width="240" height="24" rx="6" fill="#0f2e34" stroke="#366c62" stroke-width="1"/>
   <text x="294" y="202" fill="#e6f4f0" font-family="Segoe UI,Arial,sans-serif" font-size="10.5" font-weight="600">All directions</text>
   <text x="514" y="202" text-anchor="end" fill="#8ee0c4" font-family="Consolas,monospace" font-size="10" font-weight="700">4.4 m/s · Fits</text>
@@ -358,37 +341,31 @@
         <a class="entry" href="ai-code-design/index.html" aria-labelledby="action-code title-code">
           <div class="plate code-plate" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" aria-hidden="true">
   <rect x="8" y="8" width="544" height="284" rx="14" fill="#0f292e" stroke="#2c535a" stroke-width="2"/>
-  <!-- Left card: Measured sprawl cost across 320 runs -->
   <rect x="22" y="22" width="248" height="256" rx="10" fill="#091d22" stroke="#2f565d" stroke-width="1.2"/>
   <text x="36" y="42" fill="#ffb45c" font-family="Consolas,monospace" font-size="9.5" font-weight="700">320 CONTROLLED AI RUNS</text>
   <text x="36" y="61" fill="#f4f1e8" font-family="Georgia,serif" font-size="13.8">Copied code costs 2.4× tokens</text>
   <text x="36" y="77" fill="#a8c7c4" font-family="Segoe UI,Arial,sans-serif" font-size="10.2">Median AI tokens to update 1 rule</text>
 
-  <!-- Bar 1: Shared helper -->
   <text x="36" y="106" fill="#d9ede8" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="700">1 shared helper</text>
   <rect x="36" y="114" width="218" height="18" rx="5" fill="#132e35"/>
   <rect x="36" y="114" width="91" height="18" rx="5" fill="#3da388"/>
   <text x="135" y="127" fill="#9ff0d4" font-family="Consolas,monospace" font-size="10.5" font-weight="700">12.3k</text>
 
-  <!-- Bar 2: 6 pasted copies -->
   <text x="36" y="154" fill="#ffd9cf" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="700">6 pasted copies</text>
   <rect x="36" y="162" width="218" height="18" rx="5" fill="#132e35"/>
   <rect x="36" y="162" width="214" height="18" rx="5" fill="#d96448"/>
   <text x="242" y="175" text-anchor="end" fill="#fff3ee" font-family="Consolas,monospace" font-size="10.5" font-weight="700">29.3k (2.4×)</text>
 
-  <!-- Drifted bug stat box -->
   <rect x="36" y="196" width="218" height="68" rx="8" fill="#1d1818" stroke="#7d4134" stroke-width="1.1"/>
   <text x="48" y="216" fill="#ff9f87" font-family="Consolas,monospace" font-size="9.5" font-weight="700">WHEN 1 OF 6 COPIES DRIFTS</text>
   <text x="48" y="238" fill="#f4f1e8" font-family="Georgia,serif" font-size="16" font-weight="700">0 of 16</text>
   <text x="112" y="237" fill="#d4b9b2" font-family="Segoe UI,Arial,sans-serif" font-size="11">fresh agents fixed it</text>
   <text x="48" y="255" fill="#b99c96" font-family="Segoe UI,Arial,sans-serif" font-size="9.8">All 16 noticed the bug; none touched it</text>
 
-  <!-- Right card: Flat sprawl -> Composable library -->
   <rect x="284" y="22" width="254" height="256" rx="10" fill="#091d22" stroke="#2f565d" stroke-width="1.2"/>
   <text x="298" y="42" fill="#8ee0c4" font-family="Consolas,monospace" font-size="9.5" font-weight="700">LIVE PYTHON LIBRARY · JUL–DEC</text>
   <text x="298" y="61" fill="#f4f1e8" font-family="Georgia,serif" font-size="13.8">69 lines → 4 lines per strategy</text>
 
-  <!-- Before row -->
   <rect x="298" y="74" width="226" height="72" rx="8" fill="#132227" stroke="#47595e" stroke-width="1"/>
   <text x="308" y="90" fill="#ffb8a6" font-family="Consolas,monospace" font-size="9" font-weight="700">BEFORE · 7 SEPARATE CLASSES</text>
   <g fill="#d96448" stroke="#ffad96" stroke-width="1">
@@ -398,13 +375,10 @@
   </g>
   <text x="308" y="140" fill="#a8c0be" font-family="Segoe UI,Arial,sans-serif" font-size="9.5">11 near-duplicate pairs · zero shared engine</text>
 
-  <!-- Down arrow -->
   <path d="M411 151v14m-5-5 5 5 5-5" fill="none" stroke="#8ee0c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- After row -->
   <rect x="298" y="170" width="226" height="94" rx="8" fill="#0d2a2d" stroke="#3e8575" stroke-width="1.2"/>
   <text x="308" y="186" fill="#8ee0c4" font-family="Consolas,monospace" font-size="9" font-weight="700">AFTER · 1 SHARED ENGINE · 0 DUPLICATES</text>
-  <!-- Top preset chips -->
   <g stroke="#8ee0c4" stroke-width="1.2" opacity="0.65">
     <line x1="342" y1="206" x2="411" y2="226"/>
     <line x1="388" y1="206" x2="411" y2="226"/>
@@ -423,10 +397,8 @@
   <g fill="#c9f7e7" font-family="Consolas,monospace" font-size="8.2" text-anchor="middle" font-weight="700">
     <text x="342" y="206">4 ln</text><text x="388" y="206">7 ln</text><text x="434" y="206">5 ln</text><text x="480" y="206">4 ln</text>
   </g>
-  <!-- Shared engine node -->
   <rect x="369" y="218" width="84" height="17" rx="8" fill="#ffb45c"/>
   <text x="411" y="230" text-anchor="middle" fill="#132528" font-family="Segoe UI,Arial,sans-serif" font-size="9.2" font-weight="700">SharedEngine</text>
-  <!-- Shared bottom helpers -->
   <g fill="#2e7d6c" stroke="#8ee0c4" stroke-width="1">
     <circle cx="365" cy="249" r="7"/><circle cx="411" cy="249" r="7"/><circle cx="457" cy="249" r="7"/>
   </g>
@@ -444,40 +416,33 @@
         <a class="entry" href="xray-masking/index.html" aria-labelledby="action-xray title-xray">
           <div class="plate xray-plate" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" aria-hidden="true">
   <rect x="8" y="8" width="544" height="284" rx="14" fill="#0f292e" stroke="#2c535a" stroke-width="2"/>
-  <!-- Left: Real unrestricted NIH scan with fixed circular mask ring -->
   <rect x="22" y="22" width="232" height="256" rx="10" fill="#08181c" stroke="#2f565d" stroke-width="1.2"/>
   <clipPath id="xrayCardClip"><rect x="34" y="34" width="208" height="208" rx="6"/></clipPath>
   <image href="data:image/webp;base64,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" x="34" y="34" width="208" height="208" clip-path="url(#xrayCardClip)"/>
-  <!-- Outer masked coral tint around exact fixed circle (cx=138, cy=125, r=78) -->
   <path d="M34 34 H242 V242 H34 Z M138 47 A78 78 0 1 0 138 203 A78 78 0 1 0 138 47 Z" fill="rgba(240,131,104,0.32)" fill-rule="evenodd" clip-path="url(#xrayCardClip)"/>
   <circle cx="138" cy="125" r="78" fill="none" stroke="#8ee0c4" stroke-width="2" stroke-dasharray="6 4"/>
   <rect x="78" y="54" width="120" height="19" rx="9.5" fill="rgba(9,25,30,0.88)" stroke="#8ee0c4" stroke-width="1"/>
   <text x="138" y="67" text-anchor="middle" fill="#8ee0c4" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" font-weight="700">Fixed circle (kept)</text>
   <text x="138" y="263" text-anchor="middle" fill="#b7d2d0" font-family="Consolas,monospace" font-size="9.2">OUTER CLUES MASKED · NIH CXR8</text>
 
-  <!-- Right: 9-run paired forest plot -->
   <rect x="268" y="22" width="270" height="256" rx="10" fill="#091d22" stroke="#2f565d" stroke-width="1.2"/>
   <text x="282" y="42" fill="#ffb45c" font-family="Consolas,monospace" font-size="9.5" font-weight="700">9 PAIRED RUNS PER MIX</text>
   <text x="282" y="61" fill="#f4f1e8" font-family="Georgia,serif" font-size="13.5">Masking gain under hospital shift</text>
   <text x="282" y="76" fill="#a8c7c4" font-family="Segoe UI,Arial,sans-serif" font-size="10">Mean AUC change ± 2 SE (0 = no gain)</text>
 
-  <!-- Plot box (0 at x=382, scale 12px/pt) -->
   <rect x="282" y="88" width="242" height="148" rx="7" fill="#07161a" stroke="#264b52" stroke-width="1"/>
   <line x1="382" y1="96" x2="382" y2="218" stroke="#6c8f95" stroke-width="1.4" stroke-dasharray="4 3"/>
 
-  <!-- Row 1: Matched +4.0 (+2.24 to +5.72) -->
   <text x="290" y="116" fill="#e6f4f0" font-family="Segoe UI,Arial,sans-serif" font-size="10.2" font-weight="700">Matched (1:1)</text>
   <line x1="409" y1="126" x2="451" y2="126" stroke="#8ee0c4" stroke-width="2.6"/>
   <polygon points="430,120 436,126 430,132 424,126" fill="#8ee0c4"/>
   <text x="515" y="130" text-anchor="end" fill="#8ee0c4" font-family="Consolas,monospace" font-size="10.2" font-weight="700">+4.0 pts</text>
 
-  <!-- Row 2: NIH -> Stanford +1.7 (-1.42 to +4.90) -->
   <text x="290" y="156" fill="#d4e6e3" font-family="Segoe UI,Arial,sans-serif" font-size="10.2" font-weight="600">NIH → Stanford (5:1)</text>
   <line x1="365" y1="166" x2="441" y2="166" stroke="#ffb45c" stroke-width="2.4"/>
   <polygon points="402,160 408,166 402,172 396,166" fill="#ffb45c"/>
   <text x="515" y="170" text-anchor="end" fill="#ffd28a" font-family="Consolas,monospace" font-size="10.2" font-weight="700">+1.7 pts</text>
 
-  <!-- Row 3: Stanford -> NIH -0.25 (-2.78 to +2.28) -->
   <text x="290" y="196" fill="#ffd9cf" font-family="Segoe UI,Arial,sans-serif" font-size="10.2" font-weight="600">Stanford → NIH (5:1)</text>
   <line x1="349" y1="206" x2="409" y2="206" stroke="#f08368" stroke-width="2.4"/>
   <polygon points="379,200 385,206 379,212 373,206" fill="#f08368"/>

@@ -418,7 +418,6 @@ h1 {
     <p class="lead">AI can now write software and reports faster than people can read them. Asking a smart AI to review the work sounds obvious—until you test it. What actually catches confusing writing or software is the opposite: <strong>a dumber AI that doesn’t know anything about the project.</strong></p>
   </header>
 
-  <!-- REAL INTERACTIVE DEMO: LITERALLY RAN THE TOOL ON THIS VERY PAGE -->
   <section class="lab" id="real-demo" aria-labelledby="demo-title" tabindex="-1">
     <div class="lab-head">
       <span class="kicker-dark">Real run · Used on this very page</span>
@@ -432,7 +431,6 @@ h1 {
       <button type="button" data-step="final" aria-pressed="false">3 · Final opening <em>passed (5/5)</em></button>
     </div>
 
-    <!-- STEP 1: ACTUAL EARLIER OPENING OF THIS PAGE -->
     <div class="demo-panel" id="panel-draft1">
       <div class="demo-grid">
         <div class="quote-col">
@@ -461,7 +459,6 @@ h1 {
       </div>
     </div>
 
-    <!-- STEP 2: FIRST PLAIN-ENGLISH REWRITE (CAUGHT "AI AGENTS"!) -->
     <div class="demo-panel" id="panel-draft2" hidden>
       <div class="demo-grid">
         <div class="quote-col">
@@ -486,7 +483,6 @@ h1 {
       </div>
     </div>
 
-    <!-- STEP 3: FINAL OPENING (VERBATIM ABOVE!) -->
     <div class="demo-panel" id="panel-final" hidden>
       <div class="demo-grid">
         <div class="quote-col">
@@ -512,7 +508,6 @@ h1 {
     </div>
   </section>
 
-  <!-- BEAT 2: WHY DUMBER + KNOWS NOTHING WORKS (AND WHY SMART REVIEWERS FAILED) -->
   <section class="sec" id="why-sec" aria-labelledby="why-title">
     <div class="sec-head">
       <span class="kicker">1 · Why it works</span>
@@ -568,7 +563,6 @@ h1 {
     </div>
   </section>
 
-  <!-- BEAT 3: BEYOND PARAGRAPHS — WHERE ELSE THE SAME TRICK WORKS -->
   <section class="sec" id="uses-sec" aria-labelledby="uses-title">
     <div class="sec-head">
       <span class="kicker">2 · Beyond paragraphs</span>
@@ -589,8 +583,8 @@ h1 {
             <span>An input box labeled plural <code>dates</code> made AIs pass a list—crashing because it secretly expected only a start and end date.</span>
           </div>
           <div class="catch-item">
-            <strong>0/72 → 53/72 (+ 12 ignored dates)</strong>
-            <span>With no backstory, 68 of 72 attempts broke on a required setup step left out of the instructions (and 4 hit other errors). Handling that setup lifted runs to 53/72—and exposed 12 of 12 runs on a two-date task silently ignoring the date asked for and using the default date instead.</span>
+            <strong>Right answers: 0/36 → 29/36</strong>
+            <span>All 36 AI-written programs that followed one module’s instructions failed for the same reason: the instructions never mentioned a required setup step. When I reran the same programs with that step done, 29 gave the right answer. Six of the other seven ran without an error but ignored the date asked for and used the default date.</span>
           </div>
           <div class="catch-item catch-hi">
             <strong>Obscure names 0/18 · plain names 45/45</strong>
@@ -617,7 +611,6 @@ h1 {
     </div>
   </section>
 
-  <!-- BEAT 4: OBVIOUS PUSHBACK HEAD-ON (NOW EARNED AFTER INTRODUCING SOFTWARE INTERFACES!) -->
   <section class="sec" id="inside-sec" aria-labelledby="inside-title">
     <div class="sec-head">
       <span class="kicker">3 · The obvious pushback</span>
@@ -639,7 +632,7 @@ h1 {
       <article class="card">
         <span class="card-tag">Over time · Staying clean</span>
         <h3>Reuse, limits, and fixing the real cause</h3>
-        <p>Automatic checks block copy-pasted code and code that redoes existing tools, flag unused code, and enforce a <strong>weekly limit on new code</strong> so old clutter gets removed as new features go in. When something breaks, I fix the shared cause so it stays fixed everywhere.</p>
+        <p>Automatic checks block copy-pasted code and code that redoes existing tools, flag unused code, and keep a <strong>ceiling on how fast the code grows</strong>. When something breaks, I fix the shared cause so it stays fixed everywhere.</p>
       </article>
       <article class="card card-hi">
         <span class="card-tag">Outside · Clarity</span>

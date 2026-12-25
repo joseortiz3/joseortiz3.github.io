@@ -650,7 +650,6 @@ h1 {
     <p class="lead">At Los Alamos, I designed, built, and programmed a high-vacuum time-of-flight spectrometer in three months to measure how fast ultracold neutrons move inside a steel guide pipe. Ultracold neutrons travel at roughly jogging speeds, slow enough to bounce off polished stainless steel and fall under gravity. The spectrometer hangs vertically from a T in the horizontal pipe: a slotted steel disc swings across a matching stationary slit to drop short bursts 20 inches to a detector, so arrival delays can be worked backward into pipe speeds.</p>
   </header>
 
-  <!-- SECTION 1: LIVE 2,400-NEUTRON PHYSICS SIMULATOR -->
   <section class="lab" id="sim-lab" aria-labelledby="sim-title">
     <div class="lab-head">
       <span class="kicker-dark">1. Live simulation</span>
@@ -721,7 +720,6 @@ h1 {
     </noscript>
   </section>
 
-  <!-- SECTION 2: RECONSTRUCTING SPEEDS FROM ARRIVAL DELAYS -->
   <section class="sec" id="infer-sec" aria-labelledby="infer-title">
     <div class="lab infer-lab">
       <div class="lab-head">
@@ -746,7 +744,6 @@ h1 {
       </div>
 
       <div class="infer-grid">
-        <!-- Left panel: Fixed 3D simulated target arrival delays + live 3,000-neutron forward-sampled replay -->
         <div class="chart-box infer-panel">
           <div class="panel-bar">
             <h3>Simulated target vs. 3D replay</h3>
@@ -758,7 +755,6 @@ h1 {
           </svg>
         </div>
 
-        <!-- Right panel: 1 m/s reconstructed speed distributions with 90% count-noise bars -->
         <div class="chart-box infer-panel">
           <div class="panel-bar">
             <h3>Total speeds in pipe</h3>
@@ -771,7 +767,6 @@ h1 {
         </div>
       </div>
 
-      <!-- Live 3D forward-trajectory cutaway + 3 summary readouts -->
       <div class="infer-verdict-row">
         <div class="cutaway-box">
           <canvas id="infer-cutaway" width="196" height="132" aria-label="Side cutaway showing simulated neutron tracks sampled from the selected directional model dropping from the horizontal steel pipe through the shutter into the 20-inch stainless-steel drop tube."></canvas>
@@ -787,7 +782,6 @@ h1 {
         </div>
       </div>
 
-      <!-- All three direction models side by side (visible at a glance and in static/print views) -->
       <div class="infer-table-wrap">
         <table class="infer-compare" aria-label="Comparison of all three direction models against the same 3,000 simulated detections">
           <thead>
@@ -842,7 +836,6 @@ h1 {
     </div>
   </section>
 
-  <!-- SECTION 3: WHY SHUTTER TIMING DOMINATED THE ACCURACY BUDGET -->
   <section class="sec" id="timing-sec" aria-labelledby="timing-title">
     <div class="sec-head">
       <span class="kicker">3. Speed-error budget</span>
@@ -851,7 +844,6 @@ h1 {
     </div>
 
     <div class="timing-grid">
-      <!-- Left: Two different speeds tie at the finish -->
       <article class="editorial-card tie-card">
         <div class="card-head">
           <div>
@@ -870,25 +862,20 @@ h1 {
             <desc id="tie-svg-desc">On the left, a single 20-inch vertical tube with a sliding shutter at the top and detector at the bottom. On the right, a shared timeline showing a slower 3.5 meters per second neutron entering at the start of the 25 millisecond opening and falling 123 milliseconds, and a faster 4.7 meters per second neutron entering at the end of the opening and falling 97 milliseconds; both hit the detector at the exact same 110 millisecond mark.</desc>
             <rect width="460" height="294" rx="10" fill="#0d222a"/>
 
-            <!-- Left side: single 20-inch drop tube -->
             <text x="88" y="21" text-anchor="middle" fill="#b7d2d0" font-size="11" font-weight="600" font-family="system-ui,sans-serif">Shutter slides →</text>
-            <!-- Fixed opening plate -->
             <rect x="44" y="56" width="32" height="9" rx="1.5" fill="#708990"/>
             <rect x="100" y="56" width="32" height="9" rx="1.5" fill="#708990"/>
             <rect x="76" y="56" width="24" height="9" fill="rgba(255,210,122,0.22)" stroke="#ffd27a" stroke-width="1" stroke-dasharray="2 2"/>
-            <!-- Moving shutter bar -->
             <g id="tie-shutter" transform="translate(22 0)">
               <rect x="34" y="38" width="42" height="13" rx="2" fill="#c7d5d9"/>
               <rect x="100" y="38" width="42" height="13" rx="2" fill="#c7d5d9"/>
               <rect x="76" y="38" width="24" height="13" fill="rgba(255,200,117,0.3)" stroke="#ffd27a" stroke-width="1"/>
             </g>
 
-            <!-- Drop tube walls & interior -->
             <rect x="46" y="65" width="84" height="178" fill="#13313b" stroke="#6c8b92" stroke-width="1.5"/>
             <line x1="70" y1="68" x2="70" y2="240" stroke="rgba(255,180,92,0.34)" stroke-width="1.4" stroke-dasharray="3 4"/>
             <line x1="106" y1="68" x2="106" y2="240" stroke="rgba(142,224,196,0.34)" stroke-width="1.4" stroke-dasharray="3 4"/>
 
-            <!-- 20-inch dimension -->
             <g stroke="#8fb0b2" stroke-width="1">
               <line x1="27" y1="65" x2="27" y2="243"/>
               <line x1="22" y1="65" x2="40" y2="65"/>
@@ -896,7 +883,6 @@ h1 {
             </g>
             <text x="19" y="154" text-anchor="middle" fill="#a8c7c8" font-size="11" font-weight="600" font-family="system-ui,sans-serif" transform="rotate(-90 19 154)">20-inch tube</text>
 
-            <!-- Falling dots (at bottom by default = tie) -->
             <g id="tie-dot-slow" transform="translate(70 235)">
               <circle r="11" fill="rgba(255,180,92,0.22)"/>
               <circle r="7.5" fill="#ffb45c" stroke="#fff6e6" stroke-width="1.4"/>
@@ -906,56 +892,45 @@ h1 {
               <circle r="7.5" fill="#8ee0c4" stroke="#ecfff8" stroke-width="1.4"/>
             </g>
 
-            <!-- Detector face -->
             <rect x="44" y="244" width="88" height="10" rx="2" fill="#d6efb0"/>
             <text x="88" y="272" text-anchor="middle" fill="#e6f4f0" font-size="11.5" font-weight="600" font-family="system-ui,sans-serif">Optical detector</text>
 
-            <!-- Divider -->
             <line x1="164" y1="18" x2="164" y2="278" stroke="#244850" stroke-width="1"/>
 
-            <!-- Right side: shared timeline (-20 to 120 ms -> x = 186 to 438, 1.8 px/ms) -->
             <text x="312" y="21" text-anchor="middle" fill="#e6f4f0" font-size="11.5" font-weight="700" font-family="system-ui,sans-serif">Detector clock (0 = midpoint of opening)</text>
 
-            <!-- Shutter open window (-12.7 to +12.7 ms -> x = 199.14 to 244.86) -->
             <rect x="199.1" y="42" width="45.7" height="190" fill="rgba(255,210,122,0.16)"/>
             <line x1="199.1" y1="42" x2="199.1" y2="232" stroke="rgba(255,210,122,0.55)" stroke-width="1" stroke-dasharray="2 2"/>
             <line x1="244.9" y1="42" x2="244.9" y2="232" stroke="rgba(255,210,122,0.55)" stroke-width="1" stroke-dasharray="2 2"/>
             <text x="222" y="37" text-anchor="middle" fill="#ffd27a" font-size="10.5" font-weight="700" font-family="system-ui,sans-serif">Open (~25 ms)</text>
 
-            <!-- Vertical gridlines: 0 (222), 30 (276), 60 (330), 90 (384), 110 (420) -->
             <g stroke="#254850" stroke-width="1">
               <line x1="222" y1="42" x2="222" y2="232"/>
               <line x1="276" y1="42" x2="276" y2="232"/>
               <line x1="330" y1="42" x2="330" y2="232"/>
               <line x1="384" y1="42" x2="384" y2="232"/>
             </g>
-            <!-- Finish line at 110 ms (x = 420) -->
             <line x1="420" y1="42" x2="420" y2="232" stroke="#f5eedb" stroke-width="1.6" stroke-dasharray="4 3"/>
 
-            <!-- Row 1: Slower neutron (3.5 m/s, enters -12.7 ms, falls 123 ms) -->
             <text x="199" y="80" fill="#ffb45c" font-size="11.5" font-weight="700" font-family="system-ui,sans-serif">Slower · 3.5 m/s</text>
             <text x="418" y="80" text-anchor="end" fill="#b7d2d0" font-size="10.5" font-family="system-ui,sans-serif">starts early · 123 ms fall</text>
             <rect x="199.1" y="88" width="220.9" height="22" rx="4" fill="rgba(255,180,92,0.16)" stroke="rgba(255,180,92,0.45)" stroke-width="1"/>
             <rect id="tie-bar-slow" x="199.1" y="88" width="220.9" height="22" rx="4" fill="#ffb45c"/>
             <circle cx="199.1" cy="99" r="4" fill="#fff6e6" stroke="#ffb45c" stroke-width="1.5"/>
 
-            <!-- Row 2: Faster neutron (4.7 m/s, enters +12.7 ms, falls 97 ms) -->
             <text x="199" y="148" fill="#8ee0c4" font-size="11.5" font-weight="700" font-family="system-ui,sans-serif">Faster · 4.7 m/s</text>
             <text x="418" y="148" text-anchor="end" fill="#b7d2d0" font-size="10.5" font-family="system-ui,sans-serif">starts late · 97 ms fall</text>
             <rect x="244.9" y="156" width="175.1" height="22" rx="4" fill="rgba(142,224,196,0.16)" stroke="rgba(142,224,196,0.45)" stroke-width="1"/>
             <rect id="tie-bar-fast" x="244.9" y="156" width="175.1" height="22" rx="4" fill="#8ee0c4"/>
             <circle cx="244.9" cy="167" r="4" fill="#ecfff8" stroke="#8ee0c4" stroke-width="1.5"/>
 
-            <!-- Shared finish badge -->
             <g id="tie-badge">
               <rect x="292" y="196" width="134" height="24" rx="12" fill="#174a3c" stroke="#8ee0c4" stroke-width="1.2"/>
               <text x="359" y="212" text-anchor="middle" fill="#f4f8f5" font-size="11" font-weight="700" font-family="system-ui,sans-serif">Same arrival: 110 ms</text>
             </g>
 
-            <!-- Animated live cursor -->
             <line id="tie-cursor" x1="420" y1="42" x2="420" y2="232" stroke="#ffd27a" stroke-width="2" opacity="0"/>
 
-            <!-- Bottom time axis -->
             <line x1="186" y1="232" x2="438" y2="232" stroke="#6c8b92" stroke-width="1.2"/>
             <g fill="#b7d2d0" font-size="10.8" font-family="system-ui,sans-serif" text-anchor="middle">
               <text x="222" y="248">0</text>
@@ -971,7 +946,6 @@ h1 {
         <p class="card-foot">A <strong>3.5 m/s</strong> downward neutron entering at the start of the opening (123 ms fall) and a <strong>4.7 m/s</strong> downward neutron entering at the end (97 ms fall) reach the detector together, <strong>110 ms</strong> after the midpoint of the opening.</p>
       </article>
 
-      <!-- Right: Design accuracy budget bar chart -->
       <article class="editorial-card budget-card">
         <div class="card-head">
           <div>
@@ -985,24 +959,20 @@ h1 {
             <title id="budget-svg-title">Design calculation comparing shutter timing uncertainty and angled-path uncertainty</title>
             <desc id="budget-svg-desc">Horizontal bar chart on a 0 to 20 percent scale. Shutter open time (half of a 25 millisecond window divided by an 83 millisecond flight) contributes 15 percent fractional speed uncertainty for a 6 meters per second neutron. Angled straight-line path differences down the 20-inch tube contribute 0.1 percent, 150 times smaller.</desc>
 
-            <!-- Vertical gridlines: 0% (142), 5% (212), 10% (282), 15% (352), 20% (422) -> 14 px per 1% -->
             <g stroke="#d5cfc1" stroke-width="1">
               <line x1="212" y1="22" x2="212" y2="170"/>
               <line x1="282" y1="22" x2="282" y2="170"/>
               <line x1="352" y1="22" x2="352" y2="170"/>
               <line x1="422" y1="22" x2="422" y2="170"/>
             </g>
-            <!-- True zero baseline -->
             <line x1="142" y1="22" x2="142" y2="170" stroke="#244043" stroke-width="1.6"/>
             <line x1="142" y1="170" x2="430" y2="170" stroke="#244043" stroke-width="1.2"/>
 
-            <!-- Bar 1: Shutter open time = 15% -> width = 210 px -->
             <text x="132" y="57" text-anchor="end" fill="#112e33" font-size="13" font-weight="700" font-family="system-ui,sans-serif">Shutter open time</text>
             <text x="132" y="74" text-anchor="end" fill="#466266" font-size="11.5" font-family="system-ui,sans-serif">12.5 ms / 83 ms flight</text>
             <rect x="142" y="42" width="210" height="36" rx="4" fill="#c74e28"/>
             <text x="361" y="66" fill="#ae3c17" font-size="17" font-weight="700" font-family="Georgia,serif">15%</text>
 
-            <!-- Bar 2: Angled paths = 0.1% -> true scale 1.4 px, drawn 2 px hairline for legibility -->
             <text x="132" y="125" text-anchor="end" fill="#112e33" font-size="13" font-weight="700" font-family="system-ui,sans-serif">Angled paths</text>
             <text x="132" y="142" text-anchor="end" fill="#466266" font-size="11.5" font-family="system-ui,sans-serif">20-inch drop tube</text>
             <rect x="142" y="110" width="2" height="36" rx="1" fill="#0f6e60"/>
@@ -1010,7 +980,6 @@ h1 {
             <rect x="200" y="116" width="96" height="24" rx="12" fill="#dff3ec" stroke="#85cbb3" stroke-width="1"/>
             <text x="248" y="132" text-anchor="middle" fill="#0d4e44" font-size="11.5" font-weight="700" font-family="system-ui,sans-serif">150× smaller</text>
 
-            <!-- X-axis tick labels -->
             <g fill="#395559" font-size="11.5" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">
               <text x="142" y="190">0%</text>
               <text x="212" y="190">5%</text>
@@ -1027,7 +996,6 @@ h1 {
     </div>
   </section>
 
-  <!-- SECTION 4: HARDWARE AND CONTROLS -->
   <section class="sec" id="build-sec" aria-labelledby="build-title">
     <div class="sec-head">
       <span class="kicker">4. Hardware and controls</span>
