@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0IUagMykNsrwMS5vX84MbJ1Ql5Nz/EPvqK27DbkfKEU='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4Ml00U3sLS3lo5h6HYwBi/sU0hFzRrTG93ZjsOpIBaU='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Getting AI to build composable libraries, not sprawl · Jose (Joey) Ortiz</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2040%2040%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2216%22%20fill%3D%22none%22%20stroke%3D%22%230a303b%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M8%2032%2032%208%22%20stroke%3D%22%23f8f6ee%22%20stroke-width%3D%2210%22%2F%3E%3Cpath%20d%3D%22M6%2034%2034%206%22%20stroke%3D%22%23cb4a1c%22%20stroke-width%3D%224%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%225.8%22%20fill%3D%22%230a303b%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%222%22%20fill%3D%22%23f8f6ee%22%2F%3E%3C%2Fsvg%3E">
 <style>
@@ -144,11 +144,13 @@ h1, h2, h3 {
 }
 .two-svg-light { gap: 14px; }
 .cap-pair-grid { margin-top: 8px; }
-.svg-scroll-ruler { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
-/* Responsive horizontal scroll wrapper only for wide 5-layer call maps and flowchart */
-.svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.scroll-hint { display: none; margin: 5px 0 0; font: 600 .72rem/1.2 Consolas, monospace; color: #7fa7ad; text-align: right; }
+/* Each diagram is drawn twice: .for-wide from 760 px up, .for-phone below. display:none also hides the unused one from screen readers. */
+main svg.for-phone { display: none; }
+@media (max-width: 759px) {
+  main svg.for-wide { display: none; }
+  main svg.for-phone { display: block; max-width: 440px; margin-inline: auto; }
+}
 
 /* Concrete Strategy Expression Strip (Before vs After) */
 .preset-pair {
@@ -387,9 +389,8 @@ h1, h2, h3 {
   .hero-proof, .lab, .prod-graph-card { padding: 14px 12px 15px; }
   .chart-card, .flow-card { padding: 13px 12px; }
   .pruned-row { grid-template-columns: 1fr; gap: 5px; }
-  .svg-scroll svg { min-width: 700px; }
-  .svg-scroll-ruler svg { min-width: 560px; }
-  .scroll-hint { display: block; }
+  .preset-card { min-width: 0; padding: 12px 10px; }
+  .code-mini { padding: 8px 6px; font-size: 11px; }
 }
 
 </style>
@@ -414,8 +415,10 @@ h1, h2, h3 {
       <p>Before building any checks, I ran controlled tests on a ~2,400-line Python test codebase asking fresh AI agents to update one calculation that lived either in one shared helper or across six pasted copies (AI tokens measure model reading and writing work):</p>
     </div>
     <div class="two-svg-grid">
-      <svg id="cost-left-svg" viewBox="0 0 432 214" role="img" aria-label="AI tokens spent to update one calculation across 8 fresh runs per condition: 12.3k median tokens for 1 shared helper versus 29.3k median tokens for 6 pasted copies, 2.4 times higher, with 58 to 84 percent of extra tokens spent searching for copies before the first edit"></svg>
-      <svg id="cost-right-svg" viewBox="0 0 432 214" role="img" aria-label="When 1 of 6 pasted code copies drifted out of sync, 16 of 16 fresh AI agents noticed and reported the mismatch, yet 0 of 16 fixed it, assuming it might be deliberate; the next agent paid 1.5 to 1.9 times more tokens and left the broken copy untouched across all 8 follow-up chains"></svg>
+      <svg class="for-wide" id="cost-left-svg" viewBox="0 0 432 214" role="img" aria-label="AI tokens spent to update one calculation across 8 fresh runs per condition: 12.3k median tokens for 1 shared helper versus 29.3k median tokens for 6 pasted copies, 2.4 times higher, with 58 to 84 percent of extra tokens spent searching for copies before the first edit"></svg>
+      <svg class="for-phone" id="cost-left-phone" viewBox="0 0 300 228" role="img" aria-label="AI tokens spent to update one calculation across 8 fresh runs per condition: 12.3k median tokens for 1 shared helper versus 29.3k median tokens for 6 pasted copies, 2.4 times higher, with 58 to 84 percent of extra tokens spent searching for copies before the first edit"></svg>
+      <svg class="for-wide" id="cost-right-svg" viewBox="0 0 432 214" role="img" aria-label="When 1 of 6 pasted code copies drifted out of sync, 16 of 16 fresh AI agents noticed and reported the mismatch, yet 0 of 16 fixed it, assuming it might be deliberate; the next agent paid 1.5 to 1.9 times more tokens and left the broken copy untouched across all 8 follow-up chains"></svg>
+      <svg class="for-phone" id="cost-right-phone" viewBox="0 0 300 228" role="img" aria-label="When 1 of 6 pasted code copies drifted out of sync, 16 of 16 fresh AI agents noticed and reported the mismatch, yet 0 of 16 fixed it, assuming it might be deliberate; the next agent paid 1.5 to 1.9 times more tokens and left the broken copy untouched across all 8 follow-up chains"></svg>
     </div>
     <p class="stage-caption">Across 256 broader runs, six copies raised update and bug-fix AI tokens <strong>1.7× to 2.5×</strong>—and whenever one shared helper already existed, <strong>72 of 72</strong> feature runs reused it automatically.</p>
   </section>
@@ -452,7 +455,7 @@ h1, h2, h3 {
       <div class="prod-graph-head">
         <span class="kicker-dark">Real core module · Call map inside one file</span>
         <h3>Before vs. two months under the full workflow</h3>
-        <p>Exact inside-file call map of that decision module on October 14 and December 19. Consolidating seven classes created one larger central solver (1,461 syntax tokens—working Python code pieces) while deleting four hard-coded subclasses and all three copied rule variants. Short preset wrappers (such as <em>Equal weights</em>) sit in the standalone column because they return a configured engine without calling internal helpers directly (private names omitted).</p>
+        <p>Exact inside-file call map of that decision module on October 14 and December 19. Consolidating seven classes created one larger central solver (1,461 syntax tokens—working Python code pieces) while deleting four hard-coded subclasses and all three copied rule variants. Short preset wrappers (such as <em>Equal weights</em>) are listed as standalone because they return a configured engine without calling internal helpers directly (private names omitted).</p>
         <div class="viz-legend" style="margin:6px 0 0">
           <span><strong>Circle area</strong> = function size (syntax tokens)</span>
           <span><strong>Arrows</strong> = in-file calls</span>
@@ -463,14 +466,11 @@ h1, h2, h3 {
         </div>
       </div>
       <div class="prod-stack">
-        <div class="svg-scroll">
-          <svg id="prod-before-svg" viewBox="0 0 880 330" role="img" aria-label="Before workflow on October 14: 7 separate strategy runners including 3 flagged near-duplicate rule copies, 1 middle helper, 6 bottom helpers (3 reused), and 9 standalone functions with no in-file calls"></svg>
-        </div>
-        <div class="svg-scroll">
-          <svg id="prod-after-svg" viewBox="0 0 880 484" role="img" aria-label="Two months later on December 19: 4 entry points flowing downward through 4 main steps including the central solver, 4 middle helpers, 2 lower helpers (1 reused), and 13 bottom helpers (5 reused 2 or more times), with 0 copied functions and 6 standalone functions"></svg>
-        </div>
+        <svg class="for-wide" id="prod-before-svg" viewBox="0 0 880 330" role="img" aria-label="Before workflow on October 14: 7 separate strategy runners including 3 flagged near-duplicate rule copies, 1 middle helper, 6 bottom helpers (3 reused), and 9 standalone functions with no in-file calls"></svg>
+        <svg class="for-phone" id="prod-before-phone" viewBox="0 0 300 407" role="img" aria-label="Before workflow on October 14: 7 separate strategy runners including 3 flagged near-duplicate rule copies, 1 middle helper, 6 bottom helpers (3 reused), and 9 standalone functions with no in-file calls"></svg>
+        <svg class="for-wide" id="prod-after-svg" viewBox="0 0 880 484" role="img" aria-label="Two months later on December 19: 4 entry points flowing downward through 4 main steps including the central solver, 4 middle helpers, 2 lower helpers (1 reused), and 13 bottom helpers (5 reused 2 or more times), with 0 copied functions and 6 standalone functions"></svg>
+        <svg class="for-phone" id="prod-after-phone" viewBox="0 0 300 563" role="img" aria-label="Two months later on December 19: 4 entry points flowing downward through 4 main steps including the central solver, 4 middle helpers, 2 lower helpers (1 reused), and 13 bottom helpers (5 reused 2 or more times), with 0 copied functions and 6 standalone functions"></svg>
       </div>
-      <p class="scroll-hint">Swipe maps →</p>
     </div>
 
     <div class="chart-card">
@@ -479,8 +479,10 @@ h1, h2, h3 {
         <p>Counting every function and class method across the shared core library (excluding separate experiment folders; core files were mostly quiet July 20 to September 20 while work ran elsewhere): on the original 18 files, near-duplicate pairs fell from <strong>11 to 0</strong> and held at zero for two months, reused functions rose from <strong>17.1% to 22.6%</strong>, and average function size eased from <strong>118 to 108 syntax tokens</strong> (median steady at 57), while 5 newer modules built under the workflow averaged <strong>75</strong> (median 50).</p>
       </div>
       <div class="two-svg-grid two-svg-light">
-        <svg id="timeline-left-svg" viewBox="0 0 436 286" role="img" aria-label="Shared core library duplicates and growth from July to December 2026: near-duplicate pairs dropped from 11 on October 14 to 0 and stayed at 0 for two months while total core functions grew from 426 to 791"></svg>
-        <svg id="timeline-right-svg" viewBox="0 0 436 286" role="img" aria-label="Shared core library reuse and function size from July to December 2026: reused-function share in the original 18 files rose from 17.1 percent on October 14 to 22.6 percent on December 19; average function size moved from 118 to 108 code pieces compared with 75 in 5 newly built modules"></svg>
+        <svg class="for-wide" id="timeline-left-svg" viewBox="0 0 436 286" role="img" aria-label="Shared core library duplicates and growth from July to December 2026: near-duplicate pairs dropped from 11 on October 14 to 0 and stayed at 0 for two months while total core functions grew from 426 to 791"></svg>
+        <svg class="for-phone" id="timeline-left-phone" viewBox="0 0 300 272" role="img" aria-label="Shared core library duplicates and growth from July to December 2026: near-duplicate pairs dropped from 11 on October 14 to 0 and stayed at 0 for two months while total core functions grew from 426 to 791"></svg>
+        <svg class="for-wide" id="timeline-right-svg" viewBox="0 0 436 286" role="img" aria-label="Shared core library reuse and function size from July to December 2026: reused-function share in the original 18 files rose from 17.1 percent on October 14 to 22.6 percent on December 19; average function size moved from 118 to 108 code pieces compared with 75 in 5 newly built modules"></svg>
+        <svg class="for-phone" id="timeline-right-phone" viewBox="0 0 300 272" role="img" aria-label="Shared core library reuse and function size from July to December 2026: reused-function share in the original 18 files rose from 17.1 percent on October 14 to 22.6 percent on December 19; average function size moved from 118 to 108 code pieces compared with 75 in 5 newly built modules"></svg>
       </div>
     </div>
   </section>
@@ -501,12 +503,13 @@ h1, h2, h3 {
     </div>
 
     <div class="stage-box">
-      <div class="svg-scroll-ruler">
-        <svg id="cap-ruler-svg" viewBox="0 0 880 88" role="img" aria-label="Starting file baseline bar chart: both arms start at 1,651 code pieces; no limit grows +45 percent to 2,396 code pieces, whereas a +10 percent cap (1,816 max) drops to 1,345 code pieces, 19 percent below the 4-function starting file"></svg>
-      </div>
+      <svg class="for-wide" id="cap-ruler-svg" viewBox="0 0 880 88" role="img" aria-label="Starting file baseline bar chart: both arms start at 1,651 code pieces; no limit grows +45 percent to 2,396 code pieces, whereas a +10 percent cap (1,816 max) drops to 1,345 code pieces, 19 percent below the 4-function starting file"></svg>
+      <svg class="for-phone" id="cap-ruler-phone" viewBox="0 0 300 152" role="img" aria-label="Starting file baseline bar chart: both arms start at 1,651 code pieces; no limit grows +45 percent to 2,396 code pieces, whereas a +10 percent cap (1,816 max) drops to 1,345 code pieces, 19 percent below the 4-function starting file"></svg>
       <div class="two-svg-grid cap-pair-grid">
-        <svg id="cap-nocap-svg" viewBox="0 0 432 308" role="img" aria-label="No size limit: 2,396 syntax tokens (+45 percent vs start), 382 lines, 4 calls; all 4 original functions left untouched with zero shared helpers"></svg>
-        <svg id="cap-withcap-svg" viewBox="0 0 432 308" role="img" aria-label="Under +10 percent cap (at most 1,816 code pieces): 1,345 code pieces (19 percent below start), 178 lines, 16 calls; AI extracted 5 shared helpers across all 6 features with zero hints to refactor"></svg>
+        <svg class="for-wide" id="cap-nocap-svg" viewBox="0 0 432 308" role="img" aria-label="No size limit: 2,396 syntax tokens (+45 percent vs start), 382 lines, 4 calls; all 4 original functions left untouched with zero shared helpers"></svg>
+        <svg class="for-phone" id="cap-nocap-phone" viewBox="0 0 300 256" role="img" aria-label="No size limit: 2,396 syntax tokens (+45 percent vs start), 382 lines, 4 calls; all 4 original functions left untouched with zero shared helpers"></svg>
+        <svg class="for-wide" id="cap-withcap-svg" viewBox="0 0 432 308" role="img" aria-label="Under +10 percent cap (at most 1,816 code pieces): 1,345 code pieces (19 percent below start), 178 lines, 16 calls; AI extracted 5 shared helpers across all 6 features with zero hints to refactor"></svg>
+        <svg class="for-phone" id="cap-withcap-phone" viewBox="0 0 300 247" role="img" aria-label="Under +10 percent cap (at most 1,816 code pieces): 1,345 code pieces (19 percent below start), 178 lines, 16 calls; AI extracted 5 shared helpers across all 6 features with zero hints to refactor"></svg>
       </div>
       <p class="stage-caption">Shown above: one model pair from the 8 runs. Across both AI models, uncapped runs grew <strong>+45% and +55%</strong>, while all <strong>6 of 6 capped runs</strong> refactored on their own and shrank <strong>10% to 19% below the 4-feature starting size</strong>—cutting a shared billing-limit edit from <strong>5 places down to 1</strong>. Under this moderate cap, bytes, AI text tokens, and Python syntax tokens triggered roughly the same refactoring.</p>
     </div>
@@ -593,10 +596,8 @@ h1, h2, h3 {
         <h3>The tested workflow that survived</h3>
         <p>Up-front planning from future uses, three independent commit checks, and a fresh-AI interface test, each looping back to fix before merge:</p>
       </div>
-      <div class="svg-scroll">
-        <svg id="flow-svg" viewBox="0 0 880 232" role="img" aria-label="Flowchart of the surviving workflow: plan from future uses checked before coding, write code and tests, run three independent commit checks (structural duplicate-code check, shared-tool reuse check, and high syntax growth ceiling with no delete bonus) plus a fresh-AI interface test using a simpler AI with no project context; any failure loops back to fix and retry, otherwise the change is approved"></svg>
-      </div>
-      <p class="scroll-hint">Swipe diagram →</p>
+      <svg class="for-wide" id="flow-svg" viewBox="0 0 880 232" role="img" aria-label="Flowchart of the surviving workflow: plan from future uses checked before coding, write code and tests, run three independent commit checks (structural duplicate-code check, shared-tool reuse check, and high syntax growth ceiling with no delete bonus) plus a fresh-AI interface test using a simpler AI with no project context; any failure loops back to fix and retry, otherwise the change is approved"></svg>
+      <svg class="for-phone" id="flow-phone" viewBox="0 0 300 430" role="img" aria-label="Flowchart of the surviving workflow: plan from future uses checked before coding, write code and tests, run three independent commit checks (structural duplicate-code check, shared-tool reuse check, and high syntax growth ceiling with no delete bonus) plus a fresh-AI interface test using a simpler AI with no project context; any failure loops back to fix and retry, otherwise the change is approved"></svg>
     </div>
 
     <p class="closing-line">See the companion exhibit on the fresh-AI interface test: <a href="../ai-testing/index.html">When dumber is smarter</a>—how a simpler AI with no project context catches interface traps that smart reviewers miss.</p>
@@ -926,13 +927,13 @@ window.EXHIBIT_DATA = {"capTest":{"noCap":{"tokens":2396,"bpe":3830,"chars":1358
       for (const yt of cfg.yTicks) {
         const y = yOf(yt);
         svg.appendChild(el('line', { x1: cfg.x0, y1: y.toFixed(1), x2: cfg.x0 + cfg.w, y2: y.toFixed(1), stroke: yt === 0 ? '#7e8f91' : '#e0dacb', 'stroke-width': yt === 0 ? 1.2 : 1 }));
-        svg.appendChild(el('text', { x: cfg.x0 - 6, y: (y + 3.5).toFixed(1), 'text-anchor': 'end', fill: '#56696c', 'font-size': 9.6, 'font-family': 'Consolas, monospace' }, cfg.yFmt ? cfg.yFmt(yt) : String(yt)));
+        svg.appendChild(el('text', { x: cfg.x0 - 6, y: (y + 3.5).toFixed(1), 'text-anchor': 'end', fill: '#56696c', 'font-size': cfg.fs || 9.6, 'font-family': 'Consolas, monospace' }, cfg.yFmt ? cfg.yFmt(yt) : String(yt)));
       }
 
       svg.appendChild(el('line', { x1: xSplit.toFixed(1), y1: cfg.y0, x2: xSplit.toFixed(1), y2: cfg.y0 + cfg.h, stroke: '#1d645c', 'stroke-width': 1.25, 'stroke-dasharray': '4 3' }));
       if (cfg.showSplitLabel) {
-        svg.appendChild(el('text', { x: (xSplit + 4).toFixed(1), y: cfg.y0 + 12, fill: '#144c45', 'font-size': 9.1, 'font-family': 'Consolas, monospace', 'font-weight': 700 }, 'Oct 15 workflow'));
-        svg.appendChild(el('text', { x: ((xOf('2026-07-20') + xOf('2026-09-20')) / 2).toFixed(1), y: cfg.y0 + cfg.h - 7, 'text-anchor': 'middle', fill: '#7d8586', 'font-size': 8.3 }, 'core quiet'));
+        (cfg.splitLines || ['Oct 15 workflow']).forEach((s, i) => svg.appendChild(el('text', { x: (xSplit + (cfg.splitDx || 4)).toFixed(1), y: cfg.y0 + 12 + i * 13, fill: '#144c45', 'font-size': cfg.fs || 9.1, 'font-family': 'Consolas, monospace', 'font-weight': 700 }, s)));
+        svg.appendChild(el('text', { x: ((xOf('2026-07-20') + xOf('2026-09-20')) / 2).toFixed(1), y: cfg.y0 + cfg.h - 7, 'text-anchor': 'middle', fill: '#7d8586', 'font-size': cfg.fs || 8.3 }, 'core quiet'));
       }
 
       const pts = rows.filter(r => r[cfg.field] != null);
@@ -955,22 +956,22 @@ window.EXHIBIT_DATA = {"capTest":{"noCap":{"tokens":2396,"bpe":3830,"chars":1358
         }
       }
 
-      svg.appendChild(el('text', {
+      [cfg.callout].flat().forEach((s, i) => svg.appendChild(el('text', {
         x: cfg.lblAnchor === 'end' ? (cfg.x0 + cfg.w - 4).toFixed(1) : (cfg.x0 + 6).toFixed(1),
-        y: (cfg.y0 + (cfg.lblYOff || 14)).toFixed(1),
+        y: (cfg.y0 + (cfg.lblYOff || 14) + i * 13).toFixed(1),
         'text-anchor': cfg.lblAnchor || 'start',
-        fill: cfg.lblColor || '#145a4c', 'font-size': 9.1, 'font-family': 'Consolas, monospace', 'font-weight': 700,
-      }, cfg.callout));
+        fill: cfg.lblColor || '#145a4c', 'font-size': cfg.fs || 9.1, 'font-family': 'Consolas, monospace', 'font-weight': 700,
+      }, s)));
       if (cfg.callout2) {
-        svg.appendChild(el('text', {
-          x: (cfg.x0 + cfg.w - 4).toFixed(1), y: (cfg.y0 + cfg.lbl2YOff).toFixed(1),
-          'text-anchor': 'end', fill: cfg.color2, 'font-size': 9.1, 'font-family': 'Consolas, monospace', 'font-weight': 700,
-        }, cfg.callout2));
+        [cfg.callout2].flat().forEach((s, i) => svg.appendChild(el('text', {
+          x: (cfg.x0 + cfg.w - 4).toFixed(1), y: (cfg.y0 + cfg.lbl2YOff + i * 13).toFixed(1),
+          'text-anchor': 'end', fill: cfg.color2, 'font-size': cfg.fs || 9.1, 'font-family': 'Consolas, monospace', 'font-weight': 700,
+        }, s)));
       }
 
       if (cfg.showMonths) {
         for (const [mo, dt] of [['Jul', '2026-07-01'], ['Aug', '2026-08-01'], ['Sep', '2026-09-01'], ['Oct', '2026-10-01'], ['Nov', '2026-11-01'], ['Dec', '2026-12-01']]) {
-          svg.appendChild(el('text', { x: xOf(dt).toFixed(1), y: cfg.y0 + cfg.h + 17, 'text-anchor': 'middle', fill: '#56696c', 'font-size': 10, 'font-family': 'Consolas, monospace' }, mo));
+          svg.appendChild(el('text', { x: xOf(dt).toFixed(1), y: cfg.y0 + cfg.h + 17, 'text-anchor': 'middle', fill: '#56696c', 'font-size': cfg.fs || 10, 'font-family': 'Consolas, monospace' }, mo));
         }
       }
     };
@@ -1006,6 +1007,22 @@ window.EXHIBIT_DATA = {"capTest":{"noCap":{"tokens":2396,"bpe":3830,"chars":1358
       callout: 'Orig 18 (Oct→Dec): 118 → 108', lblAnchor: 'start', lblYOff: 56, lblColor: '#8d4316',
       callout2: '5 new modules: 75 avg', lbl2YOff: 77,
     });
+
+    // Phone versions: same panels in a narrower drawing with larger text
+    const phone = (id, title, sub, panels) => {
+      const svg = document.getElementById(id);
+      pText(svg, 6, 16, title, { fill: '#172729', size: 12.6, weight: 700 });
+      pLines(svg, 6, 32, sub, { fill: '#576b6e' });
+      panels.forEach((p, i) => drawMiniPanel(svg, { x0: 34, y0: 58 + i * 106, w: 258, h: 84, fs: 11.2, showMonths: i === 1, ...p }));
+    };
+    phone('timeline-left-phone', 'Duplicates & growth (every method counted)', ['Top: near-duplicate pairs', 'Bottom: total core functions'], [
+      { yMax: 12, yTicks: [0, 6, 12], field: 'coreDups', color: '#c9523d', zeroGreen: true, showSplitLabel: true, splitLines: ['Oct 15', 'workflow'], splitDx: 22, callout: 'Oct 14 → Dec: 11 → 0', lblYOff: 40 },
+      { yMax: 900, yTicks: [0, 450, 900], field: 'coreFuncs', color: '#1d8a72', callout: 'Oct 14 → Dec: 426 → 791', lblYOff: 16 },
+    ]);
+    phone('timeline-right-phone', 'Reuse rate & function size', ['Top: reused share (original 18 files)', 'Bottom: avg syntax tokens'], [
+      { yMax: 30, yTicks: [0, 15, 30], yFmt: v => `${v}%`, field: 'legacyReusedPct', color: '#1d8a72', callout: ['Oct 14 → Dec:', '17.1% → 22.6%'], lblYOff: 12 },
+      { yMax: 150, yTicks: [0, 75, 150], field: 'legacyMeanTok', color: '#c4682d', field2: 'newFilesMeanTok', color2: '#1d8a72', callout: ['Orig 18 (Oct→Dec):', '118 → 108'], lblYOff: 61, lblColor: '#8d4316', callout2: ['5 new modules:', '75 avg'], lbl2YOff: 61 },
+    ]);
   }
 
   /* ------------------------------------------------------------------
@@ -1373,11 +1390,283 @@ window.EXHIBIT_DATA = {"capTest":{"noCap":{"tokens":2396,"bpe":3830,"chars":1358
     svg.appendChild(el('text', { x: 678, y: 152, fill: '#b6492d', 'font-size': 9.2, 'font-weight': 700 }, 'Fail'));
   }
 
+  /* ------------------------------------------------------------------
+   * PHONE VERSIONS: every diagram redrawn for a narrow column (viewBox 300 wide, text 11.2+ units).
+   * CSS shows these below 760 px and the wide drawings from 760 px up; the hidden one is display:none.
+   * ------------------------------------------------------------------ */
+  const MONO = 'Consolas, monospace';
+  const pText = (svg, x, y, str, o = {}) => svg.appendChild(el('text', {
+    x, y, fill: o.fill || '#97bac0', 'font-size': o.size || 11.2, 'text-anchor': o.anchor || 'start',
+    ...(o.halo ? { stroke: '#08181c', 'stroke-width': 4, 'stroke-linejoin': 'round', 'paint-order': 'stroke' } : {}),
+    ...(o.mono ? { 'font-family': MONO } : {}), ...(o.weight ? { 'font-weight': o.weight } : {}),
+  }, str));
+  const pLines = (svg, x, y, lines, o = {}) => lines.forEach((s, i) => pText(svg, x, y + i * (o.lead || 13), s, o));
+  const pRect = (svg, x, y, width, height, o) => svg.appendChild(el('rect', { x, y, width, height, ...o }));
+  const pMarker = (svg, id, fill, size = 5) => {
+    const defs = el('defs');
+    const mk = el('marker', { id, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: size, markerHeight: size, orient: 'auto-start-reverse' });
+    mk.appendChild(el('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill }));
+    defs.appendChild(mk);
+    svg.appendChild(defs);
+  };
+
+  // Call-map pieces. A node: { x, y, r, lines, place, labelY, fill, stroke, ink }; labelY = last label baseline when above.
+  function phoneEdge(svg, a, b, markerId, o) {
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+    const sx = a.x + (dx / d) * (a.r + 1.5), sy = a.y + (dy / d) * (a.r + 1.5);
+    const ex = b.x - (dx / d) * (b.r + 4), ey = b.y - (dy / d) * (b.r + 4);
+    const my = (sy + ey) / 2;
+    svg.appendChild(el('path', {
+      d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${sx.toFixed(1)} ${my.toFixed(1)}, ${ex.toFixed(1)} ${my.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`,
+      fill: 'none', stroke: o.stroke, 'stroke-width': o.width, opacity: o.opacity, 'marker-end': `url(#${markerId})`,
+    }));
+  }
+  function phoneNode(svg, p) {
+    if (p.dup) svg.appendChild(el('circle', { cx: p.x, cy: p.y, r: (p.r + 3.5).toFixed(1), fill: 'none', stroke: '#f08368', 'stroke-width': 1.6, 'stroke-dasharray': '3 2' }));
+    svg.appendChild(el('circle', { cx: p.x, cy: p.y, r: p.r.toFixed(1), fill: p.fill, stroke: p.stroke, 'stroke-width': 1.5 }));
+    if (!p.lines) return;
+    const n = p.lines.length, o = { fill: p.ink, weight: 600, lead: 12.5 };
+    if (p.place === 'right' || p.place === 'left') {
+      const right = p.place === 'right', x = p.x + (right ? 1 : -1) * (p.r + 5);
+      pLines(svg, x, p.y - n * 6.25 + 9.5, p.lines, { ...o, halo: 1, anchor: right ? 'start' : 'end' });
+    } else {
+      const y = p.place === 'above' ? (p.labelY || p.y - p.r - 9) - (n - 1) * 12.5 : p.y + p.r + 14;
+      pLines(svg, p.x, y, p.lines, { ...o, anchor: 'middle' });
+    }
+  }
+
+  function phoneProdMap(svgId, key, cfg) {
+    const svg = document.getElementById(svgId), data = DATA.prodModule[key], mk = `arr-${svgId}`;
+    pMarker(svg, mk, '#69b8ab', 4.6);
+    pLines(svg, 12, 20, cfg.title, { fill: cfg.accent, mono: 1, weight: 700, size: 11.4 });
+    pLines(svg, 12, 49, cfg.sub, { fill: '#9bc0c5' });
+    svg.appendChild(el('line', { x1: 12, y1: 70, x2: 288, y2: 70, stroke: '#1a3b42' }));
+
+    const pos = {};
+    for (const [id, x, y, lines, place, labelY] of cfg.nodes) {
+      const n = data.nodes.find(k => k.id === id), engine = id === cfg.engineId, hub = !engine && n.inDeg >= 2;
+      pos[id] = {
+        x, y, lines, place, labelY, n, dup: n.dup, r: Math.max(5.4, 0.54 * Math.sqrt(n.tokens)),
+        fill: engine ? '#b88332' : (hub ? '#24a083' : '#2d5c66'),
+        stroke: engine ? '#f7d88b' : (hub ? '#a4f3d9' : '#73a3ac'),
+        ink: engine ? '#f9dea0' : (hub ? '#b6f3df' : (n.dup ? '#ffd2c6' : '#e0f0ee')),
+      };
+    }
+    if (cfg.dupBox) {
+      const [x, y, w, h] = cfg.dupBox;
+      pRect(svg, x, y, w, h, { rx: 8, fill: '#351713', 'fill-opacity': 0.55, stroke: '#e8785e', 'stroke-width': 1.25, 'stroke-dasharray': '4 3' });
+      pLines(svg, x + w / 2, y + 15, ['3 NEAR-DUPLICATE', 'COPIES (FLAGGED)'], { fill: '#ffb5a3', mono: 1, weight: 700, anchor: 'middle', lead: 12.5 });
+    }
+    for (const [u, v] of data.edges) {
+      const b = pos[v], hub = b.n.inDeg >= 2;
+      phoneEdge(svg, pos[u], b, mk, { stroke: hub ? '#60c7b2' : '#5b98a0', width: hub ? 1.4 : 1.1, opacity: hub ? 0.68 : 0.55 });
+    }
+    for (const [y, name, note] of cfg.rows) {
+      const t = pText(svg, 12, y, name, { fill: '#79a4ab', halo: 1, mono: 1, weight: 700 });
+      t.appendChild(el('tspan', { dx: 7, fill: '#97bac0', 'font-family': 'system-ui, sans-serif', 'font-weight': 400 }, note));
+    }
+    Object.values(pos).forEach(p => phoneNode(svg, p));
+    if (cfg.engineId) pText(svg, pos[cfg.engineId].x, pos[cfg.engineId].y + 4, '1,461', { fill: '#fffaf0', mono: 1, weight: 700, anchor: 'middle' });
+    for (const [x0, x1, y, lines] of cfg.brackets || []) {
+      svg.appendChild(el('path', { d: `M ${x0} ${y - 5} V ${y} H ${x1} V ${y - 5}`, fill: 'none', stroke: '#3c717a', 'stroke-width': 1.1 }));
+      pLines(svg, (x0 + x1) / 2, y + 14, lines, { fill: '#89b7be', mono: 1, weight: 700, anchor: 'middle' });
+    }
+    const alone = data.nodes.filter(n => n.tier === -1).sort((a, b) => a.tierIdx - b.tierIdx), ty = cfg.trayY;
+    pRect(svg, 8, ty, 284, 43 + 13 * cfg.trayNames.length, { rx: 8, fill: '#0b2025', stroke: '#23474f', 'stroke-dasharray': '3 3' });
+    const head = pText(svg, 16, ty + 16, 'STANDALONE', { fill: '#95bac0', mono: 1, weight: 700 });
+    head.appendChild(el('tspan', { dx: 7, 'font-family': 'system-ui, sans-serif', 'font-weight': 400 }, `${alone.length} · no in-file calls`));
+    alone.forEach((n, i) => phoneNode(svg, { x: 24 + i * 20, y: ty + 30, r: Math.max(4.4, 0.44 * Math.sqrt(n.tokens)), fill: '#2c5862', stroke: '#6d9aa3' }));
+    pLines(svg, 16, ty + 48, cfg.trayNames, { fill: '#a9c7cc' });
+  }
+
+  function phoneProdModule() {
+    phoneProdMap('prod-before-phone', 'before', {
+      accent: '#ffb7a5',
+      title: ['BEFORE WORKFLOW · OCT 14', '7 SEPARATE HARD-CODED CLASSES & COPIES'],
+      sub: ['23 functions · 3 layers (1 middle helper)', '3 flagged copied rules · 3 reused helpers'],
+      rows: [[87, 'ENTRY POINTS', '7 separate runners'], [333, 'BOTTOM HELPERS', '6 funcs (3 reused)']],
+      dupBox: [8, 94, 130, 80],
+      nodes: [
+        ['n9', 30, 162, ['Rule', 'copy 1'], 'above'], ['n12', 73, 162, ['Rule', 'copy 2'], 'above'], ['n13', 116, 162, ['Rule', 'copy 3'], 'above'],
+        ['n1', 163, 152, ['Model', 'B'], 'above', 130], ['n2', 199, 152, ['Model', 'C'], 'above', 130],
+        ['n3', 236, 152, ['Equal', 'weights'], 'above', 130], ['n0', 274, 152, ['Model', 'A'], 'above', 130],
+        ['n14', 20, 214, ['Refresh', 'timer'], 'right'],
+        ['n5', 20, 266, ['Pick', 'best'], 'below'], ['n10', 70, 266, ['Scale', 'weights', '(3×)'], 'below'], ['n4', 124, 266, ['Build', 'orders', '(4×)'], 'below'],
+        ['n16', 178, 266, ['Close', 'old', '(7×)'], 'below'], ['n11', 230, 266, ['Quiet', 'warns'], 'below'], ['n15', 274, 266, ['Limit', 'values'], 'below'],
+      ],
+      trayY: 343, trayNames: ['Setup 1–6, Link module, Base step, Basic setup'],
+    });
+    phoneProdMap('prod-after-phone', 'after', {
+      accent: '#89e5c6', engineId: 'n0',
+      title: ['TWO MONTHS LATER · DEC 19', '1 SHARED ENGINE + 5 DOWNWARD LAYERS'],
+      sub: ['33 functions · 1 central solver · 9 reused', 'helpers · 0 copies · 4 subclasses deleted'],
+      rows: [
+        [87, 'ENTRY POINTS', '4 main controls'], [174, 'MAIN STEPS', '3 runners + solver'], [248, 'MIDDLE HELPERS', '4 helpers (3 reused)'],
+        [326, 'LOWER HELPERS', '2 helpers (1 reused)'], [394, 'BOTTOM HELPERS', '13 funcs (5 reused)'],
+      ],
+      nodes: [
+        ['n3', 28, 137, ['Setup'], 'above', 120], ['n20', 98, 137, ['Link', 'state'], 'above', 120], ['n2', 178, 137, ['Run', 'decision'], 'above', 120], ['n24', 258, 137, ['Preview', 'plan'], 'above', 120],
+        ['n5', 20, 204, ['Build', 'orders'], 'right'], ['n9', 92, 204, ['Log', 'choices'], 'right'], ['n19', 160, 204, ['Close', 'old'], 'right'], ['n0', 230, 204, ['Main', 'solver'], 'right'],
+        ['n12', 16, 282, ['Current', 'holdings', '(2×)'], 'right'], ['n16', 100, 282, ['Open', 'orders', '(2×)'], 'right'], ['n17', 182, 282, ['Track', 'orders', '(2×)'], 'right'], ['n6', 252, 282, ['Build', 'rules'], 'right'],
+        ['n26', 70, 352, ['Cost', 'lookup (2×)'], 'right'], ['n4', 190, 352, ['Order', 'history'], 'right'],
+        ['n11', 17, 418], ['n18', 38, 418, ['2×'], 'below'], ['n21', 63, 418, ['2×'], 'below'], ['n10', 84, 418, ['3×'], 'below'], ['n31', 106, 418, ['2×'], 'below'], ['n30', 127, 418, ['2×'], 'below'],
+        ['n1', 154, 418], ['n7', 182, 418], ['n8', 204, 418], ['n13', 225, 418], ['n14', 245, 418], ['n22', 264, 418], ['n28', 282, 418],
+      ],
+      brackets: [[9, 46, 449, ['SETUP &', 'BACKUP']], [55, 135, 449, ['OPEN TOTAL &', 'INPUT GRAPH']], [144, 290, 449, ['EVENTS &', 'SOLVER CHECKS']]],
+      trayY: 486, trayNames: ['Scale weights, Simple rule B, Equal weights,', 'Link module, Base step, Basic setup'],
+    });
+  }
+
+  function phoneCostProof() {
+    const panel = (id, c) => {
+      const svg = document.getElementById(id), X = v => 12 + (v / c.max) * 276;
+      pText(svg, 12, 22, c.title, { fill: '#eef7f6', size: 12.6, weight: 700 });
+      pLines(svg, 12, 38, c.sub, { fill: '#8db3b9' });
+      for (const [v, s] of c.ticks) {
+        svg.appendChild(el('line', { x1: X(v).toFixed(1), y1: 62, x2: X(v).toFixed(1), y2: 154, stroke: v ? '#16353c' : '#4e7981' }));
+        pText(svg, X(v).toFixed(1), 168, s, { fill: '#7ba2a8', mono: 1, anchor: v === 0 ? 'start' : (v === c.max ? 'end' : 'middle') });
+      }
+      c.bars.forEach((b, i) => {
+        const y = 74 + i * 46;
+        pText(svg, 16, y, b.name, { fill: b.ink, weight: 600 });
+        pRect(svg, 12, y + 6, Math.max(4, X(b.v) - 12).toFixed(1), 22, { rx: b.v ? 4 : 2, fill: b.fill });
+        const inside = b.v > c.max / 2;
+        pText(svg, (inside ? X(b.v) - 8 : X(b.v) + 8).toFixed(1), y + 21, b.val, { fill: inside ? '#f7fcfa' : b.ink2, mono: 1, weight: 700, anchor: inside ? 'end' : 'start' });
+      });
+      pLines(svg, 12, 188, c.note);
+    };
+    panel('cost-left-phone', {
+      max: 35, title: 'AI tokens spent to update one calculation',
+      sub: ['Median across 8 fresh runs per condition', '(0–35k tokens)'],
+      ticks: [[0, '0'], [10, '10k'], [20, '20k'], [30, '30k']],
+      bars: [
+        { name: '1 shared helper', v: 12.3, val: '12.3k (1.0×)', fill: '#249f83', ink: '#d6ece9', ink2: '#9ff0d4' },
+        { name: '6 pasted copies', v: 29.3, val: '29.3k (2.4×)', fill: '#d15641', ink: '#ffd0c4' },
+      ],
+      note: ['Most extra tokens went to hunting down', 'scattered copies before the first edit even', 'happened (58%–84% across 256 runs).'],
+    });
+    panel('cost-right-phone', {
+      max: 16, title: 'When 1 of 6 code copies drifts out of sync',
+      sub: ['16 fresh AI agents meeting a stale copy', 'on the next task'],
+      ticks: [[0, '0/16'], [8, '8/16'], [16, '16/16']],
+      bars: [
+        { name: 'Noticed & reported bug', v: 16, val: '16 of 16 (100%)', fill: '#249f83', ink: '#d6ece9' },
+        { name: 'Actually fixed the stale copy', v: 0, val: '0 of 16 (0%) — “may be deliberate”', fill: '#e46a52', ink: '#ffd0c4', ink2: '#ffb7a5' },
+      ],
+      note: ['Result: the next agent in the chain paid', '1.5×–1.9× more tokens and still left the broken', 'copy untouched (all 8 follow-up chains).'],
+    });
+  }
+
+  function phoneCapCompare() {
+    const ruler = document.getElementById('cap-ruler-phone'), X = v => 12 + (v / 2600) * 276;
+    pText(ruler, 12, 19, 'IDENTICAL STARTING FILE (BOTH ARMS)', { fill: '#d6ece9', mono: 1, weight: 700 });
+    pLines(ruler, 12, 34, ['4 flat functions · 0 shared helpers', '1,651 syntax tokens · 262 lines'], { fill: '#9bc0c5' });
+    [['No limit', 2396, '2,396 (+45% vs. start)', '#c8533f', '#ffb7a5'], ['+10% cap', 1345, '1,345 (−19% below start!)', '#249f83', '#89e5c6']].forEach(([name, v, val, fill, ink], i) => {
+      const y = 68 + i * 38;
+      pText(ruler, 12, y, `${name}: ${val}`, { fill: ink, mono: 1, weight: 700 });
+      pRect(ruler, 12, y + 6, 276, 14, { rx: 3, fill: '#0f2a30' });
+      pRect(ruler, 12, y + 6, (X(v) - 12).toFixed(1), 14, { rx: 3, fill });
+      for (const [t, stroke, dash] of [[1651, '#dceeee', 'none'], [1816, '#f0b857', '3 2']]) {
+        ruler.appendChild(el('line', { x1: X(t).toFixed(1), y1: y + 5, x2: X(t).toFixed(1), y2: y + 23, stroke, 'stroke-width': 1.5, 'stroke-dasharray': dash }));
+      }
+    });
+    pText(ruler, X(1651).toFixed(1), 143, 'Start 1,651', { fill: '#c7dfe1', mono: 1, anchor: 'end' });
+    pText(ruler, 290, 143, '+10% cap 1,816', { fill: '#f3ca78', mono: 1, weight: 700, anchor: 'end' });
+
+    const side = (id, arm, c) => {
+      const svg = document.getElementById(id), mk = `arr-${id}`, pos = {};
+      pMarker(svg, mk, '#69b8ab', 4.8);
+      pText(svg, 12, 20, c.title, { fill: c.accent, mono: 1, weight: 700, size: 11.6 });
+      pLines(svg, 12, 36, c.sub, { fill: '#9bc0c5' });
+      svg.appendChild(el('line', { x1: 12, y1: 57, x2: 288, y2: 57, stroke: '#17363d' }));
+      if (c.untouched) {
+        pRect(svg, 6, 66, 190, 96, { rx: 8, fill: '#351713', 'fill-opacity': 0.45, stroke: '#e8785e', 'stroke-width': 1.2, 'stroke-dasharray': '4 3' });
+        pLines(svg, 101, 80, ['4 ORIGINAL FUNCTIONS', 'LEFT UNTOUCHED'], { fill: '#ffb5a3', mono: 1, weight: 700, anchor: 'middle', lead: 12.5 });
+        pLines(svg, 101, 180, ['Zero shared helpers used', '(still duplicated)'], { fill: '#e39684', anchor: 'middle' });
+      }
+      for (const [nid, x, y, name, place] of c.nodes) {
+        const n = arm.nodes.find(k => k.id === nid), old = c.untouched && x < 200 && n.layer === 0, helper = n.layer >= 1;
+        const [fill, stroke] = old ? ['#b84b39', '#ffb6a6'] : helper ? ['#249f83', '#89e5c6'] : c.untouched ? ['#3b6f80', '#98cad9'] : ['#2a7b72', '#89e5c6'];
+        pos[nid] = { x, y, r: Math.max(5.6, 0.72 * Math.sqrt(n.tokens)), fill, stroke, place, labelY: c.labelY, ink: old ? '#ffd2c6' : '#e4f4f2', lines: [...name, helper ? `${n.tokens} tok` : String(n.tokens)] };
+      }
+      for (const e of arm.edges) phoneEdge(svg, pos[e.from], pos[e.to], mk, { stroke: '#62bfa9', width: 1.4, opacity: 0.75 });
+      Object.values(pos).forEach(p => phoneNode(svg, p));
+    };
+    side('cap-nocap-phone', DATA.capTest.noCap, {
+      accent: '#ffb7a5', untouched: true, labelY: 118, title: 'NO SIZE LIMIT',
+      sub: ['2,396 syntax tokens (+45% vs. start)', '382 lines · 4 calls'],
+      nodes: [
+        ['monthly_bill', 29, 140, ['Bill'], 'above'], ['solar_net_bill', 77, 140, ['Solar'], 'above'], ['usage_audit', 126, 140, ['Audit'], 'above'], ['peak_alert', 172, 140, ['Alert'], 'above'],
+        ['rate_plan_quote', 222, 140, ['Quote'], 'above'], ['efficiency_score', 270, 140, ['Score'], 'above'],
+        ['_parse_range', 222, 202, ['Parse', 'dates'], 'below'], ['_load_meter', 270, 202, ['Load', 'meter'], 'below'],
+      ],
+    });
+    side('cap-withcap-phone', DATA.capTest.withCap, {
+      accent: '#89e5c6', labelY: 90, title: 'UNDER +10% CAP (≤ 1,816 TOKENS)',
+      sub: ['1,345 syntax tokens (−19% below start!)', '178 lines · 16 calls'],
+      nodes: [
+        ['monthly_bill', 26, 108, ['Bill'], 'above'], ['solar_net_bill', 75, 108, ['Solar'], 'above'], ['usage_audit', 125, 108, ['Audit'], 'above'],
+        ['peak_alert', 175, 108, ['Alert'], 'above'], ['rate_plan_quote', 224, 108, ['Quote'], 'above'], ['efficiency_score', 272, 108, ['Score'], 'above'],
+        ['_tiered', 34, 176, ['Tiered', 'bill'], 'below'], ['_meter', 122, 176, ['Meter', 'rows'], 'left'], ['_solar', 184, 176, ['Solar', 'rows'], 'right'], ['_trend', 264, 176, ['Trend', 'math'], 'below'],
+        ['_read', 152, 228, ['Read rows'], 'right'],
+      ],
+    });
+  }
+
+  function phoneFlowchart() {
+    const svg = document.getElementById('flow-phone'), green = '#2c6c64', red = '#b6492d', cx = 127, lane = 285;
+    pMarker(svg, 'arr-ok-phone', green, 5.5);
+    pMarker(svg, 'arr-no-phone', red, 5.5);
+    const box = (y, h, title, sub, rect, ink, ink2) => {
+      pRect(svg, 4, y, 246, h, rect);
+      pText(svg, cx, y + 18, title, { fill: ink, size: 12.6, weight: 700, anchor: 'middle' });
+      pText(svg, cx, y + 33, sub, { fill: ink2, anchor: 'middle' });
+    };
+    const down = (x, y1, y2, pass) => {
+      svg.appendChild(el('line', { x1: x, y1, x2: x, y2, stroke: green, 'stroke-width': 1.8, 'marker-end': 'url(#arr-ok-phone)' }));
+      if (pass) pText(svg, x + 9, (y1 + y2) / 2 + 3, 'Pass', { fill: '#1d645c', weight: 700 });
+    };
+    const step = { rx: 8, fill: '#eef5f3', stroke: green, 'stroke-width': 1.6 };
+    box(4, 42, 'Plan from uses', 'list removals & auto-check first', { rx: 10, fill: '#172729' }, '#f6f3eb', '#a9c6ca');
+    down(cx, 46, 63);
+    box(65, 42, 'Write code', '& automated tests', step, '#172729', '#4b5d60');
+    down(50, 107, 144);
+
+    pRect(svg, 4, 146, 246, 152, { rx: 10, fill: '#fdf7ea', stroke: '#c79745', 'stroke-width': 1.4, 'stroke-dasharray': '4 3' });
+    pText(svg, cx, 162, 'THREE INDEPENDENT COMMIT CHECKS', { fill: '#8a5b14', mono: 1, weight: 700, anchor: 'middle' });
+    [
+      ['Duplicate code structure?', 'Structural match → merge shared helper'],
+      ['Rebuilds shared tool?', 'Reuse check (15/17 → reuse or extend)'],
+      ['Unusually large jump?', 'High growth ceiling (no delete bonus)'],
+    ].forEach(([title, sub], i) => {
+      const y = 169 + i * 42;
+      pRect(svg, 10, y, 234, 37, { rx: 6, fill: '#fffaf0', stroke: '#cfa257', 'stroke-width': 1.1 });
+      pText(svg, 18, y + 15, title, { fill: '#2c2418', size: 11.8, weight: 700 });
+      pText(svg, 18, y + 29, sub, { fill: '#6c5838' });
+    });
+    down(cx, 298, 322, true);
+    box(324, 42, 'Fresh-AI test', 'simpler AI tries public interface', step, '#172729', '#4b5d60');
+    down(cx, 366, 390, true);
+    pRect(svg, 47, 392, 160, 32, { rx: 16, fill: '#1d645c' });
+    pText(svg, cx, 412, 'Change approved ✓', { fill: '#f3fbf8', size: 12.4, weight: 700, anchor: 'middle' });
+
+    svg.appendChild(el('path', { d: `M 250 345 H ${lane} V 86 H 253`, fill: 'none', stroke: red, 'stroke-width': 1.8, 'stroke-linejoin': 'round', 'marker-end': 'url(#arr-no-phone)' }));
+    svg.appendChild(el('path', { d: `M 250 222 H ${lane}`, fill: 'none', stroke: red, 'stroke-width': 1.8 }));
+    pText(svg, 252, 216, 'Block', { fill: red, weight: 700 });
+    pText(svg, 255, 339, 'Fail', { fill: red, weight: 700 });
+    pRect(svg, 110, 115, 187, 22, { rx: 11, fill: '#fdece7', stroke: '#c76146', 'stroke-width': 1.2 });
+    pText(svg, 203.5, 130, 'Any check blocks → fix & retry', { fill: '#8e2d15', weight: 700, anchor: 'middle' });
+  }
+
   renderCostProof();
   renderProdModule();
   renderProdTimeline();
   renderCapCompare();
   renderFlowchart();
+  phoneCostProof();
+  phoneProdModule();
+  phoneCapCompare();
+  phoneFlowchart();
 })();
 </script>
 </body>

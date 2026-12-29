@@ -638,7 +638,20 @@ h1 {
   .meters-3 { grid-template-columns: 1fr; }
 }
 
-</style>
+/* Phones: controls stay beside what they change */
+@media (max-width: 640px) and (min-height: 560px) {
+  .toolbar, .spacing-cards { position:sticky;top:0;z-index:6;background:var(--panel);margin-inline:-14px;padding:8px 14px;border-bottom:1px solid #284f55;box-shadow:0 8px 14px -10px #000; gap: 6px; margin-bottom: 12px; }
+  .toolbar .segmented { width: auto; flex: 1 1 0; flex-wrap: nowrap; }
+  .toolbar .segmented:first-child:not(:nth-last-child(2)) { flex-basis: 100%; }
+  .toolbar .segmented button { font-size: .78rem; padding: 5px 5px; }
+  .toolbar .btn-primary { padding: 6px 11px; font-size: .8rem; white-space: nowrap; }
+  .spacing-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sp-card { min-height: 44px; padding: 6px 8px; justify-content: center; }
+  .sp-card-title { font-size: .76rem; }
+  .toolbar .more, .sp-card .more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sp-card-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* end phones */</style>
 </head>
 <body>
 <main>
@@ -826,7 +839,7 @@ h1 {
     <div class="toolbar">
       <div class="segmented" role="group" aria-label="Toggle fine wire screen on or off">
         <button type="button" data-grid="bare" aria-pressed="true">Without screen</button>
-        <button type="button" data-grid="opt" aria-pressed="false">With wire screen (Frisch grid)</button>
+        <button type="button" data-grid="opt" aria-pressed="false">With wire screen<span class="more"> (Frisch grid)</span></button>
       </div>
       <button type="button" id="f-btn-play" class="btn-primary">▶ Replay</button>
     </div>
@@ -974,8 +987,8 @@ h1 {
         <button type="button" data-preset="straddle" aria-pressed="false">Grazing the edge</button>
       </div>
       <div class="segmented" role="group" aria-label="Toggle outer guard rings on or off">
-        <button type="button" data-rings="on" aria-pressed="true">Guard rings ON (2 wires)</button>
-        <button type="button" data-rings="off" aria-pressed="false">Guard rings OFF (1 wire)</button>
+        <button type="button" data-rings="on" aria-pressed="true">Guard rings ON<span class="more"> (2 wires)</span></button>
+        <button type="button" data-rings="off" aria-pressed="false">Guard rings OFF<span class="more"> (1 wire)</span></button>
       </div>
       <button type="button" id="btn-play" class="btn-primary">▶ Replay</button>
     </div>

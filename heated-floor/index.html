@@ -76,7 +76,11 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--rule);font-we
 @media(max-width:480px){.run{grid-template-columns:1fr auto;gap:6px 12px}.bars{grid-column:1/-1;grid-row:2}.steps{grid-template-columns:minmax(0,1fr)}img.final{aspect-ratio:4/3}}
 @media(prefers-reduced-motion:reduce){.cable,.glow{transition:none}}
 @media print{.scrub,.pills,.top-nav,footer{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}figure,.run,.route{break-inside:avoid}}
-</style>
+/* Phones: controls stay beside what they change */
+@media (max-width:860px) and (min-height:560px){
+  #warmup .scrub{position:sticky;top:0;bottom:0;z-index:6;background:#112d33;margin-inline:-14px;padding:4px 14px;box-shadow:0 0 14px #0009}
+}
+/* end phones */</style>
 </head>
 <body>
 <main>
